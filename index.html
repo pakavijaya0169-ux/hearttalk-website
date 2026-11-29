@@ -2557,7 +2557,7 @@ async function requestHostPayout(){
  if(button)button.disabled=true;if(status)status.textContent="Submitting withdrawal request…";
  try{const {data,error}=await supabaseClient.rpc("hearttalk_request_manual_upi_withdrawal",{p_amount_paise:amount*100,p_upi_id:upi,p_account_holder_name:holder});if(error)throw error;
  document.getElementById("hostPayoutAmount").value="";document.getElementById("hostPayoutUpi").value="";document.getElementById("hostPayoutHolder").value="";
- notify("Withdrawal request submitted. Your fixed-amount UPI QR is ready below. Amount is reserved until admin marks it paid or rejects it.");await loadHostEarnings();
+ notify("Withdrawal request submitted. It is waiting for Admin approval; your single-request UPI QR will appear after approval.");await loadHostEarnings();
  }catch(e){if(status)status.textContent=e.message||"Withdrawal request could not be submitted.";notify(e.message||"Withdrawal request failed.");if(button)button.disabled=false;}
 }
 function toggleCashfreeHostPayoutMethod(){
@@ -2644,8 +2644,8 @@ async function loadCashfreeHostPayouts(){
   return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>₹'+(Number(x.amount_paise||0)/100).toFixed(2)+' · '+escapeHtml(state)+' · '+escapeHtml(method)+'</b><small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+'</small>'+provider+utr+reason+note+'</div>';
  }).join(""):'No Cashfree withdrawal requests yet.';
 }
-function heartTalkUpiQrPayload(upiId,holder,amountPaise,requestId){
- const params=new URLSearchParams({pa:upiId,pn:holder||"HeartTalk Host",am:(Number(amountPaise)/100).toFixed(2),cu:"INR",tn:"HeartTalk withdrawal",tr:"HT"+String(requestId).replace(/-/g,"").slice(0,24)});
+function heartTalkUpiQrPayload(upiId,holder,amountPaise,transactionReference){
+ const params=new URLSearchParams({pa:upiId,pn:holder||"HeartTalk Host",am:(Number(amountPaise)/100).toFixed(2),cu:"INR",tn:"HeartTalk withdrawal",tr:String(transactionReference||"")});
  return "upi://pay?"+params.toString();
 }
 async function loadManualUpiWithdrawals(){
@@ -2660,16 +2660,17 @@ async function loadManualUpiWithdrawals(){
  if(button)button.disabled=available<50000||hasOpenRequest;
  if(status)status.textContent=hasOpenRequest?"You already have a pending withdrawal. Wait until it is paid or rejected.":available>=50000?"You can request ₹500 or more. The request amount is reserved until paid or rejected.":"Minimum ₹500 available earnings required.";
  box.innerHTML=rows.length?'<b>Withdrawal history</b>'+rows.map(x=>{
-  const active=["pending","approved"].includes(String(x.status||"").toLowerCase());
+  const approved=String(x.status||"").toLowerCase()==="approved"&&!x.upi_qr_consumed_at;
   const qrId="hostManualUpiQr_"+String(x.id);
-  const qr=active&&x.upi_id?'<div style="margin-top:10px;padding:12px;background:#fff;border-radius:12px;display:inline-block;text-align:center"><div id="'+escapeHtml(qrId)+'" aria-label="Request-specific UPI QR code"></div><div style="color:#222;font-size:12px;font-weight:700">Scan to pay ₹'+(Number(x.amount_paise)/100).toFixed(2)+'</div><div style="color:#555;font-size:10px">Request '+escapeHtml(String(x.id).slice(0,8))+'</div></div>':'';
-  return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>₹'+(Number(x.amount_paise)/100).toFixed(2)+' · '+escapeHtml(x.status)+'</b><small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+(x.utr?' · UTR '+escapeHtml(x.utr):'')+(x.admin_note?' · '+escapeHtml(x.admin_note):'')+'</small>'+qr+'</div>';
+  const qr=approved&&x.upi_id&&x.upi_transaction_reference?'<div style="margin-top:10px;padding:12px;background:#fff;border-radius:12px;display:inline-block;text-align:center"><div id="'+escapeHtml(qrId)+'" aria-label="Single-request UPI QR code"></div><div style="color:#222;font-size:12px;font-weight:700">Pay exactly ₹'+(Number(x.amount_paise)/100).toFixed(2)+'</div><div style="color:#555;font-size:10px">One-time request reference: '+escapeHtml(x.upi_transaction_reference)+'</div><div style="color:#555;font-size:10px">Share this QR with HeartTalk Support for payment</div></div>':'';
+  const next=String(x.status||"").toLowerCase()==="pending"?"QR will appear after Admin approves this withdrawal.":String(x.status||"").toLowerCase()==="paid"?"Payment completed. This request QR has been consumed.":"";
+  return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>₹'+(Number(x.amount_paise)/100).toFixed(2)+' · '+escapeHtml(x.status)+'</b><small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+(x.utr?' · UTR '+escapeHtml(x.utr):'')+(x.admin_note?' · '+escapeHtml(x.admin_note):'')+'</small>'+qr+(next?'<small class="muted" style="display:block;margin-top:8px">'+escapeHtml(next)+'</small>':'')+'</div>';
  }).join(""):'No withdrawal requests yet.';
  rows.forEach(x=>{
-  if(!["pending","approved"].includes(String(x.status||"").toLowerCase())||!x.upi_id)return;
+  if(String(x.status||"").toLowerCase()!=="approved"||x.upi_qr_consumed_at||!x.upi_id||!x.upi_transaction_reference)return;
   const target=document.getElementById("hostManualUpiQr_"+String(x.id));
   if(target&&typeof QRCode!=="undefined"){
-   new QRCode(target,{text:heartTalkUpiQrPayload(x.upi_id,x.account_holder_name,x.amount_paise,x.id),width:190,height:190,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+   new QRCode(target,{text:heartTalkUpiQrPayload(x.upi_id,x.account_holder_name,x.amount_paise,x.upi_transaction_reference),width:190,height:190,colorDark:"#111111",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
   }
  });
 }
