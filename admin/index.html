@@ -101,7 +101,7 @@
  
 </section>
 <section id="withdrawalsTab" class="hidden"><div class="card"><h2>Host Withdrawals</h2><p class="muted small">Manage UPI withdrawal requests and verified host earnings.</p>
-<div class="card" style="margin-top:16px">
+<div class="card" id="cashfreeHostPayoutAdminPanel" hidden style="display:none;margin-top:16px">
  <div class="section-head"><div><h2>⚡ Cashfree Host Payouts (Sandbox)</h2><div class="muted small">Review Cashfree withdrawal requests, approve them, then initiate a sandbox transfer.</div></div><button class="btn" onclick="loadCashfreePayouts()">↻ Refresh Cashfree requests</button></div>
  <div class="notice">SANDBOX ONLY. Production payouts are blocked server-side. Approving a request does not send money; use “Initiate Sandbox Transfer” only after reviewing the host and destination details. A final Paid status comes only from a signed Cashfree webhook and verified transfer lookup.</div>
  <div class="toolbar" style="margin-top:12px"><button class="btn" onclick="checkCashfreePayoutConnection()">Verify Cashfree Sandbox API</button><span class="muted small" id="cashfreePayoutConnectionStatus">Credentials are never displayed. This check does not create a transfer.</span></div>
