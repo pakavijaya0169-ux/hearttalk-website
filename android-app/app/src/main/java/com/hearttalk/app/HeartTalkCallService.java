@@ -21,7 +21,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -38,6 +37,7 @@ public class HeartTalkCallService extends Service {
     private static final String TRUSTED_SUPABASE_URL =
             "https://dognojmymhlaewrjqswz.supabase.co";
 
+    private static volatile HeartTalkCallService runningInstance;
     private PowerManager.WakeLock callWakeLock;
     private ScheduledExecutorService heartbeatExecutor;
     private volatile String callId;
@@ -67,17 +67,20 @@ public class HeartTalkCallService extends Service {
         }
     }
 
-    public static void updateAuth(Context context, String accessToken) {
+    public static void updateAuth(String accessToken) {
         if (accessToken == null || accessToken.length() < 100 || accessToken.length() > 8192) return;
-        Intent intent = new Intent(context, HeartTalkCallService.class);
-        intent.setAction(ACTION_UPDATE_AUTH);
-        intent.putExtra("access_token", accessToken);
-        context.startService(intent);
+        HeartTalkCallService service = runningInstance;
+        if (service != null) {
+            // Keep refreshed session material in memory only; do not restart the FGS
+            // from a background WebView timer.
+            service.accessToken = accessToken;
+        }
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
+        runningInstance = this;
         createNotificationChannel();
         PowerManager powerManager = getSystemService(PowerManager.class);
         if (powerManager != null) {
@@ -249,6 +252,7 @@ public class HeartTalkCallService extends Service {
         callId = null;
         supabaseUrl = null;
         publishableKey = null;
+        if (runningInstance == this) runningInstance = null;
         if (callWakeLock != null && callWakeLock.isHeld()) callWakeLock.release();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE);
         else stopForeground(true);
