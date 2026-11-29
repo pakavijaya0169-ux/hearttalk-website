@@ -2679,18 +2679,31 @@ async function shareHostWithdrawalQr(requestId){
  try{
   const canvas=target.querySelector("canvas");
   const image=target.querySelector("img");
-  let blob=null;
-  if(canvas)blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
-  if(!blob&&image?.src){
-   const response=await fetch(image.src);
-   if(response.ok)blob=await response.blob();
-  }
-  if(!blob)throw new Error("QR image could not be prepared. Refresh the withdrawal history and try again.");
-
   const safeId=String(requestId).replace(/[^a-z0-9-]/gi,"").slice(0,36);
   const filename="HeartTalk-withdrawal-"+safeId+".png";
   const reference=target.dataset.reference||safeId;
   const shareText="HeartTalk manual withdrawal QR. Pay the exact amount shown. Reference: "+reference+". Please make only one transfer and send the successful UTR to HeartTalk Support.";
+  const pngDataUrl=canvas&&typeof canvas.toDataURL==="function"
+    ?canvas.toDataURL("image/png")
+    :(image?.src||"");
+
+  // Android WebView uses the native Share Sheet so the QR image can be sent as a file.
+  if(window.HeartTalkNative&&typeof window.HeartTalkNative.shareWithdrawalQr==="function"
+     &&pngDataUrl.startsWith("data:image/png;base64,")){
+   window.HeartTalkNative.shareWithdrawalQr(pngDataUrl,filename,shareText);
+   notify("Android share sheet opened. Choose WhatsApp or HeartTalk Support.");
+   return;
+  }
+
+  let blob=null;
+  if(canvas&&typeof canvas.toBlob==="function"){
+   blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  }
+  if(!blob&&pngDataUrl.startsWith("data:image/png;base64,")){
+   const response=await fetch(pngDataUrl);
+   if(response.ok)blob=await response.blob();
+  }
+  if(!blob)throw new Error("QR image could not be prepared. Refresh the withdrawal history and try again.");
 
   if(typeof File!=="undefined"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"){
    const file=new File([blob],filename,{type:"image/png"});
