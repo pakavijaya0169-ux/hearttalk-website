@@ -149,7 +149,12 @@ public class MainActivity extends Activity {
 
     public final class HeartTalkNativeBridge {
         @JavascriptInterface
-        public void startCall(String callType) {
+        public void startCall(
+                String callType,
+                String callId,
+                String accessToken,
+                String supabaseUrl,
+                String publishableKey) {
             final boolean video = "video".equalsIgnoreCase(callType);
             runOnUiThread(() -> {
                 if (!isTrustedHeartTalkPage()) return;
@@ -159,12 +164,36 @@ public class MainActivity extends Activity {
                     android.util.Log.w("HeartTalk", "Call foreground service not started: media permission missing");
                     return;
                 }
+                if (callId == null || !callId.matches("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+                        || accessToken == null || accessToken.length() < 100 || accessToken.length() > 8192
+                        || !"https://dognojmymhlaewrjqswz.supabase.co".equals(supabaseUrl)
+                        || publishableKey == null || !publishableKey.startsWith("sb_publishable_")) {
+                    android.util.Log.w("HeartTalk", "Call foreground service not started: invalid call session context");
+                    return;
+                }
                 videoCallActive = video;
                 if (video) updateVideoPipParams(true);
                 try {
-                    HeartTalkCallService.start(MainActivity.this, video);
+                    HeartTalkCallService.start(
+                            MainActivity.this, video, callId, accessToken, supabaseUrl, publishableKey
+                    );
                 } catch (RuntimeException e) {
                     android.util.Log.e("HeartTalk", "Could not start call foreground service", e);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void updateCallAuth(String accessToken) {
+            runOnUiThread(() -> {
+                if (!isTrustedHeartTalkPage()
+                        || accessToken == null
+                        || accessToken.length() < 100
+                        || accessToken.length() > 8192) return;
+                try {
+                    HeartTalkCallService.updateAuth(MainActivity.this, accessToken);
+                } catch (RuntimeException e) {
+                    android.util.Log.w("HeartTalk", "Could not refresh native call session.");
                 }
             });
         }
