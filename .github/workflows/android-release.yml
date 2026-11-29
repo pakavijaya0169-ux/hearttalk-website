@@ -2,6 +2,10 @@ name: Build signed HeartTalk Android release APK
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android-release.yml'
+      - 'android-app/app/build.gradle'
 
 permissions:
   contents: read
