@@ -88,14 +88,17 @@ Deno.serve(async (req: Request) => {
   const { data:userData, error:userError } = await userClient.auth.getUser();
   if (userError || !userData.user) return reply({ error:"Invalid admin session" },401);
 
-  const admin = createClient(supabaseUrl,serviceKey,{ auth:{ persistSession:false, autoRefreshToken:false } });
-  const { data:role, error:roleError } = await admin.from("hearttalk_user_roles")
+  // Read the caller's own role using their verified session. The table explicitly
+  // allows members to read their own role; this avoids relying on service-role
+  // key configuration for an authorization-only diagnostic.
+  const { data:role, error:roleError } = await userClient.from("hearttalk_user_roles")
     .select("user_id").eq("user_id",userData.user.id).eq("role","admin").maybeSingle();
-  if (roleError || !role) return reply({ error:"Admin role required" },403);
+  if (roleError) return reply({ error:"Admin role verification failed", code:"admin_role_lookup_failed" },403);
+  if (!role) return reply({ error:"This account does not have the HeartTalk admin role", code:"admin_role_required" },403);
 
   const raw = Deno.env.get("FIREBASE_SERVICE_ACCOUNT_JSON") || "";
-  const registered = await admin.from("hearttalk_push_tokens").select("id,user_id",{count:"exact"}).eq("enabled",true).limit(1000);
-  if (registered.error) return reply({ error:"Could not inspect registered device-token count" },500);
+  const registered = await userClient.from("hearttalk_push_tokens").select("id,user_id",{count:"exact"}).eq("enabled",true).limit(1000);
+  if (registered.error) return reply({ error:"Could not inspect registered device-token count", code:"push_token_read_failed" },500);
   const enabledTokenCount = registered.count ?? (registered.data || []).length;
   const enabledUserCount = new Set((registered.data || []).map(x => x.user_id)).size;
 
