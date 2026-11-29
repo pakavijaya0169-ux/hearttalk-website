@@ -462,8 +462,15 @@ async function checkFirebasePushConfig(){
  if(status)status.textContent="Checking Firebase service-account credentials securely…";
  const {data,error}=await db.functions.invoke("check-firebase-push-config",{body:{}});
  if(error){
-  const message=error.message||"Firebase diagnostics are unavailable.";
-  if(status)status.textContent=message;
+  let message=error.message||"Firebase diagnostics are unavailable.";
+  try{
+   const response=error.context;
+   if(response&&typeof response.clone==="function"){
+    const detail=await response.clone().json();
+    message=detail?.error||detail?.message||message;
+   }
+  }catch(_){}
+  if(status)status.textContent="❌ "+message;
   toast(message);
   return;
  }
