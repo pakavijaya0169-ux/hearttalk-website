@@ -377,3 +377,35 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Cashfree Payouts UI panels remain hidden; manual UPI QR Host and Admin panels remain the active withdrawal path. Host and Admin copy was clarified to explain QR sharing, actual payment verification, UTR entry and one-time consumption.
 - GitHub commits: SQL migration source `eee5ac81b06ed266d49acaa3911ef830d7e993a9`; Cashfree payout endpoint guard `029056421edad6e5795ed9227a3cfda800881ba0`; Host instructions `33146814535532dd8b0c9940c6b61f45e68e4223`; Admin instructions `628e72e15664fdaed8308b68ee36b8720fb0ce42`.
 - Still required: real bank/UPI manual payment verification must be performed by the authorised Support/Admin team; the rollback test never sent money.
+
+
+## 2026-11-29 — Server-side call scheduler and Android native heartbeat
+
+### Existing server scheduler verified
+- `pg_cron` is already installed (v1.6.4); no duplicate extension or cron job was created.
+- Existing active job: `hearttalk-call-reservation-sweeper`, job ID 1, schedule `* * * * *` (every minute), command `select public.hearttalk_sweep_stale_call_reservations();`.
+- Recent `cron.job_run_details` entries were all `succeeded` (runs 65–74 at audit time).
+- Existing database migration `20261129035932_call_presence_heartbeat_and_server_side_reservation_sweeper.sql` provides private per-participant call-presence rows, authenticated `hearttalk_touch_call` RPC, call-accepted/ended triggers, and the server sweeper.
+- Rollback-only integration test passed:
+  - started a test voice call and accepted it;
+  - both participants refreshed presence successfully;
+  - sweeper left the fresh-heartbeat call active;
+  - after setting both test heartbeats stale, sweeper closed the call using the last confirmed heartbeat time;
+  - charge was limited to complete minutes and unused reservation was refunded.
+  - entire SQL transaction rolled back; no call, reservation, refund or wallet test credit remains.
+- `pg_net` is not installed, but it is not required for this database-only SQL cron job.
+
+### Native Android heartbeat for WebView background throttling
+- Existing issue: WebView timers can be throttled when Android is backgrounded; the 45-second server presence threshold could otherwise misclassify a valid background call as abandoned.
+- Updated `HeartTalkCallService.java` to post authenticated `hearttalk_touch_call` REST requests every 15 seconds on a native scheduled executor while the foreground call service is active.
+- Updated `MainActivity.java` bridge to accept the active call ID, current user access token, fixed Supabase URL and public publishable key from the trusted HeartTalk WebView. The token remains in memory; it is not written to storage or logs. An in-memory refresh path updates the token while WebView JS is active.
+- Updated `index.html` to pass the current signed-in session to the native service and refresh the native in-memory token alongside the existing 15-second JS heartbeat.
+- GitHub commits: service heartbeat `7371083062c2da5ae5da155f09544c62c9d9e780`; bridge parameters `aef1b0de0e765ea2e55f59625f5f2a4ad7b92aa9`; service token refresh `861778e33d84300c43b9e60d603fe4bc2c491463`; bridge signature correction `9b89db30470ca1aa6ffe87d423b1c8508757851c`; web call handoff `91d0dc948088553b55163ca205b6fbf33dbe1068`.
+- Android debug Gradle build and APK upload succeeded for run `46228383193`, artifact `HeartTalk-debug-apk` (artifact ID `15297221770`, approximately 3.8 MB). The artifact is debug-signed, not a public signed release.
+- GitHub Pages build/deploy succeeded for run `46228394420`.
+- Physical Android verification remains outstanding: screen-off, app background, notification return, PiP, OEM battery saver, Android 13/14/15+, and Wi-Fi/mobile network handoff.
+
+### Signed release and Firebase credentials still require owner-controlled secrets
+- Signed Android release workflow was run previously and stopped at `Validate private signing configuration` because `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` are not configured in GitHub Actions. Do not use a debug APK as a release or create a keystore on behalf of the owner. Configure these four repository secrets from the owner's secure keystore backup, then rerun `.github/workflows/android-release.yml`.
+- Firebase Google Cloud old exposed key IDs remain revoked. A new `FIREBASE_SERVICE_ACCOUNT_JSON` has not yet been securely installed in Supabase; rotate it via a secure Dashboard/secret-management path without pasting JSON into chat.
+- Authenticated real User/Host/Admin E2E tests and actual customer-to-Host manual QR bank transfer verification remain outstanding. SQL rollback tests do not establish that real payment apps or handsets behave correctly.
