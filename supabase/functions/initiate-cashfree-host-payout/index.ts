@@ -9,8 +9,12 @@ const cleanName=(s:string)=>s.replace(/[^A-Za-z\s]/g," ").trim().replace(/\s+/g,
 Deno.serve(async(req)=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
+ const jwt=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
+ if(!jwt)return reply({error:"Authentication required"},401);
+ // Host withdrawals are manual UPI QR only. Cashfree Payment Gateway coin recharges
+ // are separate and are not affected. No Cashfree Payouts transfer may be initiated.
+ return reply({error:"Cashfree Host Payouts are disabled. Use Manual UPI QR withdrawal."},410);
  try{
-  const jwt=(req.headers.get("Authorization")||"").replace(/^Bearer\s+/i,"");
   const supabaseUrl=Deno.env.get("SUPABASE_URL"),anon=Deno.env.get("SUPABASE_ANON_KEY"),service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const cfId=Deno.env.get("CASHFREE_PAYOUT_CLIENT_ID"),cfSecret=Deno.env.get("CASHFREE_PAYOUT_CLIENT_SECRET");
   // HeartTalk payout testing is sandbox-only until the user explicitly authorizes production payouts.
