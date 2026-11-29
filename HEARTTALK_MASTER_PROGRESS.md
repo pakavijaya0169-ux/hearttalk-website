@@ -325,3 +325,31 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
   - both participant heartbeats stale: call closed at last confirmed activity (10 seconds from start), 0 coins charged and all reserved coins refunded;
   - fresh participants but one-coin voice prepaid limit reached: call closed at exactly 60 seconds and 1 coin charged.
 - Test transactions were rolled back; production call history and wallets were not modified. Cron job is scheduled and enabled. End-to-end real device heartbeat behavior still requires authenticated user/Host testing.
+
+
+## 2026-11-29 — Android signed-release preparation and remaining access blockers
+
+### Android build and signed release
+- Added optional release signing configuration to `android-app/app/build.gradle`. Existing debug build path remains unchanged and does not need private release keys.
+- Added protected manual workflow `.github/workflows/android-release.yml`; it validates signing secrets, decodes a temporary keystore file, checks the key alias, runs `:app:assembleRelease`, verifies the APK using `apksigner`, calculates SHA-256, removes the temporary keystore copy, and uploads only the signed APK/checksum.
+- Required GitHub Actions secrets (names only; values never committed or placed in chat): `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+- README documents secure keystore creation, private backup, GitHub secret setup, workflow execution, and real-device checklist.
+- Gradle commit: `d641888b2609c13e1aa01dea2d8cde0d4480d699`; release workflow initially added `631475b80fb649b3cc2e312689b8c6be78b4df1d`, path correction `a1068fdf2fd52b9031c6f4e8e25fd7472b48eba7`, and workflow trigger validation `8ee1b753e53ce9ae14d6ae370d0d87fe08a044ce`; release setup README commit `d86f51e65e1f7ccc433c502111dbccdbf529efde`.
+- Release workflow run `46223073900` recognized and executed the signing-validation step, then stopped because the four GitHub secrets have not been configured. It correctly skipped building/uploading a purported signed APK. No keystore or signing passwords were generated or committed.
+- Debug APK workflow succeeded on run `46223019793`, artifact `HeartTalk-debug-apk` (artifact ID `15294622582`, 3.8 MB, expires 2027-02-27). A further debug build for README commit `d86f51e65e1f7ccc433c502111dbccdbf529efde` was started as run `46223145598`; check final result.
+- Physical Android device tests (Android 13/14/15+, mic/camera permissions, background/screen-off calls, PiP, notifications, battery saver, network handoff, force-close) are still pending and cannot be inferred from a successful Gradle build.
+
+### Firebase push and secret rotation
+- Supabase Edge Function `send-hearttalk-call-push` is ACTIVE v1, verify_jwt=true.
+- Supabase project actions available in this connection do not include an Edge Function secret write/update operation. The browser profile has no Supabase Dashboard sign-in saved. Do not ask the user to paste Firebase service-account JSON or secret values into chat.
+- Recent 24-hour Edge Function logs contain no `send-hearttalk-call-push` requests; Firebase FCM credential validity and delivery therefore remain unverified.
+- Rotate by creating a dedicated new Firebase service-account key in Google Cloud, then set `FIREBASE_SERVICE_ACCOUNT_JSON` directly in Supabase Dashboard → Edge Functions → Secrets using the JSON content securely (never GitHub/chat). Test push to an authenticated device before retiring any old key that is still needed by other services. Previously exposed key IDs `982d36…` and `6604d6…` remain absent from the Google Cloud key list; two other active service-account keys were left untouched.
+
+### Cashfree business decision
+- Host withdrawals now use the manual UPI QR + admin payment confirmation path documented above. Cashfree Payouts transfer is no longer the active withdrawal method; corresponding UI is hidden, while its source/functions/data remain retained for future reference.
+- Cashfree Payment Gateway functions `create-cashfree-order` v13, `verify-cashfree-payment` v13 and `cashfree-webhook` v5 remain ACTIVE; no coin recharge or live-money transaction was performed in this audit. A genuine Cashfree sandbox coin-recharge test still requires valid sandbox credentials and authenticated test account.
+
+### Authenticated end-to-end testing
+- Public read-only smoke test passed: Home rendered, all 8 bottom navigation tabs appeared, Home → Forums → Home navigation succeeded. An email-verification/auth popup with no visible close control appeared on unauthenticated page load; inspect during signed-in test.
+- Production database tests and rollback simulations passed for payout request/approval/QR consumption/UTR duplicate prevention/rejection release, call reservation/refunds/auto-end, and the scheduled stale-call sweeper. Tests were rolled back; no real host payout or real bank transaction occurred.
+- Signed-in browser testing for User, Host and Admin is still outstanding. It requires secure access to valid test accounts; never request passwords or OTPs in chat. User/Host/Admin real workflows, Firebase notification delivery, and Android physical-device tests must be completed before claiming app readiness.
