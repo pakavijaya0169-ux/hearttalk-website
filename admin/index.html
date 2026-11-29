@@ -592,7 +592,7 @@ async function loadManualPayouts(){
  box.innerHTML=rows.map(r=>{
   const qrId="adminManualUpiQr_"+String(r.id);
   const qr=String(r.status).toLowerCase()==="approved"&&!r.upi_qr_consumed_at&&r.upi_id&&r.upi_transaction_reference
-   ?'<div style="margin:12px 0;padding:12px;background:#fff;border-radius:14px;display:inline-block;text-align:center"><div id="'+esc(qrId)+'" aria-label="Single-request UPI QR code"></div><div style="color:#211b25;font-weight:800">Pay exactly ₹'+(Number(r.amount_paise||0)/100).toFixed(2)+'</div><div style="color:#555;font-size:11px">One-time request reference: '+esc(r.upi_transaction_reference)+'</div><div style="color:#555;font-size:11px">Scan once with authorised Support UPI. After successful payment, enter the actual UTR below.</div></div>':'';
+   ?'<div style="margin:12px 0;padding:12px;background:#fff;border-radius:14px;display:inline-block;text-align:center"><div id="'+esc(qrId)+'" aria-label="Single-request UPI QR code"></div><div style="color:#211b25;font-weight:800">Pay exactly ₹'+(Number(r.amount_paise||0)/100).toFixed(2)+'</div><div style="color:#555;font-size:11px">One-time request reference: '+esc(r.upi_transaction_reference)+'</div><div style="color:#555;font-size:11px">This QR has a unique HeartTalk reference, but a UPI app may allow it to be scanned again. Support must make exactly one transfer; verify the successful bank entry and actual UTR before marking paid.</div></div>':'';
   const consumed=String(r.status).toLowerCase()==="paid"||!!r.upi_qr_consumed_at
    ?'<div class="muted small">QR consumed · this request is closed'+(r.upi_qr_consumed_at?' · '+new Date(r.upi_qr_consumed_at).toLocaleString():'')+'</div>':'';
   const action=String(r.status).toLowerCase()==="pending"
