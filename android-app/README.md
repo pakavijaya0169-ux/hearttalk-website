@@ -50,3 +50,28 @@ Store blank-grid fix: 2026-11-13 — rebuild Android APK with static fallback gi
 - Validate voice background continuity and video PiP on physical Android devices (Android 13, 14, and 15+) before public release. A successful Gradle build alone does not prove device-level call continuity.
 
 - The native call foreground service also holds a partial CPU wake lock for the duration of a call so screen-off/background transitions do not immediately suspend the WebView media process; it releases the lock when the call ends.
+
+
+## Signed release APK (GitHub Actions)
+
+The repository includes a separate protected workflow at `.github/workflows/android-release.yml`. It does not create or store a signing key. Before running it, configure these **GitHub Actions repository secrets**:
+
+- `ANDROID_KEYSTORE_BASE64`: base64-encoded upload/release keystore file.
+- `ANDROID_KEYSTORE_PASSWORD`: keystore password.
+- `ANDROID_KEY_ALIAS`: alias inside the keystore.
+- `ANDROID_KEY_PASSWORD`: private-key password.
+
+Create and back up your own keystore on a trusted computer using Android's `keytool`. Do not commit the keystore, put it in the repository, or paste it into ChatGPT. On Linux, base64-encode it with `base64 -w 0 your-upload-key.jks`, then save the output directly as the GitHub Actions secret `ANDROID_KEYSTORE_BASE64`. Keep the original keystore and passwords in a secure backup; losing them may prevent future app updates signed with the same identity.
+
+After all four secrets are configured:
+1. Open GitHub → Actions → **Build signed HeartTalk Android release APK**.
+2. Choose **Run workflow** on `main`.
+3. Confirm the job's signature-verification step succeeds.
+4. Download the `HeartTalk-signed-release-apk` artifact.
+
+The workflow validates the keystore before building, verifies the produced APK with `apksigner`, and deletes its temporary keystore copy before the job completes. Never install a release APK over an existing debug-signed installation as an update; Android signatures differ. Back up any app data, uninstall the debug build if required, then install the signed release APK.
+
+### Physical-device release checklist
+- Install on a real Android device and test signup/login, notifications, incoming/outgoing voice calls, video calls, speaker/mute/camera, screen-off call continuity, switching to WhatsApp/Gallery, PiP, app force-close, battery saver, Wi‑Fi↔mobile-network handoff, and end-call refund/Host earnings.
+- Test Android 13, 14 and 15+ where available. A successful Gradle build or browser smoke test does not verify hardware microphone/camera permissions, FCM delivery, foreground-service policy or OEM battery behavior.
+- Do not publish until authenticated User, Host and Admin flows and real-device call lifecycle tests pass.
