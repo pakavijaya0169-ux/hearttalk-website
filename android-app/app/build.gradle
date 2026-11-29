@@ -3,15 +3,45 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+// Release signing material is injected only by the protected GitHub Actions workflow.
+// Never commit a keystore, passwords, or key files into this repository.
+def releaseStorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+def releaseSigningConfigured =
+        releaseStorePath &&
+        System.getenv('ANDROID_KEYSTORE_PASSWORD') &&
+        System.getenv('ANDROID_KEY_ALIAS') &&
+        System.getenv('ANDROID_KEY_PASSWORD')
+
 android {
     namespace 'com.hearttalk.app'
     compileSdk 35
+
     defaultConfig {
         applicationId 'com.hearttalk.app'
         minSdk 23
         targetSdk 35
         versionCode 3
         versionName '1.2.0'
+    }
+
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            release {
+                storeFile file(releaseStorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
+        }
     }
 }
 
