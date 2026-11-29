@@ -113,6 +113,10 @@
 <div class="card">
  <div class="section-head"><div><h2>🔔 Rich Push Notifications</h2><p class="muted small">Create image notifications, save drafts, schedule campaigns and review delivery history.</p></div><button class="btn" onclick="loadPushCampaigns()">↻ Refresh campaigns</button></div>
  <div class="notice">Image files are uploaded to Supabase Storage. Scheduled and queued campaigns are saved in the database. Actual phone delivery requires the FCM sender function and device-token registration to be configured; this page will show that status honestly.</div>
+ <div class="toolbar" style="margin-top:10px">
+  <button class="btn" type="button" onclick="checkFirebasePushConfig()">Verify Firebase Credentials</button>
+  <span class="muted small" id="firebasePushConfigStatus">Checks the Firebase service-account OAuth key without displaying credentials or sending notifications.</span>
+ </div>
  <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0">
   <article class="card"><div class="muted small">Scheduled</div><div class="metric" id="pushScheduledCount">—</div></article>
   <article class="card"><div class="muted small">Queued to send</div><div class="metric" id="pushQueuedCount">—</div></article>
@@ -452,6 +456,25 @@ async function cancelPushCampaign(id){
  const {error}=await db.from("hearttalk_push_campaigns").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",id).in("status",["draft","scheduled","queued"]);
  if(error){toast("Could not cancel: "+error.message);return}
  toast("Campaign cancelled.");await loadPushCampaigns();
+}
+async function checkFirebasePushConfig(){
+ const status=$("firebasePushConfigStatus");
+ if(status)status.textContent="Checking Firebase service-account credentials securely…";
+ const {data,error}=await db.functions.invoke("check-firebase-push-config",{body:{}});
+ if(error){
+  const message=error.message||"Firebase diagnostics are unavailable.";
+  if(status)status.textContent=message;
+  toast(message);
+  return;
+ }
+ if(!data){
+  if(status)status.textContent="No diagnostic result was returned.";
+  return;
+ }
+ const tokenInfo=Number(data.enabled_token_count||0)+" enabled device token(s) across "+Number(data.enabled_user_count||0)+" user(s).";
+ if(status)status.textContent=(data.oauth_verified?"✅ Firebase key valid. ":"⚠️ Firebase check failed. ")+String(data.message||"")+
+   " Project: "+String(data.firebase_project_id||"not configured")+". "+tokenInfo;
+ toast(data.oauth_verified?"Firebase OAuth verification passed.":(data.error_code||"Firebase check failed"));
 }
 async function loadPushCampaigns(){
  const box=$("pushCampaignList");if(!box)return;
