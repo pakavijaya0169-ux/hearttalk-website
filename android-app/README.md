@@ -75,3 +75,13 @@ The workflow validates the keystore before building, verifies the produced APK w
 - Install on a real Android device and test signup/login, notifications, incoming/outgoing voice calls, video calls, speaker/mute/camera, screen-off call continuity, switching to WhatsApp/Gallery, PiP, app force-close, battery saver, Wi‑Fi↔mobile-network handoff, and end-call refund/Host earnings.
 - Test Android 13, 14 and 15+ where available. A successful Gradle build or browser smoke test does not verify hardware microphone/camera permissions, FCM delivery, foreground-service policy or OEM battery behavior.
 - Do not publish until authenticated User, Host and Admin flows and real-device call lifecycle tests pass.
+
+
+## Native background call-presence heartbeat (2026-11-29)
+
+- While a call foreground service is active, the native service sends an authenticated `hearttalk_touch_call` request every 15 seconds. This gives the server-side abandoned-call sweeper a heartbeat even when WebView JavaScript timers are throttled in the background.
+- The initial call ID and current Supabase access token are passed from the trusted HeartTalk WebView into the native service in memory only. The token is not written to SharedPreferences, files, or logs.
+- When the WebView is active, it refreshes the native service's in-memory access token from the current Supabase session. The native service clears its token and call ID when stopped.
+- The database sweeper runs every minute and closes a call when either participant's last heartbeat is older than 45 seconds, or when the prepaid whole-minute reservation window is exhausted. Settlement uses the last confirmed presence time and refunds unused coins.
+- The Android GitHub Actions debug build succeeded on 2026-11-29 (workflow run `46228383193`; artifact `HeartTalk-debug-apk`). A debug APK is not a signed release.
+- Still required: test screen-off, background, OEM battery-saver and Wi-Fi/mobile handoff on physical devices. Background service heartbeats have been compiled but not yet verified on a real Android handset.
