@@ -459,3 +459,11 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Android debug APK run `46229665818` succeeded on commit `05b7b4947614c6a98771f1190e1d3244dbe4a4ed`; artifact `HeartTalk-debug-apk` (artifact ID 15296709970, 3,806,428 bytes). Android device validation is still outstanding.
 - Admin Firebase credential diagnostic UI commit `781521ae0ee3077ab5717c6bb255609ea74a22d3` Pages deploy run `46230646678` build/report steps succeeded and deploy step was still running at the time of this update.
 - Signed release APK has not been built. Protected workflow requires user-owned upload keystore and four GitHub Actions secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). The keystore must be backed up by the user and never committed into the repository.
+
+
+### 2026-11-29 — Supabase sign-in confirmed; Firebase key audit
+- User completed the secure Supabase Dashboard sign-in handoff. Verified browser access to project `dognojmymhlaewrjqswz` and reached Edge Functions → Secrets.
+- Confirmed existing secret name `FIREBASE_SERVICE_ACCOUNT_JSON` is present; metadata shows creation at 2026-11-16 04:42:29 UTC. Secret value was not exposed or inspected.
+- Read-only Google Cloud audit confirmed selected Firebase project `hearttalk0169` and enabled service account `firebase-adminsdk-fbsvc@hearttalk0169.iam.gserviceaccount.com`, with two active user-managed keys, both created 2026-11-15. No key was created, downloaded, disabled, or revoked during the audit.
+- Safe rotation workflow remains pending: a new JSON key must be created, the existing Supabase secret value replaced, and the Admin → Notifications **Verify Firebase Credentials** diagnostic must report OAuth pass before any old key is revoked. The private JSON must never be sent through chat or committed to GitHub. The attempted browser automation to transfer private key material was blocked by safety checks, so no rotation was made.
+- Admin UI includes the diagnostic button (commit `781521ae0ee3077ab5717c6bb255609ea74a22d3`); deployed Pages run `46230646678` succeeded. The function is ACTIVE v1 and remains admin-authenticated.
