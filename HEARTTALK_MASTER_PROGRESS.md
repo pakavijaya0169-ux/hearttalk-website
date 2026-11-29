@@ -253,6 +253,13 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
   - Video with only 1 available coin: acceptance blocked as insufficient_coins.
   - Voice with 1 reserved coin after the next completed-minute boundary: auto-ended and settled one coin.
 - Post-test production check: active calls 0; reservation/refund test ledger rows 0; existing call history remains 163 rows.
+
+- Added exact prepaid-minute cutoff correction as migration `20261129022401_call_reservation_exact_minute_cutoff`; the call is ended when elapsed seconds reach the total reserved whole-minute window. Source: `supabase/migrations/20261129022401_call_reservation_exact_minute_cutoff.sql`, commit `c534265453dfa0b54683dccba9764502e218e18b`.
+- Rollback test verified no early ending at one second before the prepaid window and successful settlement exactly at the threshold.
+- Latest GitHub Pages build/deploy/report all succeeded: run `46215626161`, main commit `c534265453dfa0b54683dccba9764502e218e18b`.
+- Final production audit after rollback tests: active calls 0; call reservation test ledger rows 0; 163 historical call rows retained; Cashfree payout requests 0; cutoff function active; all four Cashfree Payouts Edge Functions ACTIVE (initiate v4, reconcile v1, webhook v1, read-only config check v1).
+- Remaining call-reservation resilience: `pg_cron` and `pg_net` are not installed in this Supabase project. Client-side enforcement is deployed, but no database-scheduled server-side sweep is configured to release/settle reservations if both participants close the app before the client check runs. Assess/enable a supported scheduler or add an externally scheduled worker before production launch.
+
 - Migration source saved to GitHub: `supabase/migrations/20261128055434_call_minute_reservation_and_unused_coin_refunds.sql`, commit `922d07fda096bed6fbed8b831dbfdff7ff524adf`.
 - Frontend reservation integration commit: `4660bb7a9c47d5013981967fa7837418f5febcbd`. Pages run `46114242567` completed successfully on that frontend commit.
 - Pending real-device verification: test actual logged-in User↔Host voice/video calls on web and Android, network changes, app background/PiP, notification behavior and end-call settlement. Rollback SQL simulation is not a substitute for live media tests.
