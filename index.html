@@ -1754,7 +1754,7 @@ async function getMeteredIceServers(){
  return cachedIceServers;
 }
 
-let activeCallId=null, activeCallRole=null, peerConnection=null, localCallStream=null, callPollTimer=null, incomingCallPollTimer=null, signalPollTimer=null, lastSignalId=0, pendingIce=[],callStarting=false,callRingDeadline=null,lastCallReservationCheckAt=0;
+let activeCallId=null, activeCallRole=null, peerConnection=null, localCallStream=null, callPollTimer=null, incomingCallPollTimer=null, signalPollTimer=null, lastSignalId=0, pendingIce=[],callStarting=false,callRingDeadline=null,lastCallReservationCheckAt=0,lastCallPresenceHeartbeatAt=0;
 let cachedIceServers=null, callMuted=false, cameraDisabled=false, ringTimer=null, ringAudioContext=null, callAlertsEnabled=false,callStartedAt=null,callDurationTimer=null,audioSpeakerOn=false;
 function callStatus(s){const el=document.getElementById("callStatus");if(el)el.textContent=s}
 function selectedCallUser(){return activeChatUser||null}
@@ -1848,7 +1848,7 @@ async function startOutgoingCall(type){
   callStatus("Preparing "+type+" call...");
   const {data,error}=await supabaseClient.rpc("hearttalk_start_call",{target_user_id:target.id,requested_call_type:type});
   if(error)throw error;
-  activeCallId=data.call_id;callRingDeadline=Date.now()+60000;activeCallRole="caller";lastSignalId=0;pendingIce=[];lastCallReservationCheckAt=0;
+  activeCallId=data.call_id;callRingDeadline=Date.now()+60000;activeCallRole="caller";lastSignalId=0;pendingIce=[];lastCallReservationCheckAt=0;lastCallPresenceHeartbeatAt=0;
   // Best-effort background push to the callee; call signaling remains realtime/poll based.
   supabaseClient.functions.invoke("send-hearttalk-call-push",{body:{call_id:data.call_id}}).then(({error})=>{if(error)console.warn("Incoming call push delivery:",error)});
   await createPeer();await getLocalMedia(type);
@@ -1867,6 +1867,11 @@ async function checkCallStatus(){
  if(error||!data)return;
  if(data.status==="accepted"){
   callRingDeadline=null;
+  if(Date.now()-lastCallPresenceHeartbeatAt>=15000){
+   lastCallPresenceHeartbeatAt=Date.now();
+   const {error:heartbeatError}=await supabaseClient.rpc("hearttalk_touch_call",{target_call_id:activeCallId});
+   if(heartbeatError)console.warn("HeartTalk call presence heartbeat:",heartbeatError);
+  }
   if(Date.now()-lastCallReservationCheckAt>=5000){
    lastCallReservationCheckAt=Date.now();
    const {data:guard,error:guardError}=await supabaseClient.rpc("hearttalk_enforce_call_reservation",{target_call_id:activeCallId});
@@ -1925,7 +1930,7 @@ async function acceptIncomingCall(){
  const id=window.pendingIncomingCallId;if(!id||!currentUser)return;
  try{
   const {data:call,error}=await supabaseClient.from("call_sessions").select("id,caller_id,call_type,status").eq("id",id).maybeSingle();if(error||!call||call.status!=="ringing")throw new Error("This call is no longer available.");
-  activeCallId=id;activeCallRole="callee";lastSignalId=0;pendingIce=[];lastCallReservationCheckAt=0;const {data:callerProfile}=await supabaseClient.from("profiles").select("display_name").eq("id",call.caller_id).maybeSingle();const remoteName=document.getElementById("remoteCallName");if(remoteName)remoteName.textContent=callerProfile?.display_name||"HeartTalk member";
+  activeCallId=id;activeCallRole="callee";lastSignalId=0;pendingIce=[];lastCallReservationCheckAt=0;lastCallPresenceHeartbeatAt=0;const {data:callerProfile}=await supabaseClient.from("profiles").select("display_name").eq("id",call.caller_id).maybeSingle();const remoteName=document.getElementById("remoteCallName");if(remoteName)remoteName.textContent=callerProfile?.display_name||"HeartTalk member";
   await createPeer();await getLocalMedia(call.call_type);
   const {data:accepted,error:uerr}=await supabaseClient.rpc("hearttalk_accept_call",{target_call_id:id});if(uerr)throw uerr;if(!accepted?.accepted){if(accepted?.status==="insufficient_coins")throw new Error("Not enough coins for this call. The paying User needs at least "+Number(accepted.required_coins||1)+" coins.");throw new Error("Call is no longer available or you are already on another call.");}
   document.getElementById("incomingCallPanel").classList.remove("show");
@@ -1957,7 +1962,7 @@ async function cleanupCall(updateStatus){
  if(peerConnection){peerConnection.ontrack=null;peerConnection.close();peerConnection=null}
  if(localCallStream){localCallStream.getTracks().forEach(t=>t.stop());localCallStream=null}
  const a=document.getElementById("localCallVideo"),b=document.getElementById("remoteCallVideo"),c=document.getElementById("localCallVideoFull"),d=document.getElementById("remoteCallVideoFull");[a,b,c,d].forEach(v=>{if(v)v.srcObject=null});hideActiveCallUI();
- activeCallId=null;activeCallRole=null;pendingIce=[];lastCallReservationCheckAt=0;updateCallButtons(false);
+ activeCallId=null;activeCallRole=null;pendingIce=[];lastCallReservationCheckAt=0;lastCallPresenceHeartbeatAt=0;updateCallButtons(false);
  const remoteName=document.getElementById("remoteCallName");if(remoteName)remoteName.textContent="Other member";
  if(updateStatus)callStatus("No active call.");
 }
