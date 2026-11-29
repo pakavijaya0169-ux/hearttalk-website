@@ -441,3 +441,21 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Firebase rotation: create a new Google service-account key, update Supabase Edge Function secret `FIREBASE_SERVICE_ACCOUNT_JSON` through Supabase Dashboard, test FCM push, then revoke the two old active service-account keys. Do not send JSON/private-key values through chat or GitHub.
 - Authenticated browser tests for real User, Host and Admin accounts are still outstanding. DB role simulations and rollback-only SQL tests do not replace signed-in browser/device tests.
 - Latest Pages workflow for commit `05b7b4947614c6a98771f1190e1d3244dbe4a4ed` was still queued at the time of this update; inspect workflow run `46229665907` before treating the latest Host QR-share and Android bridge caller as deployed on GitHub Pages.
+
+
+## 2026-11-29 — Firebase push diagnostics and latest release checks
+
+### Firebase credential diagnostic
+- Added and deployed Admin-only Edge Function `check-firebase-push-config` v1 (verify_jwt=true). It reads `FIREBASE_SERVICE_ACCOUNT_JSON`, validates required JSON fields and expected Firebase project `hearttalk0169`, then obtains a Google OAuth token using the stored key. It returns only safe status fields (configured, project match, OAuth pass/fail, registered token counts, sanitized error code). It never returns/logs the private key, signed assertion, or OAuth access token and does not send notifications.
+- Added **Verify Firebase Credentials** to the Admin → Notifications page; invokes the diagnostic and displays project match, OAuth status, and enabled device-token counts.
+- Function commit `19b18761c6bd971326ca11d20f2a9b762665cbb7`; Admin UI commit `781521ae0ee3077ab5717c6bb255609ea74a22d3`; Edge Function deployed ACTIVE v1.
+- Live DB audit found `hearttalk_push_tokens` currently has 0 total/enabled tokens across 0 users. Therefore no actual notification delivery can be tested until a signed-in Web/Android user grants notification permission and registers a token.
+- Google Cloud service-account audit from earlier session: two active keys remain; the two old exposed key IDs are absent. Do not revoke the remaining active keys until a new key is generated and the Supabase secret is updated and verified.
+- Supabase Dashboard sign-in handoff has been opened for the user. After the user signs in and saves the secure session, run the Admin credential diagnostic; then create a new key in Google Cloud, update Supabase Edge Function Secret `FIREBASE_SERVICE_ACCOUNT_JSON`, run the diagnostic again, and only then revoke the old active keys. Never paste the service-account JSON into chat or GitHub.
+ 
+### Deployment verification
+- Latest manual-QR/Android-source GitHub Pages run `46229821052` succeeded on commit `7953460f78d43615497519d2db387cc4c1260861`.
+- Latest Web public smoke test `e369d6a2-a561-4fb5-8f05-b2202800113e` passed: Home, Store, Forums and all 8 bottom navigation items loaded; no visible runtime errors. Store/Forums user data remained correctly login-gated because no sign-in was attempted.
+- Android debug APK run `46229665818` succeeded on commit `05b7b4947614c6a98771f1190e1d3244dbe4a4ed`; artifact `HeartTalk-debug-apk` (artifact ID 15296709970, 3,806,428 bytes). Android device validation is still outstanding.
+- Admin Firebase credential diagnostic UI commit `781521ae0ee3077ab5717c6bb255609ea74a22d3` Pages deploy run `46230646678` build/report steps succeeded and deploy step was still running at the time of this update.
+- Signed release APK has not been built. Protected workflow requires user-owned upload keystore and four GitHub Actions secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). The keystore must be backed up by the user and never committed into the repository.
