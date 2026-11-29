@@ -191,7 +191,7 @@ public class MainActivity extends Activity {
                         || accessToken.length() < 100
                         || accessToken.length() > 8192) return;
                 try {
-                    HeartTalkCallService.updateAuth(MainActivity.this, accessToken);
+                    HeartTalkCallService.updateAuth(accessToken);
                 } catch (RuntimeException e) {
                     android.util.Log.w("HeartTalk", "Could not refresh native call session.");
                 }
