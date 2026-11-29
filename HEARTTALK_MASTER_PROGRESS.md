@@ -409,3 +409,35 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Signed Android release workflow was run previously and stopped at `Validate private signing configuration` because `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` are not configured in GitHub Actions. Do not use a debug APK as a release or create a keystore on behalf of the owner. Configure these four repository secrets from the owner's secure keystore backup, then rerun `.github/workflows/android-release.yml`.
 - Firebase Google Cloud old exposed key IDs remain revoked. A new `FIREBASE_SERVICE_ACCOUNT_JSON` has not yet been securely installed in Supabase; rotate it via a secure Dashboard/secret-management path without pasting JSON into chat.
 - Authenticated real User/Host/Admin E2E tests and actual customer-to-Host manual QR bank transfer verification remain outstanding. SQL rollback tests do not establish that real payment apps or handsets behave correctly.
+
+
+## 2026-11-29 — Manual UPI QR withdrawal and Android share handoff
+
+### Manual Host withdrawal — confirmed flow
+- Host submits a manual UPI withdrawal request (minimum ₹500), with their own UPI ID and account-holder name. The database reserves the exact requested cash amount in `hearttalk_host_cash_ledger`.
+- The request has its own immutable `upi_transaction_reference`. Admin approval sets `upi_qr_issued_at`; the Host and Admin screens show the exact-amount UPI QR.
+- Host UI now has `Share / Download QR`. Web browsers use Web Share/download; Android WebView uses the native Android Share Sheet bridge to send the PNG file to WhatsApp/Support.
+- Support scans with the authorised company/support UPI account, transfers the exact amount once, checks the successful bank/UPI entry, and gives the actual UTR to Admin.
+- Admin `Payment Done` requires a real UTR and an approved, unconsumed request. It atomically marks paid, sets `upi_qr_consumed_at`, writes an admin audit record, and blocks repeated processing. A separate unique DB index blocks reusing an already-paid UTR. Rejecting a pending/approved request releases the reserved amount.
+- Important platform boundary is disclosed in Host and Admin UI: a static standard UPI QR cannot be remotely disabled inside an external UPI app; a saved screenshot may still be scanned again. HeartTalk enforces one-time request settlement and duplicate-UTR blocking, but Support must ensure only one actual UPI transfer is made. Do not promise that the UPI app itself rejects a second scan.
+- Rollback-only SQL workflow test passed: request creation, admin approval/QR issue, Payment Done/QR consumption, repeated Payment Done blocked, duplicate UTR blocked across requests, rejection releases reserved cash. Test transaction rolled back. Live tables after test: 0 manual payout requests, 0 Cashfree payout requests, 0 test-credit rows.
+- Current eligible Host balances observed were ₹9 and ₹1, below the ₹500 minimum; no real Host payout was attempted.
+- Manual-only policy is enforced: `hearttalk_request_cashfree_payout` returns the manual-QR-only rejection. The former Cashfree initiator v4 source is preserved at `supabase/archive/initiate-cashfree-host-payout-v4.ts`; active `initiate-cashfree-host-payout` is now safe v6 stub returning HTTP 410 for automatic Host payout attempts. Cashfree coin recharge is unchanged.
+- GitHub commits: Host QR share/download UI `8a4283dbeaab242e87b3c28d9eeb84ca5a07639d`; one-time QR wording `541fd79e13da493a9f91a1fe69820f820d7b6b6e`; Android-native bridge web caller `b999244310fe762b692c25ddfca1b0ca0f6c265b`; Android Java Share Sheet `09e0313438d1300e4701c18e979d9705854f4217`; manifest FileProvider `531e4595670fe42dd611c220a2866e8b9bfbfd90`; QR cache path `05b7b4947614c6a98771f1190e1d3244dbe4a4ed`; Cashfree host payout disable stub `e56305d6743d853ea4b8914ae4c0c068765c3143`.
+
+### Call reservation server-side scheduler — now verified active
+- Migration `20261129035932_call_presence_heartbeat_and_server_side_reservation_sweeper` installed `pg_cron` 1.6.4, presence table and RPC, call presence triggers, and server-side sweep function.
+- Active cron job `hearttalk-call-reservation-sweeper` runs every minute and invokes `public.hearttalk_sweep_stale_call_reservations()`. Last recorded cron run returned `succeeded`.
+- Browser and Android call clients heartbeat every 15 seconds while connected; the server ends calls after stale presence or the prepaid whole-minute reservation limit. Settlement uses last confirmed heartbeat and refunds unused coins.
+- Audit snapshot after deployment: 0 accepted calls, 0 active presence rows, one active sweeper job.
+
+### Android QR sharing and build
+- Added native `HeartTalkNative.shareWithdrawalQr` bridge in `MainActivity.java`. It accepts only trusted HeartTalk origin and PNG data URL, writes into app cache, shares via AndroidX FileProvider URI, and does not expose arbitrary file paths. Added scoped `hearttalk_share_paths.xml` resource and manifest provider.
+- Android debug Gradle build run `46229665818` succeeded on commit `05b7b4947614c6a98771f1190e1d3244dbe4a4ed`. Artifact `HeartTalk-debug-apk` exists (3,806,428 bytes; artifact ID 15296709970). This is not a signed release APK.
+- Android real-device test still required for QR share into WhatsApp, Android 13+ notification permissions, incoming call push, screen-off/background call continuity, PiP, OEM battery saver and network handoff.
+- GitHub Actions release signing requires the user's private keystore and four repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. No keystore or passwords have been generated, collected, or committed.
+
+### Remaining manual / credential-dependent work
+- Firebase rotation: create a new Google service-account key, update Supabase Edge Function secret `FIREBASE_SERVICE_ACCOUNT_JSON` through Supabase Dashboard, test FCM push, then revoke the two old active service-account keys. Do not send JSON/private-key values through chat or GitHub.
+- Authenticated browser tests for real User, Host and Admin accounts are still outstanding. DB role simulations and rollback-only SQL tests do not replace signed-in browser/device tests.
+- Latest Pages workflow for commit `05b7b4947614c6a98771f1190e1d3244dbe4a4ed` was still queued at the time of this update; inspect workflow run `46229665907` before treating the latest Host QR-share and Android bridge caller as deployed on GitHub Pages.
