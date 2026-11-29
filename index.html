@@ -2582,7 +2582,7 @@ async function requestHostPayout(){
  if(button)button.disabled=true;if(status)status.textContent="Submitting withdrawal request…";
  try{const {data,error}=await supabaseClient.rpc("hearttalk_request_manual_upi_withdrawal",{p_amount_paise:amount*100,p_upi_id:upi,p_account_holder_name:holder});if(error)throw error;
  document.getElementById("hostPayoutAmount").value="";document.getElementById("hostPayoutUpi").value="";document.getElementById("hostPayoutHolder").value="";
- notify("Manual withdrawal requested. After Admin approval, share the unique QR with your customer or HeartTalk Support for payment. The QR is consumed after Admin confirms the UTR.");await loadHostEarnings();
+ notify("Manual withdrawal requested. After Admin approval, use Share / Download QR to send the amount-specific QR to your customer or HeartTalk Support. Support must pay once and send the successful UTR.");await loadHostEarnings();
  }catch(e){if(status)status.textContent=e.message||"Withdrawal request could not be submitted.";notify(e.message||"Withdrawal request failed.");if(button)button.disabled=false;}
 }
 function toggleCashfreeHostPayoutMethod(){
@@ -2673,6 +2673,45 @@ function heartTalkUpiQrPayload(upiId,holder,amountPaise,transactionReference){
  const params=new URLSearchParams({pa:upiId,pn:holder||"HeartTalk Host",am:(Number(amountPaise)/100).toFixed(2),cu:"INR",tn:"HeartTalk withdrawal",tr:String(transactionReference||"")});
  return "upi://pay?"+params.toString();
 }
+async function shareHostWithdrawalQr(requestId){
+ const target=document.getElementById("hostManualUpiQr_"+String(requestId));
+ if(!target){notify("Withdrawal QR is not available. Refresh and try again.");return;}
+ try{
+  const canvas=target.querySelector("canvas");
+  const image=target.querySelector("img");
+  let blob=null;
+  if(canvas)blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob&&image?.src){
+   const response=await fetch(image.src);
+   if(response.ok)blob=await response.blob();
+  }
+  if(!blob)throw new Error("QR image could not be prepared. Refresh the withdrawal history and try again.");
+
+  const safeId=String(requestId).replace(/[^a-z0-9-]/gi,"").slice(0,36);
+  const filename="HeartTalk-withdrawal-"+safeId+".png";
+  const reference=target.dataset.reference||safeId;
+  const shareText="HeartTalk manual withdrawal QR. Pay the exact amount shown. Reference: "+reference+". Please make only one transfer and send the successful UTR to HeartTalk Support.";
+
+  if(typeof File!=="undefined"&&typeof navigator.share==="function"&&typeof navigator.canShare==="function"){
+   const file=new File([blob],filename,{type:"image/png"});
+   if(navigator.canShare({files:[file]})){
+    await navigator.share({files:[file],title:"HeartTalk withdrawal QR",text:shareText});
+    return;
+   }
+  }
+
+  const objectUrl=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=objectUrl;link.download=filename;
+  document.body.appendChild(link);link.click();link.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+  notify("QR image downloaded. Attach it to your customer or HeartTalk Support chat.");
+ }catch(error){
+  if(error?.name==="AbortError")return;
+  console.error("HeartTalk withdrawal QR share:",error);
+  notify(error?.message||"Could not share the withdrawal QR.");
+ }
+}
 async function loadManualUpiWithdrawals(){
  const box=document.getElementById("hostPayoutRequests"),button=document.getElementById("hostPayoutRequestBtn"),status=document.getElementById("hostPayoutStatus");if(!box)return;
  if(!currentUser){box.textContent="Log in to view withdrawal history.";if(button)button.disabled=true;return}
@@ -2687,7 +2726,7 @@ async function loadManualUpiWithdrawals(){
  box.innerHTML=rows.length?'<b>Withdrawal history</b>'+rows.map(x=>{
   const approved=String(x.status||"").toLowerCase()==="approved"&&!x.upi_qr_consumed_at;
   const qrId="hostManualUpiQr_"+String(x.id);
-  const qr=approved&&x.upi_id&&x.upi_transaction_reference?'<div style="margin-top:10px;padding:12px;background:#fff;border-radius:12px;display:inline-block;text-align:center"><div id="'+escapeHtml(qrId)+'" aria-label="Single-request UPI QR code"></div><div style="color:#222;font-size:12px;font-weight:700">Pay exactly ₹'+(Number(x.amount_paise)/100).toFixed(2)+'</div><div style="color:#555;font-size:10px">One-time request reference: '+escapeHtml(x.upi_transaction_reference)+'</div><div style="color:#555;font-size:10px">Share this one-time request QR with your customer or HeartTalk Support. They scan it and transfer exactly this amount. After Admin confirms payment, HeartTalk consumes this request QR</div></div>':'';
+  const qr=approved&&x.upi_id&&x.upi_transaction_reference?'<div style="margin-top:10px;padding:12px;background:#fff;border-radius:12px;display:inline-block;text-align:center"><div id="'+escapeHtml(qrId)+'" data-reference="'+escapeHtml(x.upi_transaction_reference)+'" aria-label="Single-request UPI QR code"></div><div style="color:#222;font-size:12px;font-weight:700">Pay exactly ₹'+(Number(x.amount_paise)/100).toFixed(2)+'</div><div style="color:#555;font-size:10px">One-time request reference: '+escapeHtml(x.upi_transaction_reference)+'</div><div style="color:#555;font-size:10px">Share this request QR with your customer or HeartTalk Support. It contains the exact amount and a unique reference. HeartTalk closes the request after Admin records one successful UTR. UPI apps may still allow a saved QR to be scanned again, so Support must make only one transfer and verify the bank result.</div><button type="button" class="secondary" style="width:100%;margin-top:8px" onclick="shareHostWithdrawalQr(\\''+escapeHtml(x.id)+'\\')">Share / Download QR</button></div>':'';
   const next=String(x.status||"").toLowerCase()==="pending"?"Your unique amount-and-reference QR appears after Admin approval. Share it with your customer or Support for one payment.":String(x.status||"").toLowerCase()==="paid"?"Payment completed. This request QR has been consumed.":"";
   return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>₹'+(Number(x.amount_paise)/100).toFixed(2)+' · '+escapeHtml(x.status)+'</b><small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+(x.utr?' · UTR '+escapeHtml(x.utr):'')+(x.admin_note?' · '+escapeHtml(x.admin_note):'')+'</small>'+qr+(next?'<small class="muted" style="display:block;margin-top:8px">'+escapeHtml(next)+'</small>':'')+'</div>';
  }).join(""):'No withdrawal requests yet.';
