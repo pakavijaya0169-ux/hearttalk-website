@@ -353,3 +353,27 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Public read-only smoke test passed: Home rendered, all 8 bottom navigation tabs appeared, Home → Forums → Home navigation succeeded. An email-verification/auth popup with no visible close control appeared on unauthenticated page load; inspect during signed-in test.
 - Production database tests and rollback simulations passed for payout request/approval/QR consumption/UTR duplicate prevention/rejection release, call reservation/refunds/auto-end, and the scheduled stale-call sweeper. Tests were rolled back; no real host payout or real bank transaction occurred.
 - Signed-in browser testing for User, Host and Admin is still outstanding. It requires secure access to valid test accounts; never request passwords or OTPs in chat. User/Host/Admin real workflows, Firebase notification delivery, and Android physical-device tests must be completed before claiming app readiness.
+
+
+## 2026-11-29 — Host withdrawal decision: manual one-time UPI QR only
+
+### User's confirmed payout workflow
+- Host withdrawals use **manual UPI QR only**. This replaces Cashfree Payouts as the Host withdrawal method. Cashfree Payment Gateway coin recharge is separate and remains unchanged.
+- Existing Host flow: Host enters their UPI ID, account-holder name and withdrawal amount (minimum ₹500); the request reserves available eligible Host cash earnings in the Host cash ledger.
+- Admin reviews the request and approves it. Approval issues its unique UPI transaction reference (`HT` + UUID-derived value) and the same request-specific fixed-amount UPI QR is shown in Host withdrawal history and the Admin withdrawal queue.
+- Host may share that QR with the customer or HeartTalk Support. Support/customer scans it and manually transfers the exact amount. Admin must verify the successful UPI/bank transaction, enter the actual UTR and select Payment Done / Mark Paid.
+- The database permits payment finalization only while status is `approved` and `upi_qr_consumed_at IS NULL`. On successful Admin settlement it sets `status='paid'`, saves UTR, sets `paid_at` and `upi_qr_consumed_at`, and writes an admin audit event. Unique UPI transaction reference and unique paid UTR indexes prevent a reference/UTR from being settled twice.
+- Important limitation: a standard UPI payment-intent QR cannot be remotely disabled inside an external UPI app. HeartTalk can enforce one payment completion per request and prevent duplicate UTR settlement; the actual payer must not scan/pay the same QR twice, and Support/Admin must verify the bank/UPI receipt before marking paid.
+- Verified live production table: 0 manual payout requests, 0 Cashfree payout requests, no paid rows missing consumed timestamps, no missing UPI references. No existing payout/ledger rows were changed.
+- Rollback-only SQL lifecycle test passed:
+  - temporary test balance → ₹500 request created and amount reserved;
+  - Admin approve issued a unique QR reference;
+  - simulated UTR set request to paid and consumed the QR;
+  - second mark-paid on the same request was rejected;
+  - a second request could not reuse the earlier paid UTR;
+  - entire transaction was rolled back, so no payment, request, test credit or test balance remains.
+- Disabled new Cashfree Host payout requests via production migration `20261129051023_manual_qr_only_host_withdrawals`; authenticated calls now receive a clear manual-QR-only error. Existing Cashfree payout data/tables/webhooks/history were not deleted.
+- Deployed `initiate-cashfree-host-payout` as ACTIVE v5 with a JWT-protected 410 response (no transfer can be initiated). Cashfree coin-recharge Edge Functions were not changed.
+- Cashfree Payouts UI panels remain hidden; manual UPI QR Host and Admin panels remain the active withdrawal path. Host and Admin copy was clarified to explain QR sharing, actual payment verification, UTR entry and one-time consumption.
+- GitHub commits: SQL migration source `eee5ac81b06ed266d49acaa3911ef830d7e993a9`; Cashfree payout endpoint guard `029056421edad6e5795ed9227a3cfda800881ba0`; Host instructions `33146814535532dd8b0c9940c6b61f45e68e4223`; Admin instructions `628e72e15664fdaed8308b68ee36b8720fb0ce42`.
+- Still required: real bank/UPI manual payment verification must be performed by the authorised Support/Admin team; the rollback test never sent money.
