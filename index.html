@@ -1809,7 +1809,19 @@ async function getLocalMedia(type){
  localCallStream.getTracks().forEach(t=>peerConnection.addTrack(t,localCallStream));
  updateCallButtons(true);
  startCallSpeechMonitor();
-  try{if(window.HeartTalkNative&&typeof window.HeartTalkNative.startCall==="function")window.HeartTalkNative.startCall(type);}catch(nativeError){console.warn("HeartTalk native call service:",nativeError)}
+ try{
+  if(window.HeartTalkNative&&typeof window.HeartTalkNative.startCall==="function"){
+   const {data:authData,error:authError}=await supabaseClient.auth.getSession();
+   const accessToken=authData?.session?.access_token;
+   if(!authError&&activeCallId&&accessToken){
+    // The native foreground service uses this signed-in user's session only for
+    // hearttalk_touch_call; the token is passed in memory and never persisted/logged.
+    window.HeartTalkNative.startCall(type,activeCallId,accessToken,SUPABASE_URL,SUPABASE_KEY);
+   }else{
+    console.warn("Native call heartbeat unavailable: authenticated session is missing.");
+   }
+  }
+ }catch(nativeError){console.warn("HeartTalk native call service:",nativeError)}
 }
 async function sendCallSignal(type,payload){
  const {error}=await supabaseClient.from("call_signals").insert({call_id:activeCallId,sender_id:currentUser.id,signal_type:type,payload:payload||{}});
@@ -1870,6 +1882,13 @@ async function checkCallStatus(){
   callRingDeadline=null;
   if(Date.now()-lastCallPresenceHeartbeatAt>=15000){
    lastCallPresenceHeartbeatAt=Date.now();
+   try{
+    const {data:authData}=await supabaseClient.auth.getSession();
+    const accessToken=authData?.session?.access_token;
+    if(accessToken&&window.HeartTalkNative&&typeof window.HeartTalkNative.updateCallAuth==="function"){
+     window.HeartTalkNative.updateCallAuth(accessToken);
+    }
+   }catch(authRefreshError){console.warn("Native call session refresh:",authRefreshError)}
    const {error:heartbeatError}=await supabaseClient.rpc("hearttalk_touch_call",{target_call_id:activeCallId});
    if(heartbeatError)console.warn("HeartTalk call presence heartbeat:",heartbeatError);
   }
