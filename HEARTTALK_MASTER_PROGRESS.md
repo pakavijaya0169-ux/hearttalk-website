@@ -467,3 +467,14 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Read-only Google Cloud audit confirmed selected Firebase project `hearttalk0169` and enabled service account `firebase-adminsdk-fbsvc@hearttalk0169.iam.gserviceaccount.com`, with two active user-managed keys, both created 2026-11-15. No key was created, downloaded, disabled, or revoked during the audit.
 - Safe rotation workflow remains pending: a new JSON key must be created, the existing Supabase secret value replaced, and the Admin → Notifications **Verify Firebase Credentials** diagnostic must report OAuth pass before any old key is revoked. The private JSON must never be sent through chat or committed to GitHub. The attempted browser automation to transfer private key material was blocked by safety checks, so no rotation was made.
 - Admin UI includes the diagnostic button (commit `781521ae0ee3077ab5717c6bb255609ea74a22d3`); deployed Pages run `46230646678` succeeded. The function is ACTIVE v1 and remains admin-authenticated.
+
+
+### 2026-11-29 — Firebase diagnostic HTTP 403 fixed
+- Admin clicked **Verify Firebase Credentials** and the Edge Function returned HTTP 403 before any Firebase credential check.
+- Supabase logs confirmed the request was authenticated as HeartTalk Admin user `33db4729-feae-4828-8965-ae7b6fd44903`; the database row exists in `hearttalk_user_roles` with role `admin`.
+- Read-only RLS simulation using that user identity confirmed own-role SELECT, `is_hearttalk_admin()`, and Admin SELECT access to enabled push tokens all pass.
+- Root cause: v1 diagnostic performed role/token reads through a service-role Supabase client despite the user's own authenticated role row and RLS policy being the appropriate authorization path.
+- Fixed function to read own admin role and token counts through the caller's verified JWT session, which is allowed by existing RLS; kept `verify_jwt=true`. Added distinct safe failure codes.
+- Admin UI now extracts and displays the Edge Function response body rather than the generic "non-2xx" text.
+- Edge Function deployed ACTIVE v2. Source commit `30c1445f27b682ce12736f09068454bcce858f28`; Admin UI commit `19d878cce734ce88ab2c530b59cb96cb88b59563`; Pages deployment run `46248065263` succeeded.
+- Firebase secret and Google Cloud keys were not read, rotated, or changed. The next verification requires the Admin UI button to be clicked again after a hard refresh. Expected result: OAuth pass/fail and enabled device-token count, with no credential material exposed.
