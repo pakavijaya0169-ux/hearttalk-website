@@ -263,3 +263,45 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Migration source saved to GitHub: `supabase/migrations/20261128055434_call_minute_reservation_and_unused_coin_refunds.sql`, commit `922d07fda096bed6fbed8b831dbfdff7ff524adf`.
 - Frontend reservation integration commit: `4660bb7a9c47d5013981967fa7837418f5febcbd`. Pages run `46114242567` completed successfully on that frontend commit.
 - Pending real-device verification: test actual logged-in User↔Host voice/video calls on web and Android, network changes, app background/PiP, notification behavior and end-call settlement. Rollback SQL simulation is not a substitute for live media tests.
+
+
+## 2026-11-29 — Manual UPI withdrawal QR one-request lifecycle
+
+### Chosen payout workflow
+- User explicitly selected manual UPI payout instead of Cashfree automated payout transfers.
+- Manual Host withdrawal remains the active path: Host enters amount, UPI ID and account-holder name; minimum ₹500; available Host cash is reserved at request creation; Admin reviews and approves; request-specific fixed-amount UPI QR appears; Host can share it with HeartTalk Support; Support scans and pays exact amount; Admin verifies actual successful transfer, enters UTR and marks Paid.
+- Cashfree Host Payout UI is now hidden on Host and Admin screens. Existing Cashfree Payouts source, Edge Functions, webhook, database tables/migrations and sandbox code are retained—not deleted. Cashfree Payment Gateway coin-recharge code was not changed.
+
+### Production manual UPI QR hardening
+- Applied production migration `20261129035226_manual_upi_payout_single_use_qr_reference`.
+- Added a unique immutable 34-character `upi_transaction_reference` per withdrawal request, plus `upi_qr_issued_at` and `upi_qr_consumed_at`.
+- QR reference is created once per request and has a unique index. Host/Admin read RPCs expose the stored reference, not a reference re-derived from a truncated request UUID.
+- QR is issued only when Admin approves the request. Host UI no longer displays QR for pending requests; Admin QR appears only for an approved request that has not been consumed.
+- Admin Mark Paid now requires the request still be approved and unconsumed, records the actual UTR, sets `upi_qr_consumed_at`, writes audit history and closes the request atomically. Existing globally unique paid-UTR index prevents the same UTR being used for another request.
+- Rejection releases the reserved Host cash exactly once using a unique source reference and closes the request.
+- Applied migration `20261129035400_fix_manual_upi_id_validation_regex`: fixed the prior Postgres-invalid regex quantifier `{2,256}` to a valid value consistent with the 120-character UPI column limit. Before this fix, new manual withdrawal requests failed at regex compilation even for valid UPI IDs.
+- GitHub migration source files saved:
+  - `supabase/migrations/20261129035226_manual_upi_payout_single_use_qr_reference.sql` commit `9ecc6cedb4ccd42185db5dcb1e878b3dae44a76b`.
+  - `supabase/migrations/20261129035400_fix_manual_upi_id_validation_regex.sql` commit `8ad6415d78bc2c3010e19cc79f9706c7a073254a`.
+- Host UI update commit: `f28cc4d37854f33fb56a13f2c3aa3d34630a0fbc`; Admin manual QR UI commit `e439cd501addf28cdf50df4fc1e2caa58e6c77fe`; latest Admin hide-Cashfree-payout-panel commit `ef8db7e2949b7d5fe812068ef25b03a3fd64cdd5`.
+- Rollback-only production SQL lifecycle test passed:
+  1. valid Host withdrawal request accepted and unique reference returned;
+  2. pending request did not issue a QR;
+  3. Admin approval issued the QR timestamp and Admin list exposed the same stored reference;
+  4. Admin Mark Paid consumed the QR;
+  5. repeat Mark Paid on the same request was blocked;
+  6. a new request received a different QR reference;
+  7. a previously used UTR could not settle a second request;
+  8. rejection released the reserved balance.
+- Test was fully rolled back. Production audit afterwards: 0 payout request rows and 0 test cash-ledger entries. No actual UPI transfer or real payout was performed.
+
+### Important one-time QR limitation
+- HeartTalk enforces one-time use at the application/request layer: the QR is shown only on an approved open request and disappears permanently after Admin records the successful payment; the request cannot be marked Paid twice and a paid UTR cannot be reused.
+- A standard static UPI QR image cannot be remotely disabled inside Google Pay/PhonePe/Paytm or a bank app. Someone who saved or screenshotted it could technically initiate another UPI transfer after the request is paid. Admin must check the payer's actual bank/UPI success and reconcile any duplicate external transfer. Strict rail-level expiring one-time payment QR requires a bank/PSP dynamic QR product, not a static manual UPI intent.
+- No user/Host/Admin authenticated browser transaction or real payout has been completed yet. The SQL test used rollback-only fixtures and did not touch existing production balances.
+
+### Next manual payout functional test
+- Sign in as a verified active Host with at least ₹500 available cash; submit one ₹500 test request only when a real payment is intended.
+- Sign in as Admin; approve the request; check Host QR and Admin QR show the same 34-character reference and exact amount.
+- HeartTalk Support must scan/pay the exact amount externally; enter the real bank/UPI UTR only after success; Admin selects Mark Paid.
+- Verify the QR disappears in both Host/Admin views and UTR is saved. Do not fake a UTR or use a production Host balance for automated tests.
