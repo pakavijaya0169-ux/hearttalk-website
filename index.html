@@ -731,12 +731,13 @@ p{color:#77747e}
   <div class="panel"><small class="muted">Available to withdraw</small><b id="hostAvailableINR" style="display:block;font-size:22px">₹0.00</b></div>
  </div>
  <p id="hostPayoutStatus" class="muted">Loading withdrawal eligibility…</p>
+ <div class="notice" style="margin:10px 0">Manual UPI QR payouts only. Enter your own UPI ID and account name. After Admin approves, HeartTalk creates a request-specific QR for the exact amount. Share that QR with your customer or HeartTalk Support; they scan it and transfer the money. Once Support/Admin verifies the successful payment and records its UTR, the QR is consumed and this request cannot be paid again.</div>
  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
   <label>Amount (₹)<input id="hostPayoutAmount" type="number" min="500" step="1" placeholder="Minimum ₹500"></label>
   <label>UPI ID<input id="hostPayoutUpi" type="text" maxlength="120" placeholder="name@bank"></label>
  </div>
  <label>UPI account holder name<input id="hostPayoutHolder" type="text" maxlength="100" placeholder="Name on UPI account"></label>
- <button class="primary" id="hostPayoutRequestBtn" type="button" onclick="requestHostPayout()" disabled>Request Withdrawal</button>
+ <button class="primary" id="hostPayoutRequestBtn" type="button" onclick="requestHostPayout()" disabled>Request Manual QR Withdrawal</button>
  <div id="hostPayoutRequests" style="margin-top:14px"></div>
  <h4>Host earnings history</h4><div id="hostEarningsHistory" class="muted">Loading…</div>
  <div class="panel" id="cashfreeHostPayoutPanel" hidden style="display:none;margin-top:18px;border:1px solid #8b5cf6">
@@ -2562,7 +2563,7 @@ async function requestHostPayout(){
  if(button)button.disabled=true;if(status)status.textContent="Submitting withdrawal request…";
  try{const {data,error}=await supabaseClient.rpc("hearttalk_request_manual_upi_withdrawal",{p_amount_paise:amount*100,p_upi_id:upi,p_account_holder_name:holder});if(error)throw error;
  document.getElementById("hostPayoutAmount").value="";document.getElementById("hostPayoutUpi").value="";document.getElementById("hostPayoutHolder").value="";
- notify("Withdrawal request submitted. It is waiting for Admin approval; your single-request UPI QR will appear after approval.");await loadHostEarnings();
+ notify("Manual withdrawal requested. After Admin approval, share the unique QR with your customer or HeartTalk Support for payment. The QR is consumed after Admin confirms the UTR.");await loadHostEarnings();
  }catch(e){if(status)status.textContent=e.message||"Withdrawal request could not be submitted.";notify(e.message||"Withdrawal request failed.");if(button)button.disabled=false;}
 }
 function toggleCashfreeHostPayoutMethod(){
@@ -2667,8 +2668,8 @@ async function loadManualUpiWithdrawals(){
  box.innerHTML=rows.length?'<b>Withdrawal history</b>'+rows.map(x=>{
   const approved=String(x.status||"").toLowerCase()==="approved"&&!x.upi_qr_consumed_at;
   const qrId="hostManualUpiQr_"+String(x.id);
-  const qr=approved&&x.upi_id&&x.upi_transaction_reference?'<div style="margin-top:10px;padding:12px;background:#fff;border-radius:12px;display:inline-block;text-align:center"><div id="'+escapeHtml(qrId)+'" aria-label="Single-request UPI QR code"></div><div style="color:#222;font-size:12px;font-weight:700">Pay exactly ₹'+(Number(x.amount_paise)/100).toFixed(2)+'</div><div style="color:#555;font-size:10px">One-time request reference: '+escapeHtml(x.upi_transaction_reference)+'</div><div style="color:#555;font-size:10px">Share this QR with HeartTalk Support for payment</div></div>':'';
-  const next=String(x.status||"").toLowerCase()==="pending"?"QR will appear after Admin approves this withdrawal.":String(x.status||"").toLowerCase()==="paid"?"Payment completed. This request QR has been consumed.":"";
+  const qr=approved&&x.upi_id&&x.upi_transaction_reference?'<div style="margin-top:10px;padding:12px;background:#fff;border-radius:12px;display:inline-block;text-align:center"><div id="'+escapeHtml(qrId)+'" aria-label="Single-request UPI QR code"></div><div style="color:#222;font-size:12px;font-weight:700">Pay exactly ₹'+(Number(x.amount_paise)/100).toFixed(2)+'</div><div style="color:#555;font-size:10px">One-time request reference: '+escapeHtml(x.upi_transaction_reference)+'</div><div style="color:#555;font-size:10px">Share this one-time request QR with your customer or HeartTalk Support. They scan it and transfer exactly this amount. After Admin confirms payment, HeartTalk consumes this request QR</div></div>':'';
+  const next=String(x.status||"").toLowerCase()==="pending"?"Your unique amount-and-reference QR appears after Admin approval. Share it with your customer or Support for one payment.":String(x.status||"").toLowerCase()==="paid"?"Payment completed. This request QR has been consumed.":"";
   return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>₹'+(Number(x.amount_paise)/100).toFixed(2)+' · '+escapeHtml(x.status)+'</b><small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+(x.utr?' · UTR '+escapeHtml(x.utr):'')+(x.admin_note?' · '+escapeHtml(x.admin_note):'')+'</small>'+qr+(next?'<small class="muted" style="display:block;margin-top:8px">'+escapeHtml(next)+'</small>':'')+'</div>';
  }).join(""):'No withdrawal requests yet.';
  rows.forEach(x=>{
