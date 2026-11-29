@@ -305,3 +305,23 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Sign in as Admin; approve the request; check Host QR and Admin QR show the same 34-character reference and exact amount.
 - HeartTalk Support must scan/pay the exact amount externally; enter the real bank/UPI UTR only after success; Admin selects Mark Paid.
 - Verify the QR disappears in both Host/Admin views and UTR is saved. Do not fake a UTR or use a production Host balance for automated tests.
+
+
+## 2026-11-29 — Server-side abandoned call reservation cleanup
+
+### Production implementation
+- Applied migration `20261129035932_call_presence_heartbeat_and_server_side_reservation_sweeper`.
+- Installed `pg_cron` 1.6.4 and registered active job `hearttalk-call-reservation-sweeper` to run every minute.
+- Added private `hearttalk_call_presence` table with one heartbeat row per participant per call. RLS is enabled and direct client table access is revoked.
+- A DB trigger creates both participant heartbeat rows when a call becomes accepted and removes them when the call ends.
+- Added authenticated `hearttalk_touch_call`; only the signed-in participant can update their own presence record.
+- Frontend now sends a heartbeat every 15 seconds during accepted calls.
+- Cron-only `hearttalk_sweep_stale_call_reservations` closes accepted calls when either participant has stopped heartbeating for 45 seconds, or when a prepaid reservation reaches its time limit. It settles using the last confirmed heartbeat timestamp (not the later cron execution time), preserving completed-minute billing and refunding unused reservations.
+- Updated `hearttalk_end_call` to preserve a scheduler-supplied `ended_at`; ordinary user-initiated call ends still use the current time.
+- Permissions: heartbeat RPC is authenticated-only; scheduler function EXECUTE is granted to postgres only (not anon/authenticated/service_role).
+- GitHub source: `supabase/migrations/20261129035932_call_presence_heartbeat_and_server_side_reservation_sweeper.sql`, commit `822ba24dfc520e97b44301685c01f34d39c14aab`.
+- Frontend heartbeat commit: `b390777214558f1f43eb75e6f5d1be47e38fd898`.
+- Rollback-only SQL tests passed:
+  - both participant heartbeats stale: call closed at last confirmed activity (10 seconds from start), 0 coins charged and all reserved coins refunded;
+  - fresh participants but one-coin voice prepaid limit reached: call closed at exactly 60 seconds and 1 coin charged.
+- Test transactions were rolled back; production call history and wallets were not modified. Cron job is scheduled and enabled. End-to-end real device heartbeat behavior still requires authenticated user/Host testing.
