@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Rational;
+import android.util.Base64;
 import android.os.Build;
 import android.net.Uri;
 import android.view.WindowManager;
@@ -19,6 +20,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.ValueCallback;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import org.json.JSONObject;
@@ -194,6 +198,57 @@ public class MainActivity extends Activity {
                     HeartTalkCallService.updateAuth(accessToken);
                 } catch (RuntimeException e) {
                     android.util.Log.w("HeartTalk", "Could not refresh native call session.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareWithdrawalQr(String dataUrl, String fileName, String message) {
+            runOnUiThread(() -> {
+                if (!isTrustedHeartTalkPage()) return;
+                final String prefix = "data:image/png;base64,";
+                if (dataUrl == null || !dataUrl.startsWith(prefix) || dataUrl.length() > 4_000_000) {
+                    android.util.Log.w("HeartTalk", "Withdrawal QR share rejected: invalid image data.");
+                    return;
+                }
+                try {
+                    byte[] imageBytes = Base64.decode(dataUrl.substring(prefix.length()), Base64.DEFAULT);
+                    if (imageBytes.length == 0 || imageBytes.length > 2_000_000) {
+                        android.util.Log.w("HeartTalk", "Withdrawal QR share rejected: invalid image size.");
+                        return;
+                    }
+
+                    File shareDirectory = new File(getCacheDir(), "hearttalk-share");
+                    if (!shareDirectory.exists() && !shareDirectory.mkdirs()) {
+                        android.util.Log.w("HeartTalk", "Could not create temporary QR share directory.");
+                        return;
+                    }
+
+                    String safeName = fileName == null
+                            ? "HeartTalk-withdrawal.png"
+                            : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                    if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
+                    File imageFile = new File(shareDirectory, safeName);
+                    try (FileOutputStream output = new FileOutputStream(imageFile)) {
+                        output.write(imageBytes);
+                        output.flush();
+                    }
+
+                    Uri contentUri = FileProvider.getUriForFile(
+                            MainActivity.this,
+                            getPackageName() + ".fileprovider",
+                            imageFile
+                    );
+                    Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                    shareIntent.setType("image/png");
+                    shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                    if (message != null) {
+                        shareIntent.putExtra(Intent.EXTRA_TEXT, message.substring(0, Math.min(message.length(), 500)));
+                    }
+                    shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(shareIntent, "Share HeartTalk withdrawal QR"));
+                } catch (Exception error) {
+                    android.util.Log.w("HeartTalk", "Withdrawal QR sharing failed (" + error.getClass().getSimpleName() + ").");
                 }
             });
         }
