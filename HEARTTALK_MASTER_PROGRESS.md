@@ -478,3 +478,11 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Admin UI now extracts and displays the Edge Function response body rather than the generic "non-2xx" text.
 - Edge Function deployed ACTIVE v2. Source commit `30c1445f27b682ce12736f09068454bcce858f28`; Admin UI commit `19d878cce734ce88ab2c530b59cb96cb88b59563`; Pages deployment run `46248065263` succeeded.
 - Firebase secret and Google Cloud keys were not read, rotated, or changed. The next verification requires the Admin UI button to be clicked again after a hard refresh. Expected result: OAuth pass/fail and enabled device-token count, with no credential material exposed.
+
+
+### 2026-11-30 — Firebase service-account secret replaced and OAuth verified
+- User downloaded a new Google Cloud JSON key for the existing Firebase Admin SDK service account and manually replaced Supabase secret `FIREBASE_SERVICE_ACCOUNT_JSON` in the Supabase Dashboard.
+- User confirmed save; Admin → Notifications → **Verify Firebase Credentials** then showed: Firebase key valid, Firebase service-account secret valid, project `hearttalk0169`, Google OAuth credential valid.
+- OAuth verification passed. The new JSON key is working. No service-account keys were revoked/deleted as part of this verification.
+- Diagnostic still reports 0 enabled device tokens across 0 users. This is now the remaining blocker for actual push-delivery testing; a signed-in Web/Android device must register its FCM token and grant notification permission.
+- Do not revoke existing keys until an actual FCM test to at least one registered device succeeds. Then reconcile the active key IDs and retire unused/old keys carefully.
