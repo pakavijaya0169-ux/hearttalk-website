@@ -49,7 +49,7 @@ Deno.serve(async(req)=>{
         headers:{
           "Authorization":"Bearer "+service,
           "Content-Type":"application/json",
-          "apikey":anonKey
+          "apikey":schedulerAnonJwt
         },
         body:JSON.stringify({campaign_id:campaign.id})
       });
