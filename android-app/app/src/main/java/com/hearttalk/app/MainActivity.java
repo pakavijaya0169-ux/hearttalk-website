@@ -27,6 +27,8 @@ import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import org.json.JSONObject;
 
+import com.google.firebase.messaging.FirebaseMessaging;
+
 public class MainActivity extends Activity {
     private WebView webView;
     private volatile boolean videoCallActive = false;
@@ -64,10 +66,7 @@ public class MainActivity extends Activity {
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                String token = getSharedPreferences("hearttalk_push", MODE_PRIVATE).getString("fcm_token", null);
-                if (token != null && url != null && url.startsWith(appUrl)) {
-                    view.evaluateJavascript("if(window.heartTalkRegisterNativeFcmToken){window.heartTalkRegisterNativeFcmToken(" + JSONObject.quote(token) + ");}", null);
-                }
+                if (url != null && url.startsWith(appUrl)) syncFcmTokenToWebsite();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return handleExternalPaymentUrl(request.getUrl().toString());
@@ -350,6 +349,33 @@ public class MainActivity extends Activity {
             webView.postDelayed(this, 500);
         }
     };
+
+    private void syncFcmTokenToWebsite() {
+        if (webView == null) return;
+        FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) return;
+            String token = task.getResult();
+            if (token == null || token.trim().isEmpty()) return;
+
+            getSharedPreferences("hearttalk_push", MODE_PRIVATE)
+                    .edit().putString("fcm_token", token).apply();
+
+            WebView currentWebView = webView;
+            if (currentWebView == null) return;
+            currentWebView.post(() -> {
+                String pageUrl = currentWebView.getUrl();
+                if (pageUrl == null || !pageUrl.startsWith(appUrl)) return;
+                String script = "(function(){if(window.heartTalkRegisterNativeFcmToken){window.heartTalkRegisterNativeFcmToken("
+                        + JSONObject.quote(token) + ");}})();";
+                currentWebView.evaluateJavascript(script, null);
+            });
+        });
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        if (webView != null) syncFcmTokenToWebsite();
+    }
 
     private void requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= 33 &&
