@@ -18,15 +18,14 @@ function constantTimeEqual(a:string,b:string){
 Deno.serve(async(req)=>{
   if(req.method!=="POST")return json({error:"POST required"},405);
 
-  const anonKey=Deno.env.get("SUPABASE_ANON_KEY")||"";
+  // This is the project's PUBLIC legacy anon JWT (also distributed with the client),
+  // not a secret or service-role credential. The gateway independently verifies the JWT.
+  const schedulerAnonJwt="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvZ25vam15bWhsYWV3cmpxc3d6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3Nzg0OTksImV4cCI6MjEwOTM1NDQ5OX0.wTwXDQyOECtOf0S31OMOltx14cbqmsBUNht_TK_7QY0";
   const apikey=req.headers.get("apikey")||"";
   const authorization=req.headers.get("Authorization")||"";
   const bearer=authorization.startsWith("Bearer ")?authorization.slice(7):"";
-  if(!anonKey||!constantTimeEqual(apikey,anonKey)||!constantTimeEqual(bearer,anonKey)){
-    return json({error:"Scheduler request is not authorized",diagnostic:{
-      anon_env_present:!!anonKey,apikey_matches_expected:constantTimeEqual(apikey,anonKey),
-      bearer_matches_expected:constantTimeEqual(bearer,anonKey)
-    }},401);
+  if(!constantTimeEqual(apikey,schedulerAnonJwt)||!constantTimeEqual(bearer,schedulerAnonJwt)){
+    return json({error:"Scheduler request is not authorized"},401);
   }
 
   const url=Deno.env.get("SUPABASE_URL")||"";
