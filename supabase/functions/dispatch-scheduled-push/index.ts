@@ -47,9 +47,10 @@ Deno.serve(async(req)=>{
       const response=await fetch(senderUrl,{
         method:"POST",
         headers:{
-          "Authorization":"Bearer "+service,
-          "Content-Type":"application/json",
-          "apikey":schedulerAnonJwt
+          // New Supabase secret keys must be sent in apikey only.
+          // Do not also send the legacy anon JWT or a Bearer secret header.
+          "apikey":service,
+          "Content-Type":"application/json"
         },
         body:JSON.stringify({campaign_id:campaign.id})
       });
