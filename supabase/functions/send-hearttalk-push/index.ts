@@ -61,23 +61,28 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "POST required" }, 405);
 
   const auth = req.headers.get("Authorization") || "";
-  if (!auth.startsWith("Bearer ")) return json({ error: "Admin sign-in required" }, 401);
+  const bearer = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  const apiKey = req.headers.get("apikey") || "";
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const adminClient = createClient(supabaseUrl, serviceKey);
   const scheduledSecret = Deno.env.get("SCHEDULED_PUSH_SECRET") || "";
-  const bearer = auth.slice(7);
   const constantTimeEqual = (a: string, b: string) => {
     if (!a || a.length !== b.length) return false;
     let mismatch = 0;
     for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
     return mismatch === 0;
   };
-  // Internal scheduler calls use the Supabase service-role key. It is read only
-  // from Edge Function secrets and is never sent to or stored in the browser.
-  const isScheduler = constantTimeEqual(bearer, serviceKey) ||
-    (!!scheduledSecret && constantTimeEqual(bearer, scheduledSecret));
+  // The internal scheduler sends the modern Supabase secret key in apikey only.
+  // Keep legacy Bearer handling for any already-configured private scheduler token.
+  const isScheduler =
+    constantTimeEqual(apiKey, serviceKey) ||
+    constantTimeEqual(bearer, serviceKey) ||
+    (!!scheduledSecret && (constantTimeEqual(bearer, scheduledSecret) ||
+      constantTimeEqual(apiKey, scheduledSecret)));
+  if (!isScheduler && !bearer) return json({ error: "Admin sign-in required" }, 401);
+
   if (!isScheduler) {
     const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") || serviceKey, {
       global: { headers: { Authorization: auth } },
