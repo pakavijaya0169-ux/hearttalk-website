@@ -799,7 +799,31 @@ const HEARTTALK_FIREBASE_CONFIG = {
 };
 const HEARTTALK_VAPID_PUBLIC_KEY = "BNVUx4f0cZYrUT4_zyu-dDwLc1GCHIq59HS6Y_xQKQaVyiKaBUBOGSek0E7JN4SDMF20AyyFlglynstRGFQuIFM";
 let heartTalkFirebaseMessaging = null;
-try { if (window.firebase && firebase.messaging) { if (!firebase.apps.length) firebase.initializeApp(HEARTTALK_FIREBASE_CONFIG); heartTalkFirebaseMessaging = firebase.messaging(); } } catch (e) { console.warn("HeartTalk push setup:", e); }
+try {
+ if (window.firebase && firebase.messaging) {
+  if (!firebase.apps.length) firebase.initializeApp(HEARTTALK_FIREBASE_CONFIG);
+  heartTalkFirebaseMessaging = firebase.messaging();
+  // FCM background messages are displayed by sw.js. Display foreground messages
+  // through the same service worker so browser behavior is consistent.
+  heartTalkFirebaseMessaging.onMessage(payload => {
+   if (!("Notification" in window) || Notification.permission !== "granted") return;
+   const data = payload.data || {};
+   const notification = payload.notification || {};
+   const title = notification.title || data.title || "HeartTalk";
+   const body = notification.body || data.body || "You have a new update.";
+   const image = notification.image || data.image || data.image_url;
+   const url = data.url || data.click_action || "./";
+   navigator.serviceWorker.ready.then(registration => registration.showNotification(title, {
+    body,
+    icon: new URL("./icons/icon-192.svg", window.location.href).href,
+    badge: new URL("./icons/icon-192.svg", window.location.href).href,
+    ...(image ? { image } : {}),
+    tag: data.tag || "hearttalk-foreground-push",
+    data: { url }
+   })).catch(error => console.warn("HeartTalk foreground notification:", error));
+  });
+ }
+} catch (e) { console.warn("HeartTalk push setup:", e); }
 async function registerHeartTalkPushToken(){
  if(!currentUser)throw new Error("Please sign in first.");
  if(!("Notification" in window) || !("serviceWorker" in navigator))throw new Error("ఈ browser లో notifications support లేదు.");
