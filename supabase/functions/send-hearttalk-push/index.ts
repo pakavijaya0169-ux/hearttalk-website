@@ -68,7 +68,16 @@ Deno.serve(async (req) => {
   const adminClient = createClient(supabaseUrl, serviceKey);
   const scheduledSecret = Deno.env.get("SCHEDULED_PUSH_SECRET") || "";
   const bearer = auth.slice(7);
-  const isScheduler = !!scheduledSecret && bearer.length === scheduledSecret.length && (() => { let mismatch=0; for(let i=0;i<bearer.length;i++) mismatch|=bearer.charCodeAt(i)^scheduledSecret.charCodeAt(i); return mismatch===0; })();
+  const constantTimeEqual = (a: string, b: string) => {
+    if (!a || a.length !== b.length) return false;
+    let mismatch = 0;
+    for (let i = 0; i < a.length; i++) mismatch |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return mismatch === 0;
+  };
+  // Internal scheduler calls use the Supabase service-role key. It is read only
+  // from Edge Function secrets and is never sent to or stored in the browser.
+  const isScheduler = constantTimeEqual(bearer, serviceKey) ||
+    (!!scheduledSecret && constantTimeEqual(bearer, scheduledSecret));
   if (!isScheduler) {
     const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY") || serviceKey, {
       global: { headers: { Authorization: auth } },
