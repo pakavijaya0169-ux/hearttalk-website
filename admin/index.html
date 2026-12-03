@@ -445,7 +445,7 @@ async function savePushCampaign(mode){
   if(sendError||sendResult?.error){const message=sendError?.message||sendResult?.error||"Push sender is not ready";$("pushCampaignStatus").textContent="Saved, but not sent: "+message;toast("Campaign saved; delivery setup needs attention: "+message);}
   else{$("pushCampaignStatus").textContent="FCM send completed. Delivered: "+sendResult.delivered+" · Failed: "+sendResult.failed;$("pushCampaignStatus").dataset.lastResult=JSON.stringify(sendResult);toast("Push sent. Delivered: "+sendResult.delivered+" · Failed: "+sendResult.failed);}
  } else {
-  $("pushCampaignStatus").textContent=status==="scheduled"?"Scheduled campaign saved. Automatic scheduled delivery requires a scheduler.":"Draft saved.";
+  $("pushCampaignStatus").textContent=status==="scheduled"?"Scheduled campaign saved. Automatic delivery is active; the dispatcher checks due campaigns every minute.":"Draft saved.";
   toast(status==="scheduled"?"Notification scheduled.":"Draft saved.");
  }
  $("pushTitle").value="";$("pushBody").value="";$("pushImageFile").value="";$("pushImageUrl").value="";$("pushImagePreview").textContent="No image selected.";uploadedPushImageUrl="";buildPushPayload();
