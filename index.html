@@ -724,15 +724,15 @@ p{color:#77747e}
 </section>
 <section class="view" id="recentsView"><div class="section-kicker">Your activity</div><h2>Recent calls</h2><div class="panel"><div style="font-size:38px;text-align:center">📞</div><h3 style="text-align:center">Your call history</h3><p style="text-align:center">Incoming, outgoing and missed calls will appear here.</p><div class="toolbar" style="justify-content:center"><button class="secondary" onclick="showView('calls')">Go to calls</button></div></div></section>
 <section class="view" id="walletView"><div id="walletOfferBanners" class="ht-offer-banner"></div><div class="section-kicker">HeartTalk rewards</div><h2>My wallet 🪙</h2><div class="panel" style="background:linear-gradient(120deg,#fff0d1,#ffe5f0)">
- <div class="muted">Total coins in your account</div>
+ <div class="muted" id="walletTotalCoinsLabel">Available coins</div>
  <div style="font-size:42px;font-weight:850;color:#33202b">🪙 <span id="walletTotalCoins">0</span></div>
- <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px">
+ <div class="grid" id="walletHostRewardBreakdown" style="display:none;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px">
   <div class="panel" style="padding:12px"><small class="muted">Recharge / usage coins</small><b id="walletCoins" style="display:block;font-size:23px">0</b></div>
   <div class="panel" style="padding:12px"><small class="muted">🎁 Gift-earned coins</small><b id="walletGiftRewardCoins" style="display:block;font-size:23px">0</b></div>
   <div class="panel" style="padding:12px"><small class="muted">📞 Call-earned coins</small><b id="walletCallRewardCoins" style="display:block;font-size:23px">0</b></div>
  </div>
  <p id="walletStatus">Log in to view your wallet.</p>
- <p id="walletHostCoinSummary" class="muted" style="display:block;margin-top:8px;line-height:1.5">Your total includes your recharge/usage balance and Host rewards from gifts and calls. Host reward coins are separate from spendable recharge/usage coins.</p>
+ <p id="walletHostCoinSummary" class="muted" style="display:none;margin-top:8px;line-height:1.5"></p>
 </div><div class="panel"><h3>🪙 Recharge Coins</h3><p class="muted">Choose a package. Prices and coins are loaded from the active server catalogue.</p><div id="hearttalkCoinPackages" class="grid"><p class="muted">Loading coin packages…</p></div></div><div class="grid"><div class="panel"><h3>🎁 Daily reward</h3><p>Daily rewards are not enabled yet.</p><button class="secondary" disabled>Coming soon</button></div><div class="panel"><h3>💳 Transactions</h3><div id="walletTransactions"><p class="muted">Your transactions will appear here.</p></div></div></div>
 <div class="panel" id="hostWithdrawalPanel" style="display:none;margin-top:18px">
  <div class="section-kicker">HOST CREATOR EARNINGS</div>
@@ -1089,14 +1089,21 @@ async function refreshWalletDisplayOnly(){
  if(!currentUser)return;
  const balance=document.getElementById("walletCoins"),status=document.getElementById("walletStatus"),list=document.getElementById("walletTransactions");
  if(!balance||!status||!list)return;
- const [b,l,h]=await Promise.all([
+ const [b,l,eligibility]=await Promise.all([
   supabaseClient.rpc("get_wallet_balance"),
   supabaseClient.from("wallet_ledger").select("amount,entry_type,reference_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50),
-  supabaseClient.rpc("hearttalk_get_host_earnings")
+  supabaseClient.rpc("hearttalk_can_request_host_withdrawal")
  ]);
  if(b.error||l.error)return;
  const total=Number(b.data||0),rows=l.data||[];
- updateHeartTalkWalletCoinTotals(total,h.data,!!h.error);
+ const isVerifiedFemaleHost=!eligibility.error&&eligibility.data===true;
+ let hostData=null,hostError=false;
+ if(isVerifiedFemaleHost){
+  const earnings=await supabaseClient.rpc("hearttalk_get_host_earnings");
+  hostData=earnings.data;
+  hostError=!!earnings.error;
+ }
+ updateHeartTalkWalletCoinTotals(total,hostData,hostError,isVerifiedFemaleHost);
  balance.textContent=String(total);
  status.textContent=rows.length+" recent recharge/usage ledger entr"+(rows.length===1?"y":"ies")+" · spendable balance from the complete ledger";
  const coin=document.getElementById("coinBalance");if(coin)coin.textContent=String(total);
@@ -1116,22 +1123,29 @@ async function loadWallet(){
  if(!balance||!status||!list)return;
  if(!currentUser){
   balance.textContent="0";
-  updateHeartTalkWalletCoinTotals(0,null,true);
+  updateHeartTalkWalletCoinTotals(0,null,true,false);
   status.textContent="Please log in to view your wallet.";
   list.innerHTML='<p class="muted">Log in to view transactions.</p>';
   return;
  }
  status.textContent="Loading wallet…";list.innerHTML='<p class="muted">Loading transactions…</p>';
  await recoverPendingCashfreeCredits();
- const [balanceResult,ledgerResult,hostEarningsResult]=await Promise.all([
+ const [balanceResult,ledgerResult,hostEligibilityResult]=await Promise.all([
   supabaseClient.rpc("get_wallet_balance"),
   supabaseClient.from("wallet_ledger").select("amount,entry_type,reference_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50),
-  supabaseClient.rpc("hearttalk_get_host_earnings")
+  supabaseClient.rpc("hearttalk_can_request_host_withdrawal")
  ]);
  if(balanceResult.error||ledgerResult.error){const problem=balanceResult.error||ledgerResult.error;status.textContent="Wallet history is not available. Run the latest supabase/schema.sql in Supabase SQL Editor.";list.innerHTML='<p class="muted">'+escapeHtml(problem.message)+'</p>';return}
  const rows=ledgerResult.data||[],total=Number(balanceResult.data||0);
  balance.textContent=String(total);
- updateHeartTalkWalletCoinTotals(total,hostEarningsResult.data,!!hostEarningsResult.error);
+ const isVerifiedFemaleHost=!hostEligibilityResult.error&&hostEligibilityResult.data===true;
+ let hostEarningsData=null,hostEarningsError=false;
+ if(isVerifiedFemaleHost){
+  const hostEarningsResult=await supabaseClient.rpc("hearttalk_get_host_earnings");
+  hostEarningsData=hostEarningsResult.data;
+  hostEarningsError=!!hostEarningsResult.error;
+ }
+ updateHeartTalkWalletCoinTotals(total,hostEarningsData,hostEarningsError,isVerifiedFemaleHost);
  status.textContent=rows.length+" recent recharge/usage ledger entr"+(rows.length===1?"y":"ies")+" · spendable balance from the complete ledger";
  const coin=document.getElementById("coinBalance");if(coin)coin.textContent=String(total);
  const profileCoin=document.getElementById("profileCoinBalance");if(profileCoin)profileCoin.textContent=String(total);
@@ -2823,25 +2837,30 @@ async function loadManualUpiWithdrawals(){
   }
  });
 }
-function updateHeartTalkWalletCoinTotals(userWalletCoins,hostEarnings,hostEarningsError){
+function updateHeartTalkWalletCoinTotals(userWalletCoins,hostEarnings,hostEarningsError,isVerifiedFemaleHost=false){
  const spendable=Math.max(0,Number(userWalletCoins||0));
- const gifts=Math.max(0,Number(hostEarnings?.gift_earned_coins||0));
- const calls=Math.max(0,Number(hostEarnings?.call_earned_coins||0));
- const total=spendable+gifts+calls;
+ const isHost=!!isVerifiedFemaleHost;
+ const gifts=isHost?Math.max(0,Number(hostEarnings?.gift_earned_coins||0)):0;
+ const calls=isHost?Math.max(0,Number(hostEarnings?.call_earned_coins||0)):0;
+ const total=isHost?spendable+gifts+calls:spendable;
  const totalEl=document.getElementById("walletTotalCoins");
+ const totalLabel=document.getElementById("walletTotalCoinsLabel");
  const spendableEl=document.getElementById("walletCoins");
  const giftEl=document.getElementById("walletGiftRewardCoins");
  const callEl=document.getElementById("walletCallRewardCoins");
+ const breakdown=document.getElementById("walletHostRewardBreakdown");
  const summary=document.getElementById("walletHostCoinSummary");
  if(totalEl)totalEl.textContent=String(total);
+ if(totalLabel)totalLabel.textContent=isHost?"Total coins in your Host account":"Available coins";
  if(spendableEl)spendableEl.textContent=String(spendable);
  if(giftEl)giftEl.textContent=hostEarningsError?"—":String(gifts);
  if(callEl)callEl.textContent=hostEarningsError?"—":String(calls);
+ if(breakdown)breakdown.style.display=isHost?"grid":"none";
  if(summary){
-  summary.style.display="block";
-  summary.textContent=hostEarningsError
-   ?"Recharge/usage balance is shown. Host gift and call rewards could not be loaded, so the total may be incomplete. Refresh the Wallet to try again."
-   :"Total = "+spendable+" recharge/usage coins + "+gifts+" gift-earned coins + "+calls+" call-earned coins. Host reward coins are valued at ₹0.50 each and are not spendable recharge coins. Only verified female Hosts can request a withdrawal after reaching the ₹500 minimum.";
+  summary.style.display=isHost?"block":"none";
+  summary.textContent=!isHost?"":hostEarningsError
+   ?"Recharge/usage balance is shown. Host gift and call rewards could not be loaded, so the Host total may be incomplete. Refresh the Wallet to try again."
+   :"Host total = "+spendable+" recharge/usage coins + "+gifts+" gift-earned coins + "+calls+" call-earned coins. Host reward coins are separate from spendable recharge coins and are valued at ₹0.50 each.";
  }
 }
 async function loadHostEarnings(){
@@ -2873,7 +2892,7 @@ async function loadHostEarnings(){
  if(giftCountEl)giftCountEl.textContent=giftCount+" gift"+(giftCount===1?"":"s")+" received";
  if(callCountEl)callCountEl.textContent=callCount+" call"+(callCount===1?"":"s")+" completed";
  const spendableWalletCoins=Number(walletBalanceError?(document.getElementById("walletCoins")?.textContent||0):walletBalanceData||0);
- updateHeartTalkWalletCoinTotals(spendableWalletCoins,data,false);
+ updateHeartTalkWalletCoinTotals(spendableWalletCoins,data,false,true);
  const earnedINR=document.getElementById("hostEarnedINR"),availableINR=document.getElementById("hostAvailableINR"),requestBtn=document.getElementById("hostPayoutRequestBtn"),payoutStatus=document.getElementById("hostPayoutStatus");
  if(earnedINR)earnedINR.textContent="₹"+(hostEarnedCoins*0.5).toFixed(2)+" cash value at ₹0.50 per Host coin";
  if(availableINR)availableINR.textContent="₹"+(Number(data.available_amount_paise||0)/100).toFixed(2);
