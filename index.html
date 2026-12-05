@@ -1472,7 +1472,7 @@ async function isHeartTalkBlocked(userId){
 }
 async function reportMember(userId){
  if(!currentUser){openAuth();return}
- const reason=prompt("Why are you reporting this member? (Spam, harassment, fake profile, other)");
+ const reason=prompt("Why are you reporting this member? (Spam, harassment, fake profile, child safety / CSAE, other)");
  if(!reason||!reason.trim())return;
  const details=prompt("Optional details")||"";
  const {error}=await supabaseClient.from("user_reports").insert({reporter_id:currentUser.id,reported_user_id:userId,reason:reason.trim().slice(0,80),details:details.trim().slice(0,1000)});
