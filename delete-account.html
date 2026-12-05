@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b0a3d">
+<title>Request account deletion — HeartTalk</title>
+<style>
+:root{color-scheme:light;--ink:#24182a;--muted:#716879;--pink:#c52d83;--line:#eadde8}
+*{box-sizing:border-box}body{margin:0;background:#f8f4fa;color:var(--ink);font:16px/1.6 system-ui,Arial,sans-serif}
+header{background:#2b0a3d;color:#fff;padding:20px max(20px,calc((100% - 760px)/2))}
+header a{color:#ffd2ea}main{max-width:760px;margin:34px auto;padding:0 18px 50px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 8px 30px #2b0a3d0a}
+h1,h2{line-height:1.2}h1{font-size:30px}h2{font-size:20px;color:#8b2868}.muted{color:var(--muted)}
+label{display:block;font-weight:650;margin:14px 0 6px}input,textarea{width:100%;padding:12px;border:1px solid #d9cbd9;border-radius:10px;font:inherit}button,.action{display:inline-block;background:#b72b7f;color:#fff;border:0;border-radius:12px;padding:13px 18px;font-weight:700;font-size:15px;text-decoration:none;cursor:pointer}
+small{color:var(--muted)}.links{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}a{color:#a02b78}
+</style>
+</head>
+<body>
+<header><b>💗 HeartTalk</b> · <a href="./index.html">Back to HeartTalk</a></header>
+<main>
+<h1>Request account deletion</h1>
+<p class="muted">This page lets you initiate a request to delete your HeartTalk account and associated personal data.</p>
+<section class="card">
+<h2>Send a deletion request</h2>
+<p>Enter your HeartTalk username and the phone number or email address linked to your account. We use these details to identify the account and verify that the request is genuine.</p>
+<form id="deleteRequestForm">
+<label for="username">HeartTalk username</label>
+<input id="username" name="username" autocomplete="username" maxlength="80" required>
+<label for="accountContact">Registered phone number or email</label>
+<input id="accountContact" name="accountContact" autocomplete="email" maxlength="160" required>
+<label for="extra">Additional details (optional)</label>
+<textarea id="extra" name="extra" rows="3" maxlength="500" placeholder="For example, if you can no longer sign in."></textarea>
+<p><small>Do not include your password, OTP, payment PIN, or card details. HeartTalk may contact you to verify ownership before processing the request.</small></p>
+<button type="submit">Continue to email request</button>
+</form>
+<p id="emailFallback" class="muted" hidden>Your email app did not open. Send your request to <a href="mailto:hearttalk.support@gmail.com">hearttalk.support@gmail.com</a> from the contact address linked to your account.</p>
+</section>
+<section class="card">
+<h2>What happens after you request deletion?</h2>
+<p>HeartTalk support will verify that you control the account before processing the request. After verification, the account will be scheduled for deletion and personal data will be deleted or de-identified, except for limited records that must be retained for legal, security, fraud-prevention, or financial-record obligations. Any retained information will be restricted to the applicable purpose and retention period.</p>
+<p>Account deletion is permanent and cannot be undone. Historical payment, payout, safety, or audit records may require additional review so that legal obligations and financial records are handled correctly.</p>
+<p>For privacy questions, use <a href="mailto:hearttalk.support@gmail.com">hearttalk.support@gmail.com</a>.</p>
+</section>
+<div class="links"><a href="./legal.html#privacy">Privacy Policy</a><a href="./child-safety.html">Child Safety Standards</a><a href="./legal.html#terms">Terms of Service</a></div>
+</main>
+<script>
+document.getElementById('deleteRequestForm').addEventListener('submit',function(event){
+ event.preventDefault();
+ const username=document.getElementById('username').value.trim();
+ const contact=document.getElementById('accountContact').value.trim();
+ const extra=document.getElementById('extra').value.trim();
+ const subject=encodeURIComponent('HeartTalk account deletion request');
+ const body=encodeURIComponent('I request deletion of my HeartTalk account and associated personal data.\n\nHeartTalk username: '+username+'\nRegistered phone or email: '+contact+'\nAdditional details: '+(extra||'None')+'\n\nI understand HeartTalk may verify account ownership before processing this request.');
+ const link='mailto:hearttalk.support@gmail.com?subject='+subject+'&body='+body;
+ document.getElementById('emailFallback').hidden=false;
+ window.location.href=link;
+});
+</script>
+</body>
+</html>
