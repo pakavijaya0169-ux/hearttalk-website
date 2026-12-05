@@ -85,3 +85,15 @@ The workflow validates the keystore before building, verifies the produced APK w
 - The database sweeper runs every minute and closes a call when either participant's last heartbeat is older than 45 seconds, or when the prepaid whole-minute reservation window is exhausted. Settlement uses the last confirmed presence time and refunds unused coins.
 - The Android GitHub Actions debug build succeeded on 2026-11-29 (workflow run `46228383193`; artifact `HeartTalk-debug-apk`). A debug APK is not a signed release.
 - Still required: test screen-off, background, OEM battery-saver and Wi-Fi/mobile handoff on physical devices. Background service heartbeats have been compiled but not yet verified on a real Android handset.
+
+
+## Google Play release preparation (2026-12-05)
+
+- Android Gradle Plugin upgraded to 8.9.1 with Gradle 8.11.1.
+- App compiles and targets Android 16 (API 36), with minSdk 23.
+- App version currently configured as versionCode 4 / versionName 1.2.1.
+- The existing debug workflow builds the debug APK and an **unsigned validation-only** release AAB. The unsigned AAB is for CI compilation checks only and must never be uploaded to Play Console.
+- The protected workflow `.github/workflows/android-play-release.yml` produces the signed `HeartTalk-Play-Release-AAB` artifact after the owner configures the four existing private signing secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`.
+- Keep the original upload keystore and passwords in a secure backup. Never commit them or paste them into chat.
+- Account deletion request entry points are published at `/delete-account.html` and Profile → Profile settings → Request account deletion. The request is submitted to support for identity verification; historical financial/audit data requires a separate retention-safe deletion process.
+- Public Child Safety Standards are at `/child-safety.html`.
