@@ -112,6 +112,7 @@ p{color:#77747e}
 /* Calls screen: clean mobile-first calling layout */
 .calls-heading{margin:4px 0 18px}.calls-heading h2{font-size:30px;margin:5px 0}.calls-heading p{margin:0}
 .call-layout{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(320px,1.15fr);gap:16px}
+.call-target-label:empty{display:none}
 .call-start-card,.call-video-card{background:#fff;border:1px solid #eee;border-radius:24px;padding:22px;box-shadow:0 5px 18px #17121b08}
 .call-start-icon{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;background:#ffe5f1;font-size:29px}
 .call-start-card h3{margin:16px 0 5px}.call-start-card>p{margin:0 0 16px}
@@ -586,7 +587,7 @@ p{color:#77747e}
 <div class="call-layout">
  <div class="call-start-card">
   <div class="call-start-icon">☎️</div>
-<h3>Start a conversation</h3><p id="callTargetLabel">Choose someone from Connect to start a call.</p><p class="muted small" style="margin:8px 0 12px;line-height:1.5">Voice: 1 coin/min (₹0.50 Host + ₹0.50 HeartTalk) · Video: 2 coins/min (₹1 Host + ₹1 HeartTalk) · Chat: Free. Only full completed minutes are billed. Partial minutes are not rounded up.</p>
+<h3>Start a conversation</h3><p id="callTargetLabel" class="call-target-label" aria-live="polite"></p>
   <div class="call-start-actions"><button class="primary" onclick="startOutgoingCall('voice')">📞 Voice call</button><button class="video-call-btn" onclick="startOutgoingCall('video')">🎥 Video call</button><button class="secondary" onclick="showView('discover')">Find people</button></div>
   <div class="call-alert-row"><span>🔔 Get notified when someone calls</span><button class="secondary" onclick="enableCallAlerts()">Enable notifications</button></div>
   <p id="callStatus" class="call-status">No active call</p>
@@ -2832,26 +2833,96 @@ const heartTalkStoreBaseShowView=showView;showView=function(n){heartTalkStoreBas
 
 <!-- HeartTalk Customer Support widget -->
 <style>
-#htSupportFab{position:fixed;right:18px;bottom:104px;z-index:70;border:0;border-radius:28px;padding:13px 17px;background:linear-gradient(110deg,#f12d83,#8b42e8);color:#fff;font-weight:800;box-shadow:0 8px 25px #a52d7550}
-#htSupportModal{display:none;position:fixed;inset:0;z-index:100;background:#160b1dbb;align-items:center;justify-content:center;padding:14px}
+#htSupportFab{
+ position:fixed;right:18px;bottom:142px;z-index:70;border:0;border-radius:28px;
+ padding:13px 17px;background:#25d366;color:#073b24;font-weight:800;
+ box-shadow:0 8px 25px rgba(0,0,0,.24);display:flex;align-items:center;gap:8px;
+}
+#htSupportFab:hover{background:#20c35e;transform:translateY(-2px)}
+#htSupportModal{
+ display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.32);
+ align-items:flex-end;justify-content:flex-end;padding:92px 22px 154px;
+}
 #htSupportModal.open{display:flex}
-#htSupportPanel{width:min(100%,520px);max-height:88vh;display:flex;flex-direction:column;background:#fff;border:1px solid #f0d9e5;border-radius:20px;padding:18px;color:#211b25;box-shadow:0 20px 70px #0004}
-#htSupportPanel h2{margin:0;color:#211b25}#htSupportMessages{overflow:auto;min-height:120px;max-height:42vh;padding:10px 0}
-.ht-support-msg{padding:10px 12px;border-radius:13px;background:#f5eef7;margin:8px 0;overflow-wrap:anywhere}
-.ht-support-msg.admin{background:#ffe7f1}.ht-support-meta{font-size:11px;color:#777;margin-top:5px}
-#htSupportPanel input,#htSupportPanel textarea{width:100%;margin:6px 0;background:#f8f7fa;color:#211b25;border:1px solid #e8dce7;border-radius:10px;padding:11px}
-#htSupportPanel textarea{min-height:75px;resize:vertical}
-@media(max-width:600px){#htSupportFab{right:12px;bottom:91px;padding:11px 14px}#htSupportPanel{max-height:92vh}}
+#htSupportPanel{
+ width:min(100%,430px);height:min(660px,76vh);max-height:76vh;min-height:420px;
+ display:flex;flex-direction:column;overflow:hidden;background:#efeae2;color:#111b21;
+ border:1px solid #d6d0c7;border-radius:16px;padding:0;
+ box-shadow:0 20px 70px rgba(0,0,0,.34);
+}
+#htSupportPanel .ht-support-header{
+ display:flex;align-items:center;gap:11px;padding:13px 15px;background:#075e54;color:#fff;flex:0 0 auto;
+}
+#htSupportPanel .ht-support-avatar{
+ width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+ background:#d9fdd3;color:#075e54;font-size:21px;flex:0 0 auto;
+}
+#htSupportPanel .ht-support-heading{flex:1;min-width:0}
+#htSupportPanel h2{margin:0;color:#fff;font-size:17px;line-height:1.25}
+#htSupportPanel .ht-support-presence{display:block;margin-top:3px;color:#d6f5e8;font-size:11px}
+#htSupportPanel .ht-support-online-dot{color:#25d366}
+#htSupportPanel .ht-support-close{
+ border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;
+ width:34px;height:34px;font-size:21px;line-height:1;cursor:pointer;
+}
+#htSupportStatus{
+ flex:0 0 auto;margin:0!important;padding:8px 13px!important;border:0!important;border-radius:0!important;
+ background:#e4ded4!important;color:#52615b!important;font-size:11px!important;line-height:1.4;
+}
+#htSupportMessages{
+ flex:1 1 auto;overflow:auto;min-height:120px;max-height:none;padding:10px 13px;
+ background-color:#efeae2;
+ background-image:radial-gradient(rgba(7,94,84,.055) .7px,transparent .7px);
+ background-size:18px 18px;
+}
+.ht-support-msg{
+ width:fit-content;max-width:84%;padding:8px 10px;border-radius:10px 10px 10px 3px;
+ background:#fff;color:#17212b;margin:7px auto 7px 0;overflow-wrap:anywhere;
+ box-shadow:0 1px 1px rgba(0,0,0,.08);font-size:13px;line-height:1.45;
+}
+.ht-support-msg.admin{background:#fff;margin:7px auto 7px 0;border-radius:10px 10px 10px 3px}
+.ht-support-msg:not(.admin){background:#d9fdd3;margin:7px 0 7px auto;border-radius:10px 10px 3px 10px}
+.ht-support-msg b{display:block;margin-bottom:2px;font-size:11px;color:#075e54}
+.ht-support-msg:not(.admin) b{color:#126348}
+.ht-support-meta{font-size:10px;color:#718078;margin-top:5px;text-align:right}
+#htSupportPanel .ht-support-compose{
+ flex:0 0 auto;padding:10px 12px;background:#f0f2f5;border-top:1px solid #d8dedb;
+}
+#htSupportPanel label{display:block;color:#52615b;font-size:11px;font-weight:700;margin:2px 0}
+#htSupportPanel input,#htSupportPanel textarea{
+ width:100%;box-sizing:border-box;margin:4px 0 8px;background:#fff;color:#182329;
+ border:1px solid #d6ddd8;border-radius:17px;padding:10px 13px;font:13px/1.4 inherit;outline:none;
+}
+#htSupportPanel input:focus,#htSupportPanel textarea:focus{border-color:#25a56a;box-shadow:0 0 0 2px rgba(37,211,102,.12)}
+#htSupportPanel textarea{min-height:58px;max-height:110px;resize:vertical;border-radius:14px}
+#htSupportPanel .ht-support-send{
+ width:100%;border:0;border-radius:22px;background:#00a884;color:#fff;
+ padding:11px 18px;font-weight:800;cursor:pointer;
+}
+#htSupportPanel .ht-support-send:hover{background:#008f70}
+@media(max-width:600px){
+ #htSupportFab{right:12px;bottom:124px;padding:11px 14px}
+ #htSupportModal{padding:66px 8px 118px;justify-content:center}
+ #htSupportPanel{width:100%;height:min(680px,calc(100dvh - 190px));max-height:calc(100dvh - 190px);min-height:360px}
+}
 </style>
 <button id="htSupportFab" type="button" onclick="openHeartTalkSupport()">💬 Support</button>
 <div id="htSupportModal" role="dialog" aria-modal="true" aria-label="HeartTalk customer support">
  <div id="htSupportPanel">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><h2>HeartTalk Support</h2><small style="color:#777">Send a message to our support team</small></div><button type="button" onclick="closeHeartTalkSupport()" aria-label="Close" style="border:0;background:#f4edf3;border-radius:50%;width:36px;height:36px;font-size:20px">×</button></div>
-  <div id="htSupportStatus" class="notice" style="margin:12px 0">Login to contact HeartTalk support.</div>
+  <div class="ht-support-header">
+   <div class="ht-support-avatar">💗</div>
+   <div class="ht-support-heading"><h2>HeartTalk Support</h2><small class="ht-support-presence"><span class="ht-support-online-dot">●</span> Support chat</small></div>
+   <button type="button" class="ht-support-close" onclick="closeHeartTalkSupport()" aria-label="Close">×</button>
+  </div>
+  <div id="htSupportStatus">Login to contact HeartTalk support.</div>
   <div id="htSupportMessages"></div>
-  <label style="font-size:12px;font-weight:700">New conversation subject</label><input id="htSupportSubject" maxlength="120" placeholder="Example: Payment or login problem">
-  <label style="font-size:12px;font-weight:700">Your message</label><textarea id="htSupportText" maxlength="4000" placeholder="Describe how we can help…"></textarea>
-  <button type="button" class="primary" onclick="sendHeartTalkSupport()" style="width:100%;margin-top:8px">Send message</button>
+  <div class="ht-support-compose">
+   <label for="htSupportSubject">Conversation subject</label>
+   <input id="htSupportSubject" maxlength="120" placeholder="Payment, login or account help">
+   <label for="htSupportText">Your message</label>
+   <textarea id="htSupportText" maxlength="4000" placeholder="Type a message…"></textarea>
+   <button type="button" class="ht-support-send" onclick="sendHeartTalkSupport()">Send message</button>
+  </div>
  </div>
 </div>
 <script>
@@ -2977,6 +3048,32 @@ function closeHeartTalkGiftRecipientPicker(){
  document.getElementById("heartTalkGiftRecipientModal")?.remove();
  htPendingGiftItem=null;
  htSelectedGiftRecipientId="";
+ htStoreGiftRequestId=null;
+}
+async function loadHeartTalkGiftRecipients(){
+ if(!currentUser)throw new Error("Please log in before sending a gift.");
+ const {data:hostRows,error:hostError}=await supabaseClient
+  .from("hosts").select("user_id").eq("host_status","active");
+ if(hostError)throw new Error("Could not load Host accounts: "+hostError.message);
+ const hostIds=[...(hostRows||[])].map(row=>row.user_id).filter(id=>id&&id!==currentUser.id);
+ if(!hostIds.length)return [];
+ const [profilesResult,mineResult,theirsResult]=await Promise.all([
+  supabaseClient.from("profiles")
+   .select("id,display_name,username,country,age,account_status")
+   .in("id",hostIds).eq("account_status","active").gte("age",18)
+   .not("display_name","is",null).order("display_name",{ascending:true}),
+  supabaseClient.from("blocked_users").select("blocked_user_id").eq("blocker_id",currentUser.id),
+  supabaseClient.from("blocked_users").select("blocker_id").eq("blocked_user_id",currentUser.id)
+ ]);
+ if(profilesResult.error)throw new Error("Could not load Host profiles: "+profilesResult.error.message);
+ if(mineResult.error||theirsResult.error)throw new Error("Could not check blocked members. Please try again.");
+ const hidden=new Set([
+  ...(mineResult.data||[]).map(row=>row.blocked_user_id),
+  ...(theirsResult.data||[]).map(row=>row.blocker_id)
+ ]);
+ return (profilesResult.data||[])
+  .filter(person=>person.id!==currentUser.id&&!hidden.has(person.id)&&Number(person.age)>=18)
+  .map(person=>({...person,is_host:true}));
 }
 function renderHeartTalkGiftRecipients(){
  const modal=document.getElementById("heartTalkGiftRecipientModal");
@@ -3004,6 +3101,7 @@ async function heartTalkStoreSendGift(index){
  if(!item||!item.gift_code){notify("This gift is unavailable. Refresh the Store and try again.");return;}
  htPendingGiftItem=item;
  htSelectedGiftRecipientId="";
+ htStoreGiftRequestId=null;
  document.getElementById("heartTalkGiftRecipientModal")?.remove();
 
  const modal=document.createElement("div");
@@ -3021,13 +3119,13 @@ async function heartTalkStoreSendGift(index){
  document.body.appendChild(modal);
 
  try{
-  await loadDiscover();
-  htGiftRecipients=(discoverUsers||[]).filter(person=>person.is_host&&person.id!==currentUser.id);
+  htGiftRecipients=await loadHeartTalkGiftRecipients();
   renderHeartTalkGiftRecipients();
   if(!htGiftRecipients.length){
-   modal.querySelector("#htGiftRecipientStatus").textContent="No active Hosts are available. Only approved active Host accounts can receive gifts.";
+   modal.querySelector("#htGiftRecipientStatus").textContent="No approved, available Host accounts can receive gifts right now.";
   }
  }catch(error){
+  console.error("HeartTalk gift recipient lookup failed:",error);
   modal.querySelector("#htGiftRecipientStatus").textContent=error.message||"Could not load Host accounts. Please try again.";
  }
 }
@@ -3045,6 +3143,8 @@ async function confirmHeartTalkGiftSend(){
  if(button){button.disabled=true;button.textContent="Sending…";}
  if(status)status.textContent="Sending gift securely…";
  renderHeartTalkStore();
+
+ let giftResult=null;
  try{
   if(!htStoreGiftRequestId){
    htStoreGiftRequestId=globalThis.crypto?.randomUUID?.()||("xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,s=>{const r=Math.random()*16|0;return(s==="x"?r:(r&3|8)).toString(16)}));
@@ -3055,30 +3155,53 @@ async function confirmHeartTalkGiftSend(){
    p_request_id:htStoreGiftRequestId
   });
   if(error)throw error;
-  htStoreGiftRequestId=null;
-  modal.remove();
-  htPendingGiftItem=null;
-  htSelectedGiftRecipientId="";
-  showView("chat");
-  await openConversation(recipient.id);
-  await loadConversations();
-  await loadWallet();
-  await loadHostEarnings();
-  await loadHeartTalkStore();
-  notify("Gift sent to "+(recipient.display_name||"Host")+". It is now visible in your chat.");
+  if(!data||data.status!=="delivered")throw new Error("The gift service did not confirm delivery. Please check your wallet before trying again.");
+  giftResult=data;
  }catch(error){
   console.error("HeartTalk gift send failed:",error);
-  const message=error.message||"Gift could not be sent. Check your wallet and try again.";
+  const details=[error?.message,error?.details,error?.hint].filter(Boolean).join(" · ");
+  const message=details||"Gift could not be sent. Your coins have not been confirmed as spent.";
   const currentModal=document.getElementById("heartTalkGiftRecipientModal");
   const currentStatus=currentModal?.querySelector("#htGiftRecipientStatus");
   if(currentStatus)currentStatus.textContent=message;
   notify(message);
- }finally{
   htGiftSending=false;
   renderHeartTalkStore();
-  const currentModal=document.getElementById("heartTalkGiftRecipientModal");
-  if(currentModal){const send=currentModal.querySelector("#htGiftRecipientSendBtn");if(send)send.textContent="Send Gift";renderHeartTalkGiftRecipients();}
+  if(currentModal){
+   const send=currentModal.querySelector("#htGiftRecipientSendBtn");
+   if(send){send.textContent="Retry Send";send.disabled=false;}
+   renderHeartTalkGiftRecipients();
+  }
+  return;
  }
+
+ // The server has confirmed delivery and atomically recorded the wallet debit, gift,
+ // Host earnings, message, and notification. From this point, UI refresh errors must
+ // not be reported as a failed payment or invite the user to send the gift again.
+ htStoreGiftRequestId=null;
+ htGiftSending=false;
+ modal.remove();
+ htPendingGiftItem=null;
+ htSelectedGiftRecipientId="";
+ renderHeartTalkStore();
+ notify("Gift sent to "+(recipient.display_name||"Host")+". It is now recorded in your HeartTalk chat.");
+
+ showView("chat");
+ try{
+  await openConversation(recipient.id);
+  await loadConversations();
+ }catch(error){
+  console.warn("Gift delivered, but chat view could not refresh:",error);
+  notify("Gift was sent successfully. Reopen this chat to see it.");
+ }
+ const refreshes=await Promise.allSettled([
+  loadWallet(),
+  loadHostEarnings(),
+  loadHeartTalkStore()
+ ]);
+ refreshes.forEach((result,index)=>{
+  if(result.status==="rejected")console.warn("Post-gift refresh failed:",index,result.reason);
+ });
 }
 
 async function heartTalkBuyCosmetic(index){
