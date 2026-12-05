@@ -660,7 +660,7 @@ p{color:#77747e}
  <div class="ig-highlights"><button class="ig-highlight" onclick="showView('forums')"><span>＋</span><small>New</small></button><button class="ig-highlight" onclick="showView('forums')"><span>💗</span><small>Moments</small></button><button class="ig-highlight" onclick="showView('forums')"><span>🌿</span><small>Community</small></button><button class="ig-highlight" onclick="showView('live')"><span>🔴</span><small>Live</small></button><button class="ig-highlight" onclick="showView('games')"><span>🎮</span><small>Games</small></button><button class="ig-highlight" onclick="showView('wallet')"><span>🏆</span><small>Rewards</small></button></div>
  <div class="ig-profile-tabs"><button class="active" onclick="setProfileTab(this,'posts')" aria-label="Posts grid">▦</button><button onclick="setProfileTab(this,'groups')" aria-label="Groups">▶</button><button onclick="setProfileTab(this,'comments')" aria-label="Comments">♡</button></div>
  <div id="profileTabContent" class="ig-profile-grid" data-active-tab="posts"><div class="profile-empty"><span>♡</span><b>Share your first post</b><small>Your photos and moments will appear here.</small><button onclick="showView('forums')">Create post</button></div></div>
- <section class="profile-settings ig-settings" id="profileSettingsSection" style="display:none"><div class="profile-settings-heading"><div><span class="section-kicker">YOUR ACCOUNT</span><h2>Profile settings</h2><p>Manage your profile and personal preferences.</p></div><span class="profile-settings-mark">⚙️</span></div><div class="profile-settings-grid"><button class="profile-setting-card" onclick="openProfileEditor()"><span>✏️</span><b>Edit personal details</b><small>Name, age, country and bio</small></button><button class="profile-setting-card" onclick="openLanguageSettings()"><span>🌐</span><b>App language</b><small id="profileLanguageLabel">Choose your language</small></button><button class="profile-setting-card" onclick="showView('wallet')"><span>🪙</span><b>Wallet & rewards</b><small>View your coin balance</small></button><button class="profile-setting-card" onclick="logout()"><span>↪️</span><b>Log out</b><small>Sign out of this device</small></button></div></section>
+ <section class="profile-settings ig-settings" id="profileSettingsSection" style="display:none"><div class="profile-settings-heading"><div><span class="section-kicker">YOUR ACCOUNT</span><h2>Profile settings</h2><p>Manage your profile and personal preferences.</p></div><span class="profile-settings-mark">⚙️</span></div><div class="profile-settings-grid"><button class="profile-setting-card" onclick="openProfileEditor()"><span>✏️</span><b>Edit personal details</b><small>Name, age, country and bio</small></button><button class="profile-setting-card" onclick="openLanguageSettings()"><span>🌐</span><b>App language</b><small id="profileLanguageLabel">Choose your language</small></button><button class="profile-setting-card" onclick="showView('wallet')"><span>🪙</span><b>Wallet & rewards</b><small>View your coin balance</small></button><button class="profile-setting-card" onclick="requestHeartTalkAccountDeletion()"><span>🗑️</span><b>Request account deletion</b><small>Ask HeartTalk to delete your account and associated data</small></button><button class="profile-setting-card" onclick="logout()"><span>↪️</span><b>Log out</b><small>Sign out of this device</small></button></div></section>
  <div id="blockedUsersPanel" style="display:none;margin:0 0 16px"></div>
 
 </div></section>
@@ -1149,6 +1149,25 @@ async function verifyEmailOtp(){
  finally{b.disabled=false;b.textContent="Verify & Login"}
 }
 function closeAuth(){if(authRequiredAtStartup&&!currentUser){notify("Please verify your phone number to continue.");return}document.getElementById("authModal").classList.remove("show")}
+function requestHeartTalkAccountDeletion(){
+ if(!currentUser){notify('Please log in before requesting account deletion.');openAuth();return;}
+ const username=document.getElementById('profileUsername')?.value||currentUser.user_metadata?.username||'';
+ const accountContact=currentUser.email||currentUser.phone||'';
+ const details=[
+  'I request deletion of my HeartTalk account and associated personal data.',
+  '',
+  'HeartTalk user ID: '+currentUser.id,
+  'Username: '+(username||'Not set'),
+  'Registered email or phone: '+(accountContact||'Please help me verify my account'),
+  '',
+  'Please verify account ownership before processing this request. I understand that limited records may be retained where required for legal, security, fraud-prevention, or financial-record obligations.',
+  '',
+  'I have not included any password or OTP.'
+ ].join('\\n');
+ const mailto='mailto:hearttalk.support@gmail.com?subject='+encodeURIComponent('HeartTalk account deletion request')+'&body='+encodeURIComponent(details);
+ notify('Opening your email app to submit the account deletion request.');
+ window.location.href=mailto;
+}
 async function logout(){await supabaseClient.auth.signOut();currentUser=null;activeChatUser=null;updateHeartTalkAuthButton(null);document.getElementById("discoverGrid").innerHTML='<div class="notice">Login to discover community members.</div>';document.getElementById("conversationList").textContent="Login to view messages.";document.getElementById("messageList").innerHTML='<div class="muted">Log in to start chatting.</div>';notify("You have logged out.");showView("home")}
 async function loadProfile(){
  let session=(await supabaseClient.auth.getSession()).data?.session||null;
