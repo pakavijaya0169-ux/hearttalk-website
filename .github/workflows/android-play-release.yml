@@ -1,0 +1,76 @@
+name: Build signed HeartTalk Google Play App Bundle
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/android-play-release.yml'
+      - 'android-app/**'
+
+permissions:
+  contents: read
+
+jobs:
+  play-release:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/hearttalk-upload.keystore
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Validate owner-controlled upload key
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing GitHub secret ANDROID_KEYSTORE_BASE64"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing GitHub secret ANDROID_KEYSTORE_PASSWORD"; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Missing GitHub secret ANDROID_KEY_ALIAS"; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Missing GitHub secret ANDROID_KEY_PASSWORD"; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          chmod 600 "$ANDROID_KEYSTORE_PATH"
+          keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
+          echo "Upload key validated."
+
+      - name: Install Android 16 SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build signed Play App Bundle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.11.1'
+          arguments: --no-daemon -p android-app :app:bundleRelease
+
+      - name: Verify bundle signature and calculate checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAB="android-app/app/build/outputs/bundle/release/app-release.aab"
+          test -s "$AAB"
+          jarsigner -verify -verbose "$AAB" >/dev/null
+          sha256sum "$AAB" | tee "$RUNNER_TEMP/hearttalk-play-release-aab.sha256"
+          rm -f "$ANDROID_KEYSTORE_PATH"
+
+      - name: Upload signed Play App Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeartTalk-Play-Release-AAB
+          path: |
+            android-app/app/build/outputs/bundle/release/app-release.aab
+            ${{ runner.temp }}/hearttalk-play-release-aab.sha256
+          if-no-files-found: error
+          retention-days: 30
