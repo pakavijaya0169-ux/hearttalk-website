@@ -723,7 +723,17 @@ p{color:#77747e}
  </div>
 </section>
 <section class="view" id="recentsView"><div class="section-kicker">Your activity</div><h2>Recent calls</h2><div class="panel"><div style="font-size:38px;text-align:center">📞</div><h3 style="text-align:center">Your call history</h3><p style="text-align:center">Incoming, outgoing and missed calls will appear here.</p><div class="toolbar" style="justify-content:center"><button class="secondary" onclick="showView('calls')">Go to calls</button></div></div></section>
-<section class="view" id="walletView"><div id="walletOfferBanners" class="ht-offer-banner"></div><div class="section-kicker">HeartTalk rewards</div><h2>My wallet 🪙</h2><div class="panel" style="background:linear-gradient(120deg,#fff0d1,#ffe5f0)"><div class="muted">Available coins</div><div style="font-size:42px;font-weight:850;color:#33202b">🪙 <span id="walletCoins">0</span></div><p id="walletStatus">Log in to view your wallet.</p><p id="walletHostCoinSummary" class="muted" style="display:none;margin-top:8px;line-height:1.5"></p></div><div class="panel"><h3>🪙 Recharge Coins</h3><p class="muted">Choose a package. Prices and coins are loaded from the active server catalogue.</p><div id="hearttalkCoinPackages" class="grid"><p class="muted">Loading coin packages…</p></div></div><div class="grid"><div class="panel"><h3>🎁 Daily reward</h3><p>Daily rewards are not enabled yet.</p><button class="secondary" disabled>Coming soon</button></div><div class="panel"><h3>💳 Transactions</h3><div id="walletTransactions"><p class="muted">Your transactions will appear here.</p></div></div></div>
+<section class="view" id="walletView"><div id="walletOfferBanners" class="ht-offer-banner"></div><div class="section-kicker">HeartTalk rewards</div><h2>My wallet 🪙</h2><div class="panel" style="background:linear-gradient(120deg,#fff0d1,#ffe5f0)">
+ <div class="muted">Total coins in your account</div>
+ <div style="font-size:42px;font-weight:850;color:#33202b">🪙 <span id="walletTotalCoins">0</span></div>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px">
+  <div class="panel" style="padding:12px"><small class="muted">Recharge / usage coins</small><b id="walletCoins" style="display:block;font-size:23px">0</b></div>
+  <div class="panel" style="padding:12px"><small class="muted">🎁 Gift-earned coins</small><b id="walletGiftRewardCoins" style="display:block;font-size:23px">0</b></div>
+  <div class="panel" style="padding:12px"><small class="muted">📞 Call-earned coins</small><b id="walletCallRewardCoins" style="display:block;font-size:23px">0</b></div>
+ </div>
+ <p id="walletStatus">Log in to view your wallet.</p>
+ <p id="walletHostCoinSummary" class="muted" style="display:block;margin-top:8px;line-height:1.5">Your total includes your recharge/usage balance and Host rewards from gifts and calls. Host reward coins are separate from spendable recharge/usage coins.</p>
+</div><div class="panel"><h3>🪙 Recharge Coins</h3><p class="muted">Choose a package. Prices and coins are loaded from the active server catalogue.</p><div id="hearttalkCoinPackages" class="grid"><p class="muted">Loading coin packages…</p></div></div><div class="grid"><div class="panel"><h3>🎁 Daily reward</h3><p>Daily rewards are not enabled yet.</p><button class="secondary" disabled>Coming soon</button></div><div class="panel"><h3>💳 Transactions</h3><div id="walletTransactions"><p class="muted">Your transactions will appear here.</p></div></div></div>
 <div class="panel" id="hostWithdrawalPanel" style="display:none;margin-top:18px">
  <div class="section-kicker">HOST CREATOR EARNINGS</div>
  <h3>💸 Host Earnings & Withdraw</h3><span id="hostGiftCount" hidden>0</span>
@@ -1102,16 +1112,25 @@ async function loadWallet(){
  loadHeartTalkCoinPackages();
  const balance=document.getElementById("walletCoins"),status=document.getElementById("walletStatus"),list=document.getElementById("walletTransactions");
  if(!balance||!status||!list)return;
- if(!currentUser){balance.textContent="0";status.textContent="Please log in to view your wallet.";list.innerHTML='<p class="muted">Log in to view transactions.</p>';return}
+ if(!currentUser){
+  balance.textContent="0";
+  updateHeartTalkWalletCoinTotals(0,null,true);
+  status.textContent="Please log in to view your wallet.";
+  list.innerHTML='<p class="muted">Log in to view transactions.</p>';
+  return;
+ }
  status.textContent="Loading wallet…";list.innerHTML='<p class="muted">Loading transactions…</p>';
  await recoverPendingCashfreeCredits();
- const [balanceResult,ledgerResult]=await Promise.all([
+ const [balanceResult,ledgerResult,hostEarningsResult]=await Promise.all([
   supabaseClient.rpc("get_wallet_balance"),
-  supabaseClient.from("wallet_ledger").select("amount,entry_type,reference_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50)
+  supabaseClient.from("wallet_ledger").select("amount,entry_type,reference_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50),
+  supabaseClient.rpc("hearttalk_get_host_earnings")
  ]);
  if(balanceResult.error||ledgerResult.error){const problem=balanceResult.error||ledgerResult.error;status.textContent="Wallet history is not available. Run the latest supabase/schema.sql in Supabase SQL Editor.";list.innerHTML='<p class="muted">'+escapeHtml(problem.message)+'</p>';return}
  const rows=ledgerResult.data||[],total=Number(balanceResult.data||0);
- balance.textContent=String(total);status.textContent=rows.length+" recent ledger entr"+(rows.length===1?"y":"ies")+" · balance from the complete ledger";
+ balance.textContent=String(total);
+ updateHeartTalkWalletCoinTotals(total,hostEarningsResult.data,!!hostEarningsResult.error);
+ status.textContent=rows.length+" recent recharge/usage ledger entr"+(rows.length===1?"y":"ies")+" · spendable balance from the complete ledger";
  const coin=document.getElementById("coinBalance");if(coin)coin.textContent=String(total);
  const profileCoin=document.getElementById("profileCoinBalance");if(profileCoin)profileCoin.textContent=String(total);
  if(!rows.length){list.innerHTML='<p class="muted">No wallet transactions yet.</p>';}else{list.innerHTML=rows.map(row=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee"><div><b>'+escapeHtml(String(row.entry_type||"transaction").replace(/_/g," "))+'</b><div class="muted">'+new Date(row.created_at).toLocaleString()+'</div></div><b style="white-space:nowrap;color:'+(row.amount>0?'#129b75':'#d72c78')+'">'+(row.amount>0?"+":"")+Number(row.amount)+' coins</b></div>').join("");}
@@ -2802,20 +2821,41 @@ async function loadManualUpiWithdrawals(){
   }
  });
 }
+function updateHeartTalkWalletCoinTotals(userWalletCoins,hostEarnings,hostEarningsError){
+ const spendable=Math.max(0,Number(userWalletCoins||0));
+ const gifts=Math.max(0,Number(hostEarnings?.gift_earned_coins||0));
+ const calls=Math.max(0,Number(hostEarnings?.call_earned_coins||0));
+ const total=spendable+gifts+calls;
+ const totalEl=document.getElementById("walletTotalCoins");
+ const spendableEl=document.getElementById("walletCoins");
+ const giftEl=document.getElementById("walletGiftRewardCoins");
+ const callEl=document.getElementById("walletCallRewardCoins");
+ const summary=document.getElementById("walletHostCoinSummary");
+ if(totalEl)totalEl.textContent=String(total);
+ if(spendableEl)spendableEl.textContent=String(spendable);
+ if(giftEl)giftEl.textContent=hostEarningsError?"—":String(gifts);
+ if(callEl)callEl.textContent=hostEarningsError?"—":String(calls);
+ if(summary){
+  summary.style.display="block";
+  summary.textContent=hostEarningsError
+   ?"Recharge/usage balance is shown. Host gift and call rewards could not be loaded, so the total may be incomplete. Refresh the Wallet to try again."
+   :"Total = "+spendable+" recharge/usage coins + "+gifts+" gift-earned coins + "+calls+" call-earned coins. Host reward coins are valued at ₹0.50 each and are not spendable recharge coins. Only verified female Hosts can request a withdrawal after reaching the ₹500 minimum.";
+ }
+}
 async function loadHostEarnings(){
  const panel=document.getElementById("hostWithdrawalPanel");
  const total=document.getElementById("hostEarnedCoins"),count=document.getElementById("hostGiftCount"),history=document.getElementById("hostEarningsHistory");
  if(!panel||!total||!history)return;
  if(!currentUser){panel.style.display="none";return;}
- const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("gender").eq("id",currentUser.id).maybeSingle();
- if(profileError||String(profile?.gender||"").toLowerCase()!=="female"){panel.style.display="none";return;}
+ const {data:canWithdraw,error:eligibilityError}=await supabaseClient.rpc("hearttalk_can_request_host_withdrawal");
+ if(eligibilityError||canWithdraw!==true){panel.style.display="none";return;}
  panel.style.display="block";
  history.textContent="Loading host earnings…";
  const [{data,error},{data:walletBalanceData,error:walletBalanceError}]=await Promise.all([
   supabaseClient.rpc("hearttalk_get_host_earnings"),
   supabaseClient.rpc("get_wallet_balance")
  ]);
- if(error){history.textContent="Host earnings setup pending. Run supabase/commerce_foundation.sql in Supabase SQL Editor.";return}
+ if(error){history.textContent="Host earnings are temporarily unavailable. Please refresh Wallet and try again.";return}
  const hostEarnedCoins=Number(data.earned_coins||0);
  const giftEarnedCoins=Number(data.gift_earned_coins||0);
  const callEarnedCoins=Number(data.call_earned_coins||0);
@@ -2831,21 +2871,17 @@ async function loadHostEarnings(){
  if(giftCountEl)giftCountEl.textContent=giftCount+" gift"+(giftCount===1?"":"s")+" received";
  if(callCountEl)callCountEl.textContent=callCount+" call"+(callCount===1?"":"s")+" completed";
  const spendableWalletCoins=Number(walletBalanceError?(document.getElementById("walletCoins")?.textContent||0):walletBalanceData||0);
- const totalCoinCount=spendableWalletCoins+hostEarnedCoins;
- const summary=document.getElementById("walletHostCoinSummary");
- if(summary&&hostEarnedCoins>0){
-  summary.style.display="block";
-  summary.textContent="Total coin units: "+totalCoinCount+" ("+spendableWalletCoins+" User Wallet Coins + "+hostEarnedCoins+" Host Reward Coins). Host Reward Wallet: ₹"+(hostEarnedCoins*0.5).toFixed(2)+" ("+hostEarnedCoins+" × ₹0.50). User Wallet Coins are usage credits (1 coin = ₹1 nominal call/gift value), not cash balance. Login bonus coins are not cash-withdrawable.";
- }else if(summary){summary.style.display="none";summary.textContent="";}
+ updateHeartTalkWalletCoinTotals(spendableWalletCoins,data,false);
  const earnedINR=document.getElementById("hostEarnedINR"),availableINR=document.getElementById("hostAvailableINR"),requestBtn=document.getElementById("hostPayoutRequestBtn"),payoutStatus=document.getElementById("hostPayoutStatus");
  if(earnedINR)earnedINR.textContent="₹"+(hostEarnedCoins*0.5).toFixed(2)+" cash value at ₹0.50 per Host coin";
  if(availableINR)availableINR.textContent="₹"+(Number(data.available_amount_paise||0)/100).toFixed(2);
  if(requestBtn)requestBtn.disabled=true;
- if(payoutStatus)payoutStatus.textContent="Checking verified cash earnings and withdrawal eligibility…";
+ if(payoutStatus)payoutStatus.textContent="Checking verified Host withdrawal eligibility…";
  await loadManualUpiWithdrawals();
  const rows=data.history||[];
- history.innerHTML=rows.length?rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span>'+escapeHtml(x.emoji||"🎁")+' '+escapeHtml(x.gift_title||"Gift")+'<small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+'</small></span><b>+'+Number(x.earned_coins||0)+' coins</b></div>').join(""):'<p class="muted">No gifts received yet.</p>';
+ history.innerHTML=rows.length?rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span>'+escapeHtml(x.emoji||"🎁")+' '+escapeHtml(x.gift_title||"Gift")+'<small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+'</small></span><b>+'+Number(x.earned_coins||0)+' coins</b></div>').join(""):'<p class="muted">No gift or call earnings yet.</p>';
 }
+
 document.addEventListener("DOMContentLoaded",renderHeartTalkStore);
 const heartTalkStoreBaseShowView=showView;showView=function(n){heartTalkStoreBaseShowView(n);if(n==="store")renderHeartTalkStore();};
 </script>
