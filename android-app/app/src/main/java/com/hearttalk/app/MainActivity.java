@@ -272,7 +272,16 @@ public class MainActivity extends Activity {
         if ("http".equals(scheme) || "https".equals(scheme)) return false;
 
         try {
-            if ("intent".equals(scheme)) {
+            if ("mailto".equals(scheme)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_SENDTO, uri));
+            } catch (ActivityNotFoundException missingEmailApp) {
+                android.util.Log.w("HeartTalk", "No email app is available for this request.", missingEmailApp);
+            }
+            return true;
+        }
+
+        if ("intent".equals(scheme)) {
                 Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
                 try {
                     startActivity(intent);
