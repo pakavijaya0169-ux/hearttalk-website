@@ -1163,7 +1163,7 @@ function requestHeartTalkAccountDeletion(){
   'Please verify account ownership before processing this request. I understand that limited records may be retained where required for legal, security, fraud-prevention, or financial-record obligations.',
   '',
   'I have not included any password or OTP.'
- ].join('\\n');
+ ].join('\n');
  const mailto='mailto:hearttalk.support@gmail.com?subject='+encodeURIComponent('HeartTalk account deletion request')+'&body='+encodeURIComponent(details);
  notify('Opening your email app to submit the account deletion request.');
  window.location.href=mailto;
