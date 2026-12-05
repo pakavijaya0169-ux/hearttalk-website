@@ -47,12 +47,12 @@ jobs:
       - name: Install Android SDK components
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build signed release APK
         uses: gradle/gradle-build-action@v3
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
           arguments: --no-daemon -p android-app :app:assembleRelease
 
       - name: Verify APK signature and calculate checksum
@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           APK="android-app/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
           sha256sum "$APK" | tee "$RUNNER_TEMP/hearttalk-release-apk.sha256"
           rm -f "$ANDROID_KEYSTORE_PATH"
 
