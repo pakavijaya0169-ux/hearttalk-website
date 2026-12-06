@@ -158,52 +158,39 @@ $function$;
 revoke all on function public.hearttalk_claim_login_bonus() from public, anon;
 grant execute on function public.hearttalk_claim_login_bonus() to authenticated;
 
--- Eligibility gate for new Cashfree coin orders. The payment provider code is not changed.
--- It blocks non-User, underage, inactive, or Host accounts before a payment order is created.
-create or replace function public.hearttalk_enforce_cashfree_recharge_eligibility()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $function$
+-- Reuse the live Cashfree order trigger rather than adding a duplicate.
+-- The existing trigger runs on Cashfree order INSERT and paid-status UPDATE.
+-- It validates coin package price/quantity and calls this eligibility function.
+do $ht$
+declare
+  v_definition text;
+  v_old text;
+  v_new text;
 begin
-  if lower(coalesce(new.provider, '')) <> 'cashfree' then
-    return new;
+  v_definition := pg_get_functiondef('public.hearttalk_is_eligible_regular_user(uuid)'::regprocedure);
+
+  v_old := $old$      AND NOT EXISTS(
+        SELECT 1 FROM public.hearttalk_user_roles r
+        WHERE r.user_id=p_user_id AND lower(r.role)='host'
+      )$old$;
+  v_new := $new$      AND NOT EXISTS(
+        SELECT 1 FROM public.hearttalk_user_roles r
+        WHERE r.user_id=p_user_id AND lower(r.role)='host'
+      )
+      AND NOT EXISTS(
+        SELECT 1 FROM public.host_applications a
+        WHERE a.user_id=p_user_id AND a.status IN ('pending','approved')
+      )$new$;
+
+  if position(v_old in v_definition) = 0 then
+    raise exception 'Could not safely update regular-User eligibility; review current function';
   end if;
 
-  if not exists (
-    select 1
-    from public.profiles p
-    where p.id = new.user_id
-      and lower(coalesce(p.gender, '')) = 'male'
-      and p.age >= 18
-      and p.account_status = 'active'
-      and not exists (
-        select 1 from public.hosts h where h.user_id = new.user_id
-      )
-      and not exists (
-        select 1
-        from public.host_applications a
-        where a.user_id = new.user_id and a.status in ('pending','approved')
-      )
-  ) then
-    raise exception 'Cashfree coin recharge is available only to active adult regular User accounts';
-  end if;
-
-  return new;
+  execute replace(v_definition, v_old, v_new);
 end;
-$function$;
+$ht$;
 
-revoke all on function public.hearttalk_enforce_cashfree_recharge_eligibility()
-  from public, anon, authenticated;
-
-drop trigger if exists hearttalk_cashfree_recharge_eligibility on public.payment_orders;
-create trigger hearttalk_cashfree_recharge_eligibility
-before insert on public.payment_orders
-for each row
-execute function public.hearttalk_enforce_cashfree_recharge_eligibility();
-
--- Calls now reserve purchased coins only. Login bonus coins remain available for
+---- Calls now reserve purchased coins only. Login bonus coins remain available for
 -- non-cash Store purchases but cannot fund Host cash earnings.
 do $ht$
 declare
