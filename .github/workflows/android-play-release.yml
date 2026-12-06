@@ -31,6 +31,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Check required release signing secrets
+        shell: bash
+        env:
+          STORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "$STORE_B64" ]] || missing+=("ANDROID_KEYSTORE_BASE64")
+          [[ -n "$STORE_PASSWORD" ]] || missing+=("ANDROID_KEYSTORE_PASSWORD")
+          [[ -n "$KEY_ALIAS" ]] || missing+=("ANDROID_KEY_ALIAS")
+          [[ -n "$KEY_PASSWORD" ]] || missing+=("ANDROID_KEY_PASSWORD")
+          if (("${#missing[@]}" > 0)); then
+            printf 'Missing required signing secret(s): %s\\n' "${missing[*]}"
+            exit 1
+          fi
+          echo "All required signing secret names are configured."
+          unset STORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD
+
       - name: Validate owner-controlled upload key
         shell: bash
         run: |
