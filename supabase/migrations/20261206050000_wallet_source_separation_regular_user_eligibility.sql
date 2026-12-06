@@ -5,6 +5,16 @@ ALTER TABLE public.wallet_ledger
   ADD COLUMN IF NOT EXISTS paid_amount integer,
   ADD COLUMN IF NOT EXISTS bonus_amount integer;
 
+-- Package promotional coins are tracked separately from paid purchase coins.
+ALTER TABLE public.wallet_ledger
+  DROP CONSTRAINT IF EXISTS wallet_ledger_entry_type_check;
+ALTER TABLE public.wallet_ledger
+  ADD CONSTRAINT wallet_ledger_entry_type_check
+  CHECK (entry_type = ANY (ARRAY[
+    'purchase'::text,'spend'::text,'refund'::text,
+    'admin_adjustment'::text,'login_bonus'::text,'package_bonus'::text
+  ]));
+
 -- Backfill historical ledger rows chronologically so every spend has a funding source.
 DO $backfill$
 DECLARE
