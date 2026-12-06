@@ -527,3 +527,19 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - Authenticated rollback test passed: active male sender successfully delivered a 9-coin gift; a female Host account with temporary test coins received `Only active male Users can send gifts` and created zero gift requests/events.
 - Both temporary funding rows and all test gift rows were absent after rollback. Original male wallet balance remained 6 coins and female Host wallet balance remained 5 coins.
 - Matching migration source is committed as `supabase/migrations/20261206041544_restrict_gift_senders_to_active_male_users.sql`.
+
+### Real Android FCM smoke test and signed Play AAB preflight — 2026-12-06
+
+#### Android push delivery
+- Created one internal, clearly labelled `male` audience test campaign for the only enabled Android token (one registered token on an active male test account).
+- Triggered the production `dispatch-scheduled-push` function through the existing pg_net/cron request path. Dispatcher HTTP response: 200; campaign status: `sent`; FCM delivery_count: 1; failure_count: 0; last_error: null.
+- This confirms the configured Firebase service-account credential, Google OAuth token exchange, FCM HTTP v1 send, and the existing Android registration token were accepted by FCM.
+- The test campaign is retained as an audit record. No other recipients were targeted.
+- **Still pending:** confirm on the physical Android handset that Android displayed the notification. Backend FCM acceptance is confirmed; OS-level display cannot be observed remotely from the backend. This test used the male test account's token and does not validate a female Host device.
+
+#### Signed Google Play App Bundle
+- Added a secret-presence preflight to `.github/workflows/android-play-release.yml`. It only checks whether values are present and prints missing secret names; it does not print secret contents.
+- The workflow was triggered automatically by commit `1f713d192b1eb93c0444bd36711ead7066ce4322`. Run: https://github.com/pakavijaya0169-ux/hearttalk-website/actions/runs/47607578406
+- The preflight failed because all four owner-controlled signing secrets are currently absent: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Keystore validation, Android SDK install, signed AAB build, signature verification, and artifact upload were correctly skipped.
+- **Still pending:** add the existing Play upload keystore (prefer the one already registered for this app) and its password, alias and key password as those four GitHub Actions repository secrets. Never commit the keystore or disclose the secrets in chat. If no registered upload key exists, create a new upload key and register/reset it through Play Console before using it for release builds.
+- Browser automation for checking/editing GitHub settings was unavailable because the connected browser automation wallet had insufficient balance; GitHub workflow source and run status were handled via repository access instead.
