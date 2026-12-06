@@ -3136,7 +3136,7 @@ async function loadHeartTalkGiftRecipients(){
  const [profilesResult,mineResult,theirsResult]=await Promise.all([
   supabaseClient.from("profiles")
    .select("id,display_name,username,country,age,account_status")
-   .in("id",hostIds).eq("account_status","active").gte("age",18)
+   .in("id",hostIds).eq("account_status","active").eq("gender","female").gte("age",18)
    .not("display_name","is",null).order("display_name",{ascending:true}),
   supabaseClient.from("blocked_users").select("blocked_user_id").eq("blocker_id",currentUser.id),
   supabaseClient.from("blocked_users").select("blocker_id").eq("blocked_user_id",currentUser.id)
