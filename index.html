@@ -956,6 +956,19 @@ async function loadHeartTalkCoinPackages(){
 }
 async function purchaseCoins(packageCode){
  if(!currentUser){openAuth();return}
+ // Native Android builds must use Google Play Billing for in-app digital coin purchases.
+ // The hosted web checkout remains separate and continues using the existing Cashfree flow.
+ if(window.HeartTalkNative&&typeof window.HeartTalkNative.startCoinPurchase==="function"){
+  const playProducts={trial:"hearttalk_coins_trial",mini:"hearttalk_coins_mini",basic:"hearttalk_coins_basic",value:"hearttalk_coins_value",plus:"hearttalk_coins_plus",pro:"hearttalk_coins_pro",ultra:"hearttalk_coins_ultra"};
+  const productId=playProducts[packageCode];
+  if(!productId){notify("This coin package is not available in Google Play.");return}
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  const session=sessionData?.session;
+  if(sessionError||!session?.access_token){notify("Please sign in again before purchasing coins.");return}
+  window.HeartTalkNative.updateBillingAuth(currentUser.id,session.access_token);
+  window.HeartTalkNative.startCoinPurchase(productId,currentUser.id,session.access_token);
+  return;
+ }
  const {data:pkg,error}=await supabaseClient.from("coin_packages").select("package_code,title,coins,base_coins,bonus_coins,amount_paise").eq("package_code",packageCode).eq("active",true).maybeSingle();
  if(error||!pkg){notify("This coin package is unavailable.");return}
  const amount=Number(pkg.amount_paise||0)/100;
@@ -966,6 +979,16 @@ async function purchaseCoins(packageCode){
  const phone=document.getElementById("cashfreeCustomerPhone");if(phone)phone.value=String(currentUser.phone||"").replace(/\D/g,"").slice(-10);
  document.getElementById("cashfreeRechargeModal").classList.add("show");
 }
+window.heartTalkNativePurchaseResult=function(payloadText){
+ let result={};
+ try{result=typeof payloadText==="string"?JSON.parse(payloadText):(payloadText||{});}catch(e){result={success:false,message:"Google Play purchase result could not be read."};}
+ if(result.success){
+  notify(result.message||"Google Play purchase verified.");
+  loadWallet();
+ }else{
+  notify(result.message||"Google Play purchase was not completed.");
+ }
+};
 async function startCashfreePayment(){
  if(!currentUser){openAuth();return}
  if(!activeManualRechargePackage){notify("Select a coin package first.");return}
