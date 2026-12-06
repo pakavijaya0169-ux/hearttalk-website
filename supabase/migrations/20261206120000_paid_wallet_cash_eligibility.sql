@@ -25,7 +25,7 @@ $ht$;
 -- Preserve the existing total wallet balance; only mark the original bonus credits as bonus.
 update public.wallet_ledger
 set coin_source = 'bonus'
-where entry_type = 'login_bonus'
+where (entry_type = 'login_bonus' or (entry_type = 'admin_adjustment' and amount > 0))
   and coin_source <> 'bonus';
 
 comment on column public.wallet_ledger.coin_source is
@@ -57,6 +57,28 @@ $function$;
 
 revoke all on function public.hearttalk_get_paid_wallet_balance(uuid)
   from public, anon, authenticated;
+
+
+-- Positive Admin grants are promotional value, not verified paid recharge value.
+do $ht$
+declare
+  v_definition text;
+  v_old text;
+  v_new text;
+begin
+  v_definition := pg_get_functiondef('public.admin_adjust_wallet_balance(uuid,integer,text)'::regprocedure);
+
+  v_old := $old$ insert into public.wallet_ledger(user_id,amount,entry_type,reference_id)
+ values(p_user_id,p_amount,'admin_adjustment',v_ref);$old$;
+  v_new := $new$ insert into public.wallet_ledger(user_id,amount,entry_type,reference_id,coin_source)
+ values(p_user_id,p_amount,'admin_adjustment',v_ref,case when p_amount > 0 then 'bonus' else 'paid' end);$new$;
+  if position(v_old in v_definition) = 0 then
+    raise exception 'Could not safely patch admin_adjust_wallet_balance; review current definition';
+  end if;
+  v_definition := replace(v_definition, v_old, v_new);
+  execute v_definition;
+end;
+$ht$;
 
 -- A self-only read API for the wallet screen; it never accepts another user's ID.
 create or replace function public.hearttalk_get_paid_wallet_balance()
