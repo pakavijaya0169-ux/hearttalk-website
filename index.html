@@ -1089,10 +1089,11 @@ async function refreshWalletDisplayOnly(){
  if(!currentUser)return;
  const balance=document.getElementById("walletCoins"),status=document.getElementById("walletStatus"),list=document.getElementById("walletTransactions");
  if(!balance||!status||!list)return;
- const [b,l,eligibility]=await Promise.all([
+ const [b,l,eligibility,paidResult]=await Promise.all([
   supabaseClient.rpc("get_wallet_balance"),
   supabaseClient.from("wallet_ledger").select("amount,entry_type,reference_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50),
-  supabaseClient.rpc("hearttalk_can_request_host_withdrawal")
+  supabaseClient.rpc("hearttalk_can_request_host_withdrawal"),
+  supabaseClient.rpc("hearttalk_get_paid_wallet_balance")
  ]);
  if(b.error||l.error)return;
  const total=Number(b.data||0),rows=l.data||[];
@@ -1105,7 +1106,7 @@ async function refreshWalletDisplayOnly(){
  }
  updateHeartTalkWalletCoinTotals(total,hostData,hostError,isVerifiedFemaleHost);
  balance.textContent=String(total);
- status.textContent=rows.length+" recent recharge/usage ledger entr"+(rows.length===1?"y":"ies")+" · Total includes bonus coins; calls/gifts use purchased coins only. Bonus coins can be used for Store items.";
+ const paidCoins=paidResult.error?null:Number(paidResult.data||0);const bonusCoins=paidCoins===null?null:Math.max(0,total-paidCoins);status.textContent=rows.length+" recent recharge/usage ledger entr"+(rows.length===1?"y":"ies")+" · "+(paidCoins===null?"Calls/gifts require purchased coins; login bonuses are Store-only.":"Purchased: "+paidCoins+" · Bonus: "+bonusCoins+" (Store-only; calls/gifts use purchased coins).");
  const coin=document.getElementById("coinBalance");if(coin)coin.textContent=String(total);
  const profileCoin=document.getElementById("profileCoinBalance");if(profileCoin)profileCoin.textContent=String(total);
  list.innerHTML=rows.length?rows.map(row=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee"><div><b>'+escapeHtml(String(row.entry_type||"transaction").replace(/_/g," "))+'</b><div class="muted">'+new Date(row.created_at).toLocaleString()+'</div></div><b style="white-space:nowrap;color:'+(row.amount>0?'#129b75':'#d72c78')+'">'+(row.amount>0?"+":"")+Number(row.amount)+' coins</b></div>').join(""):'<p class="muted">No wallet transactions yet.</p>';
@@ -1130,10 +1131,11 @@ async function loadWallet(){
  }
  status.textContent="Loading wallet…";list.innerHTML='<p class="muted">Loading transactions…</p>';
  await recoverPendingCashfreeCredits();
- const [balanceResult,ledgerResult,hostEligibilityResult]=await Promise.all([
+ const [balanceResult,ledgerResult,hostEligibilityResult,paidBalanceResult]=await Promise.all([
   supabaseClient.rpc("get_wallet_balance"),
   supabaseClient.from("wallet_ledger").select("amount,entry_type,reference_id,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50),
-  supabaseClient.rpc("hearttalk_can_request_host_withdrawal")
+  supabaseClient.rpc("hearttalk_can_request_host_withdrawal"),
+  supabaseClient.rpc("hearttalk_get_paid_wallet_balance")
  ]);
  if(balanceResult.error||ledgerResult.error){const problem=balanceResult.error||ledgerResult.error;status.textContent="Wallet history is not available. Run the latest supabase/schema.sql in Supabase SQL Editor.";list.innerHTML='<p class="muted">'+escapeHtml(problem.message)+'</p>';return}
  const rows=ledgerResult.data||[],total=Number(balanceResult.data||0);
@@ -1146,7 +1148,7 @@ async function loadWallet(){
   hostEarningsError=!!hostEarningsResult.error;
  }
  updateHeartTalkWalletCoinTotals(total,hostEarningsData,hostEarningsError,isVerifiedFemaleHost);
- status.textContent=rows.length+" recent recharge/usage ledger entr"+(rows.length===1?"y":"ies")+" · Total includes bonus coins; calls/gifts use purchased coins only. Bonus coins can be used for Store items.";
+ const paidCoins=paidBalanceResult.error?null:Number(paidBalanceResult.data||0);const bonusCoins=paidCoins===null?null:Math.max(0,total-paidCoins);status.textContent=rows.length+" recent recharge/usage ledger entr"+(rows.length===1?"y":"ies")+" · "+(paidCoins===null?"Calls/gifts require purchased coins; login bonuses are Store-only.":"Purchased: "+paidCoins+" · Bonus: "+bonusCoins+" (Store-only; calls/gifts use purchased coins).");
  const coin=document.getElementById("coinBalance");if(coin)coin.textContent=String(total);
  const profileCoin=document.getElementById("profileCoinBalance");if(profileCoin)profileCoin.textContent=String(total);
  if(!rows.length){list.innerHTML='<p class="muted">No wallet transactions yet.</p>';}else{list.innerHTML=rows.map(row=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee"><div><b>'+escapeHtml(String(row.entry_type||"transaction").replace(/_/g," "))+'</b><div class="muted">'+new Date(row.created_at).toLocaleString()+'</div></div><b style="white-space:nowrap;color:'+(row.amount>0?'#129b75':'#d72c78')+'">'+(row.amount>0?"+":"")+Number(row.amount)+' coins</b></div>').join("");}
