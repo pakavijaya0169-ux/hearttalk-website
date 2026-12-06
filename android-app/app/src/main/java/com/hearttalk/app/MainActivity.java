@@ -31,6 +31,7 @@ import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private HeartTalkPlayBilling playBilling;
     private volatile boolean videoCallActive = false;
     private PermissionRequest pendingPermissionRequest;
     private ValueCallback<Uri[]> fileChooserCallback;
@@ -44,6 +45,7 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         setContentView(webView);
         webView.addJavascriptInterface(new HeartTalkNativeBridge(), "HeartTalkNative");
+        playBilling = new HeartTalkPlayBilling(this, webView);
         requestNotificationPermissionIfNeeded();
 
         CookieManager.getInstance().setAcceptCookie(true);
@@ -253,6 +255,27 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void updateBillingAuth(String userId, String accessToken) {
+            runOnUiThread(() -> {
+                if (!isTrustedHeartTalkPage() || playBilling == null
+                        || userId == null || userId.length() > 64
+                        || accessToken == null || accessToken.length() > 8192) return;
+                playBilling.updateAuth(userId, accessToken);
+            });
+        }
+
+        @JavascriptInterface
+        public void startCoinPurchase(String productId, String userId, String accessToken) {
+            runOnUiThread(() -> {
+                if (!isTrustedHeartTalkPage() || playBilling == null
+                        || productId == null || productId.length() > 100
+                        || userId == null || userId.length() > 64
+                        || accessToken == null || accessToken.length() > 8192) return;
+                playBilling.startCoinPurchase(productId, userId, accessToken);
+            });
+        }
+
+        @JavascriptInterface
         public void stopCall() {
             runOnUiThread(() -> {
                 if (!isTrustedHeartTalkPage()) return;
@@ -384,6 +407,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (webView != null) syncFcmTokenToWebsite();
+        if (playBilling != null) playBilling.reconcilePendingPurchases();
     }
 
     private void requestNotificationPermissionIfNeeded() {
@@ -453,6 +477,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (playBilling != null) { playBilling.close(); playBilling = null; }
         if (fileChooserCallback != null) { fileChooserCallback.onReceiveValue(null); fileChooserCallback = null; }
         if (webView != null) { webView.removeCallbacks(securityCheck); webView.destroy(); webView = null; }
         super.onDestroy();
