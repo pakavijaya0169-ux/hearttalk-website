@@ -486,3 +486,25 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - OAuth verification passed. The new JSON key is working. No service-account keys were revoked/deleted as part of this verification.
 - Diagnostic still reports 0 enabled device tokens across 0 users. This is now the remaining blocker for actual push-delivery testing; a signed-in Web/Android device must register its FCM token and grant notification permission.
 - Do not revoke existing keys until an actual FCM test to at least one registered device succeeds. Then reconcile the active key IDs and retire unused/old keys carefully.
+
+## 2026-12-06 — Gift eligibility hardening and remaining release checks
+
+### Gifts
+- Applied production migration `20261206035719_enforce_female_host_gift_eligibility`. Both `hearttalk_send_gift` and `hearttalk_send_live_room_gift` now require an active adult female profile, active Host record, approved Host application, and approved selfie verification before gift earnings can be credited.
+- Updated the Store recipient picker in `index.html` to list active adult female Host profiles only. GitHub Pages deployment commit: `941f8f01b030aebd6b88201dfadb9d3e57a89653`; Pages build and deploy completed successfully.
+- Production rollback regression test passed: a 9-coin `cool` gift returned delivered, debited 9 coins, credited ₹4.50 Host cash earnings and ₹4.50 HeartTalk share, created the gift message and notification, and returned the same result on an idempotent retry. A negative test confirmed the RPC rejects the Host when the profile gender is temporarily changed to male within the rolled-back test transaction.
+- Both test transactions were rolled back. The sender's real balance remained 6 coins and no test requests or top-up rows remained. No real coin balance was consumed.
+- **Still pending:** actual browser/app send from a signed-in male test account. The current male test account has 6 coins; the smallest confirmed gift used for the test costs 9 coins. No real in-app gift was sent.
+
+### Manual UPI Host withdrawals
+- Current available balances for the three active female Hosts are ₹13.50, ₹5.50, and ₹0.00. No Host currently meets the ₹500 minimum and there are no withdrawal requests.
+- Prior rollback-only workflow tests cover request reservation, admin approval/QR reference, Paid/UTR, duplicate UTR rejection, and rejection/release. **A genuine ₹500 payout remains untested** until a Host naturally has at least ₹500 available and the company performs the external UPI transfer. Do not add artificial production earnings or create a fake UTR.
+
+### Scheduled push notifications
+- The every-minute `hearttalk-dispatch-scheduled-push` cron remains active and dispatcher requests return HTTP 200.
+- Safe no-recipient smoke test passed: a temporary female-audience campaign was picked up; sender correctly stopped because zero enabled female-device tokens exist. No FCM notification was sent; the temporary campaign was deleted and verified absent.
+- Current token inventory is one enabled Android token on a male account and zero enabled female-device tokens. **Real FCM delivery and the admin-only Firebase OAuth diagnostic remain pending** until a female Host test device registers and an authenticated admin session is available.
+
+### Signed Google Play AAB
+- Reviewed `android-app/app/build.gradle` and `.github/workflows/android-play-release.yml`: the workflow validates the upload keystore, builds `bundleRelease`, verifies the AAB signature, and uploads the AAB plus checksum.
+- **Still pending:** owner-controlled GitHub Actions secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Keep the keystore/passwords private; do not commit them or paste them into chat. Run the signed Play AAB workflow after configuring all four secrets.
