@@ -5,6 +5,30 @@ ALTER TABLE public.wallet_ledger
   ADD COLUMN IF NOT EXISTS paid_amount integer,
   ADD COLUMN IF NOT EXISTS bonus_amount integer;
 
+-- Gift events may still be delivered using promotional coins, but only the paid portion
+-- can be recorded as Host/Platform cash-share coins.
+ALTER TABLE public.hearttalk_gift_events
+  DROP CONSTRAINT IF EXISTS hearttalk_gift_events_check1;
+ALTER TABLE public.hearttalk_gift_events
+  ADD CONSTRAINT hearttalk_gift_events_paid_split_check
+  CHECK (
+    host_share_coins=platform_share_coins
+    AND host_share_coins<=coin_price
+  );
+
+-- A bonus-funded live-room gift is valid as a virtual gift but earns no cash.
+ALTER TABLE public.hearttalk_live_room_gift_events
+  DROP CONSTRAINT IF EXISTS hearttalk_live_room_gift_events_host_earned_coins_check,
+  DROP CONSTRAINT IF EXISTS hearttalk_live_room_gift_events_host_earned_value_paise_check,
+  DROP CONSTRAINT IF EXISTS hearttalk_live_room_gift_event_platform_share_value_paise_check;
+ALTER TABLE public.hearttalk_live_room_gift_events
+  ADD CONSTRAINT hearttalk_live_room_gift_host_coins_nonnegative
+    CHECK (host_earned_coins>=0),
+  ADD CONSTRAINT hearttalk_live_room_gift_host_value_nonnegative
+    CHECK (host_earned_value_paise>=0),
+  ADD CONSTRAINT hearttalk_live_room_gift_platform_value_nonnegative
+    CHECK (platform_share_value_paise>=0);
+
 -- Package promotional coins are tracked separately from paid purchase coins.
 ALTER TABLE public.wallet_ledger
   DROP CONSTRAINT IF EXISTS wallet_ledger_entry_type_check;
