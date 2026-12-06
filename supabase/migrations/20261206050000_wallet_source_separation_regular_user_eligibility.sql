@@ -176,19 +176,7 @@ BEGIN
   NEW.paid_amount := 0;
   NEW.bonus_amount := 0;
 
-  IF v_amount=0 THEN
-    RETURN NEW;
-  ELSIF v_amount>0 THEN
-    IF NEW.entry_type='purchase' THEN
-      NEW.paid_amount := v_amount;
-    ELSE
-      -- Login, package and admin promotional credits do not create Host cash value.
-      NEW.bonus_amount := v_amount;
-    END IF;
-    RETURN NEW;
-  END IF;
-
-  IF NEW.entry_type='refund' THEN
+  IF NEW.entry_type='refund' AND v_amount>0 THEN
     v_source_reference := NULL;
     IF NEW.reference_id LIKE 'call_reservation_refund:%' THEN
       v_source_reference := replace(NEW.reference_id,'call_reservation_refund:','call_reservation:');
@@ -218,6 +206,20 @@ BEGIN
     NEW.bonus_amount := v_amount;
     RETURN NEW;
   END IF;
+
+
+  IF v_amount=0 THEN
+    RETURN NEW;
+  ELSIF v_amount>0 THEN
+    IF NEW.entry_type='purchase' THEN
+      NEW.paid_amount := v_amount;
+    ELSE
+      -- Login, package and admin promotional credits do not create Host cash value.
+      NEW.bonus_amount := v_amount;
+    END IF;
+    RETURN NEW;
+  END IF;
+
 
   IF NEW.entry_type='spend' THEN
     SELECT coalesce(sum(paid_amount),0),coalesce(sum(bonus_amount),0)
