@@ -2205,8 +2205,9 @@ async function joinForumGroup(id){const r=await supabaseClient.from("forum_group
 let hostSelfieStream=null;
 function ensureHostSelfiePrompt(){
  if(document.getElementById("hostVerificationApplyPanel"))return;
- const panel=document.createElement("div");panel.id="hostVerificationApplyPanel";panel.style.cssText="display:none;position:fixed;inset:0;z-index:9999;background:#000b;align-items:center;justify-content:center;padding:16px";
- panel.innerHTML='<div style="background:#30183f;border:1px solid #71356e;border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;color:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0">Selfie verification</h2><button type="button" onclick="closeHostSelfiePrompt()" aria-label="Close selfie verification" style="border:0;background:#ffffff18;color:#fff;border-radius:50%;width:34px;height:34px;font-size:23px;line-height:1;flex:0 0 34px">×</button></div><p>To activate Host features, record a live 3-second selfie video. Your normal User account remains available while verification is pending.</p><p id="hostVerificationStatus">Preparing secure verification…</p><label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input id="hostVerificationConsent" type="checkbox" onchange="document.getElementById(&quot;hostSelfieRecordBtn&quot;).disabled=!this.checked"><span>I agree to record and securely submit this 3-second video selfie for Host identity verification.</span></label><button id="hostSelfieRecordBtn" class="primary" onclick="startHeartTalkHostVerification()" style="width:100%;margin-top:10px" disabled>Continue to camera</button><video id="hostSelfiePreview" playsinline muted style="display:none;width:100%;margin-top:12px;border-radius:12px"></video><p id="hostSelfieProgress"></p></div>';
+ const panel=document.createElement("div");panel.id="hostVerificationApplyPanel";
+ panel.style.cssText="display:none;position:fixed;inset:0;z-index:9999;background:#000b;align-items:center;justify-content:center;padding:16px";
+ panel.innerHTML='<div style="background:#30183f;border:1px solid #71356e;border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;color:#fff"><h2 style="margin-top:0">Female account verification</h2><p>For account safety, every adult female account must submit a live 3-second selfie video. Your normal User access is available as soon as the video is submitted. Host access is enabled only after Admin approval.</p><p id="hostVerificationStatus">Preparing secure verification…</p><label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input id="hostVerificationConsent" type="checkbox" onchange="document.getElementById(&quot;hostSelfieRecordBtn&quot;).disabled=!this.checked"><span>I consent to recording and securely submitting this 3-second video selfie for account verification.</span></label><button id="hostSelfieRecordBtn" class="primary" onclick="startHeartTalkHostVerification()" style="width:100%;margin-top:10px" disabled>Record 3-second selfie</button><video id="hostSelfiePreview" playsinline muted style="display:none;width:100%;margin-top:12px;border-radius:12px"></video><p id="hostSelfieProgress"></p></div>';
  document.body.appendChild(panel);
 }
 function closeHostSelfiePrompt(){
@@ -2218,12 +2219,16 @@ async function promptHostSelfieAfterLogin(){
  ensureHostSelfiePrompt();const panel=document.getElementById("hostVerificationApplyPanel");if(!currentUser||!panel)return;
  panel.style.display="none";
  const {data,error}=await supabaseClient.from("profiles").select("gender,age").eq("id",currentUser.id).maybeSingle();
- if(error||!data||String(data.gender||"").toLowerCase()!=="female"||Number(data.age)<18)return;
- await loadHostVerificationStatus();const status=document.getElementById("hostVerificationStatus");
- if(status&&(/verified and active|Application and selfie submitted|Application rejected|review pending/i).test(status.textContent)){panel.style.display="none";return;}
+ if(error||!data||String(data.gender||"").toLowerCase()!=="female")return;
+ if(Number(data.age)<18){notify("Female account verification is available for adults aged 18 and above.");return;}
+ const {data:verification,error:verificationError}=await supabaseClient.from("female_user_verifications").select("status,review_note").eq("user_id",currentUser.id).maybeSingle();
+ const status=document.getElementById("hostVerificationStatus");
+ if(verificationError){if(status)status.textContent="Verification setup is not available yet. Please try again later.";notify("Female verification setup is pending. Please contact support.");return;}
+ if(verification?.status==="approved"){if(status)status.textContent="✓ Selfie approved. Host access is enabled.";return;}
+ if(verification?.status==="pending"){if(status)status.textContent="✓ Selfie submitted. Normal User access is active. Host access is waiting for Admin approval.";return;}
+ if(status)status.textContent=verification?.status==="rejected"?"Previous selfie was rejected. "+(verification.review_note||"Please submit a new 3-second video."):"Please give consent and record your 3-second live selfie.";
  panel.style.display="flex";
 }
-
 async function loadHostVerificationStatus(){
  const box=document.getElementById("hostVerificationStatus"),record=document.getElementById("hostSelfieRecordBtn"),apply=document.getElementById("hostVerificationApplyBtn");if(!box)return;
  if(!currentUser){box.textContent="Please log in to apply as a Host.";if(record)record.disabled=true;return}
@@ -2245,19 +2250,36 @@ async function applyForHeartTalkHost(){
 }
 async function startHeartTalkHostVerification(){
  if(!currentUser){openAuth();return}
- const consent=document.getElementById("hostVerificationConsent"),btn=document.getElementById("hostSelfieRecordBtn");
+ const consent=document.getElementById("hostVerificationConsent"),btn=document.getElementById("hostSelfieRecordBtn"),status=document.getElementById("hostSelfieProgress"),video=document.getElementById("hostSelfiePreview");
  if(!consent?.checked){notify("Please provide consent before camera recording.");return}
  btn.disabled=true;
  try{
-  const profile=await supabaseClient.from("profiles").select("gender,age").eq("id",currentUser.id).single();
+  const profile=await supabaseClient.from("profiles").select("gender,age,account_status").eq("id",currentUser.id).single();
   if(profile.error)throw profile.error;
-  if(String(profile.data.gender||"").toLowerCase()!=="female"||Number(profile.data.age)<18)throw new Error("Host verification is available only to eligible adults.");
-  const existing=await supabaseClient.from("host_applications").select("id,status").eq("user_id",currentUser.id).maybeSingle();
-  if(existing.error)throw existing.error;
-  if(existing.data&&["pending","under_review","approved"].includes(existing.data.status)){if(existing.data.status==="approved")throw new Error("Your Host application is already approved.");const latest=await supabaseClient.from("host_kyc_documents").select("id,status").eq("user_id",currentUser.id).eq("document_type","video_selfie").order("submitted_at",{ascending:false}).limit(1);if(latest.error)throw latest.error;if(latest.data?.[0])throw new Error("Your selfie is already submitted and awaiting admin review.");}
-  else{const app=await supabaseClient.rpc("submit_host_application",{p_preferred_language:localStorage.getItem("hearttalk_language")==="Telugu"?"te":"en",p_intro:"Automatic female onboarding with mandatory 3-second live selfie verification."});if(app.error)throw app.error;}
-  await recordHeartTalkHostSelfie();
- }catch(e){notify(e.message||"Could not start Host verification.");btn.disabled=false}
+  if(String(profile.data.gender||"").toLowerCase()!=="female"||Number(profile.data.age)<18||profile.data.account_status!=="active")throw new Error("Verification is available only to active adult female accounts.");
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Open HeartTalk in Chrome to record a live selfie.");
+  hostSelfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  video.srcObject=hostSelfieStream;video.style.display="block";await video.play();
+  const mime=["video/webm;codecs=vp8","video/webm","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x))||"";
+  const recorder=new MediaRecorder(hostSelfieStream,mime?{mimeType:mime}:undefined),chunks=[];
+  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  status.textContent="Recording: look at the camera and gently turn your face left, then right.";
+  const blob=await new Promise((resolve,reject)=>{recorder.onerror=()=>reject(new Error("Camera recording failed."));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));recorder.start();setTimeout(()=>{if(recorder.state!=="inactive")recorder.stop()},3000)});
+  hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null;video.srcObject=null;video.style.display="none";
+  if(blob.size<5000||blob.size>10*1024*1024)throw new Error("Video is empty or over 10 MB. Please record again.");
+  status.textContent="Uploading private video…";
+  const ext=blob.type.includes("mp4")?"mp4":"webm",path=currentUser.id+"/female-user-selfie/"+crypto.randomUUID()+"."+ext;
+  const upload=await supabaseClient.storage.from("host-verification").upload(path,blob,{contentType:blob.type,upsert:false});
+  if(upload.error)throw upload.error;
+  const submit=await supabaseClient.rpc("submit_female_user_verification",{p_storage_object_path:path});
+  if(submit.error){await supabaseClient.storage.from("host-verification").remove([path]);throw submit.error;}
+  status.textContent="✓ Selfie submitted. Normal User access is active; Host access is waiting for Admin approval.";
+  notify("3-second selfie submitted. You can use your normal User account now.");
+  document.getElementById("hostVerificationApplyPanel").style.display="none";
+ }catch(e){
+  if(hostSelfieStream){hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null}
+  video.srcObject=null;video.style.display="none";status.textContent=e.message||"Submission failed.";notify(e.message||"Selfie submission failed.");
+ }finally{btn.disabled=false}
 }
 async function recordHeartTalkHostSelfie(){
  if(!currentUser){openAuth();return}if(!document.getElementById("hostVerificationConsent").checked){notify("Please accept the consent.");return}
