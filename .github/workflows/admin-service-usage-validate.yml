@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - admin-service-usage-monitor
+      - admin-dashboard-refresh
     paths:
       - "admin/index.html"
       - "supabase/functions/admin-service-usage/**"
