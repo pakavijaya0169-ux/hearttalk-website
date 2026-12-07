@@ -16,3 +16,6 @@ verify_jwt = false
 # Cashfree calls this endpoint server-to-server without a Supabase user JWT.
 [functions.cashfree-webhook]
 verify_jwt = false
+
+[functions.admin-service-usage]
+verify_jwt = true
