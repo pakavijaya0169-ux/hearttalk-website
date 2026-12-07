@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
 
     private void deliverGoogleSignInError(String message) {
         if (!isTrustedHeartTalkPage()) return;
-        String script = "(function(){var b=document.getElementById('googleLoginBtn');if(b){b.disabled=false;b.innerHTML='<span style=\\"font-weight:800;font-size:17px\\">G</span> Continue with Google';}"
+        String script = "(function(){var b=document.getElementById('googleLoginBtn');if(b){b.disabled=false;b.textContent='Continue with Google';}"
                 + "if(window.notify)window.notify(" + JSONObject.quote(message) + ");})();";
         webView.evaluateJavascript(script, null);
     }
