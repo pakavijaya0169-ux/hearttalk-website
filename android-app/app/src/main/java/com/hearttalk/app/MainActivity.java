@@ -168,20 +168,18 @@ public class MainActivity extends Activity {
 
     private void startNativeGoogleSignIn() {
         if (!isTrustedHeartTalkPage()) return;
-        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
-                .setServerClientId(GOOGLE_WEB_CLIENT_ID)
-                .setFilterByAuthorizedAccounts(false)
-                .setAutoSelectEnabled(false)
-                .build();
+        // The user explicitly tapped Continue with Google. Use Google's explicit
+        // sign-in option immediately so the account chooser is shown instead of
+        // first querying only previously authorized/saved credentials.
+        GetSignInWithGoogleOption signInOption =
+                new GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID).build();
         GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
+                .addCredentialOption(signInOption)
                 .build();
-        requestGoogleCredential(request, false);
+        requestGoogleCredential(request);
     }
 
-    private void requestGoogleCredential(
-            GetCredentialRequest request,
-            boolean usingExplicitGoogleButton) {
+    private void requestGoogleCredential(GetCredentialRequest request) {
         CancellationSignal cancellationSignal = new CancellationSignal();
         Executor executor = androidx.core.content.ContextCompat.getMainExecutor(this);
         credentialManager.getCredentialAsync(
@@ -204,18 +202,6 @@ public class MainActivity extends Activity {
                         }
                     }
                     @Override public void onError(GetCredentialException error) {
-                        if (error instanceof NoCredentialException && !usingExplicitGoogleButton) {
-                            // The credential picker found no saved/eligible credential.
-                            // Fall back to Google's explicit sign-in button, which lets the
-                            // user choose an account instead of silently ending with no credentials.
-                            GetSignInWithGoogleOption signInOption =
-                                    new GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID).build();
-                            GetCredentialRequest fallbackRequest = new GetCredentialRequest.Builder()
-                                    .addCredentialOption(signInOption)
-                                    .build();
-                            requestGoogleCredential(fallbackRequest, true);
-                            return;
-                        }
                         deliverGoogleSignInError(error.getMessage() == null
                                 ? "Google sign-in was cancelled or unavailable."
                                 : error.getMessage());
