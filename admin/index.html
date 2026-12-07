@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#240b25"><title>HeartTalk Admin Control Center</title>
 <style>
-:root{color-scheme:dark;--bg:#18091c;--panel:#2a102d;--panel2:#35143a;--line:#65305f;--text:#fff0f7;--muted:#d2afc8;--pink:#ff5e91;--purple:#bd55a7;--green:#59d6a5;--red:#ff758e}
+:root{color-scheme:dark;--bg:#07111f;--panel:#101d32;--panel2:#14243b;--line:#29435f;--text:#eaf2ff;--muted:#9bb0c9;--pink:#8b7cff;--purple:#35cfc3;--green:#45d6a0;--red:#ff718b}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#42123e 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1280px)/2));border-bottom:1px solid var(--line);background:#210d25eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.brand{font-size:21px;font-weight:850;display:flex;align-items:center;gap:11px}.logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(130deg,var(--pink),var(--purple))}.wrap{max-width:1280px;margin:auto;padding:30px 20px 70px}.eyebrow{color:#ff76ad;font-size:11px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase}.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.heading h1{font-size:30px;margin:6px 0}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:1px solid #a44b83;color:#fff0f7;background:#43183f;border-radius:24px;padding:10px 16px;font-weight:700}.btn.primary{border:0;background:linear-gradient(100deg,var(--pink),var(--purple))}.btn.danger{border-color:#a73f61;background:#4c1a36;color:#ffd9e3}.btn:disabled{opacity:.5;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#35163a,#251027);border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:0 8px 24px #0002}.metric{font-size:32px;font-weight:850;margin-top:8px}.layout{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}.admin-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}.admin-sidebar{position:sticky;top:88px;display:flex;flex-direction:column;gap:8px;padding:14px;background:linear-gradient(145deg,#301333,#210d25);border:1px solid var(--line);border-radius:18px;min-height:300px}.sidebar-title{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#ff76ad;padding:7px 10px 12px}.admin-sidebar .tab{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:13px 12px;font-weight:700}.admin-sidebar .tab span{flex:1}.admin-main{min-width:0}.admin-main>.grid{margin-bottom:16px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.section-head h2{font-size:18px;margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.control{background:#170b1b;border:1px solid #70416b;border-radius:12px;padding:11px 13px;color:white;min-width:0}.toolbar .control.search{flex:1;min-width:220px}.user-row,.report-row{border:1px solid #63335e;background:#2e1532;border-radius:16px;padding:15px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.user-main{min-width:220px;flex:1}.user-name{font-weight:800}.user-meta{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.state{font-size:12px;font-weight:850;margin-top:7px;color:var(--green)}.state.blocked{color:var(--red)}.empty,.notice{padding:15px;border-radius:13px;background:#321735;border:1px solid #694065;color:var(--muted)}.notice{margin-bottom:18px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{border:1px solid var(--line);background:#2b112e;color:var(--muted);padding:10px 16px;border-radius:25px}.tab.active{background:linear-gradient(100deg,var(--pink),var(--purple));color:white;border-color:transparent}.modal{position:fixed;inset:0;background:#08030bd9;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{width:min(100%,460px);background:#2b1230;border:1px solid #985087;border-radius:22px;padding:23px}.dialog h2{margin-top:0}.field{display:block;margin:13px 0}.field span{display:block;margin-bottom:7px;color:var(--muted);font-size:13px}.field input{width:100%}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3c1a40;border:1px solid #a94d91;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:20;max-width:90%}.login{max-width:440px;margin:7vh auto;padding:28px}.login h1{margin:8px 0 6px}.login input{width:100%;margin:8px 0 14px}.login .btn{width:100%}.foot{margin-top:24px;font-size:12px;color:#b995b4;text-align:center}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell{grid-template-columns:190px minmax(0,1fr);gap:12px}.admin-sidebar{padding:10px}.admin-sidebar .tab{font-size:12px;padding:11px 9px}}@media(max-width:560px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:static;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sidebar-title{grid-column:1/-1;padding-bottom:4px}.admin-sidebar .tab{justify-content:flex-start}.admin-main>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:0 14px;height:62px}.brand{font-size:18px}.wrap{padding:20px 13px 45px}.heading{align-items:flex-start;flex-direction:column}.heading h1{font-size:25px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:14px}.metric{font-size:26px}.user-row{align-items:flex-start}.user-row .btn{width:100%}.toolbar .control.search{min-width:100%}}
 .ht-admin-transcript{max-height:300px;overflow:auto;background:#1c0d20;border:1px solid var(--line);border-radius:12px;padding:10px}.ht-admin-message{padding:9px 10px;border-bottom:1px solid #50304f;overflow-wrap:anywhere}.ht-admin-message:last-child{border-bottom:0}.ht-admin-message small{display:block;margin-top:5px}.admin-menu-search{width:100%;background:#170b1b;border:1px solid #70416b;border-radius:11px;padding:10px 12px;color:white;outline:none}.admin-menu-search:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ff5e9122}.admin-sidebar .tab[hidden]{display:none!important}.admin-sidebar .menu-empty{display:none;color:var(--muted);font-size:12px;padding:8px 10px}.admin-sidebar .menu-empty.show{display:block}.admin-sidebar .tab:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .usage-service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px;margin-top:12px}
@@ -23,27 +23,157 @@
 .usage-alert-row.info{border-color:#76588a;background:#321b3b;color:#eedbff}
 @media(max-width:720px){.usage-service-grid{grid-template-columns:1fr}.usage-service-head{flex-wrap:wrap}}
 
+
+:root{--surface:#0c192b;--surface-2:#12243a;--surface-3:#172b43;--accent-soft:#182e4b;--focus:#8b7cff}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 10% -10%,#27376d66 0,transparent 34%),radial-gradient(ellipse at 100% 0%,#0b666855 0,transparent 30%),var(--bg);letter-spacing:.01em}
+.top{background:#07111feF;border-bottom:1px solid #28415f;box-shadow:0 8px 30px #0003}
+.logo{background:linear-gradient(135deg,#8b7cff,#35cfc3);box-shadow:0 7px 18px #35cfc322}
+.wrap{max-width:1500px;padding-top:26px}
+.heading h1{letter-spacing:-.035em;font-size:clamp(25px,3vw,34px)}
+.eyebrow,.sidebar-title{color:#9d9aff}
+.card{background:linear-gradient(145deg,#12243a,#0d1b2e);border:1px solid #29435f;box-shadow:0 12px 32px #02091455}
+.admin-sidebar{background:linear-gradient(180deg,#101f35,#0a1728);border-color:#29435f;box-shadow:0 12px 32px #02091444;max-height:calc(100vh - 108px);overflow-y:auto;scrollbar-width:thin}
+.admin-sidebar .tab{border:1px solid transparent;background:transparent;color:#b4c4d8;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.admin-sidebar .tab:hover{background:#1b3150;border-color:#2d4a6b;transform:translateX(2px);color:#f3f7ff}
+.admin-sidebar .tab.active{background:linear-gradient(100deg,#7165e6,#268f98);border-color:transparent;color:white;box-shadow:0 7px 18px #5147bb38}
+.tab{border-color:#29435f;background:#13253c;color:#b6c7dc}
+.tab.active{background:linear-gradient(100deg,#7165e6,#268f98);color:#fff}
+.btn{border-color:#47617f;background:#162b45;color:#eaf2ff;border-radius:12px;transition:transform .15s ease,box-shadow .15s ease,background .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px #02091455;background:#1b3554}
+.btn.primary{background:linear-gradient(105deg,#796df0,#278e9a);border:0;color:#fff}
+.btn.danger{background:#421f35;border-color:#8d4563;color:#ffd9e2}
+.control,.admin-menu-search{background:#091629;border-color:#34506e;color:#eaf2ff;border-radius:12px}
+.control:focus,.admin-menu-search:focus{outline:none;border-color:#8b7cff;box-shadow:0 0 0 3px #8b7cff2b}
+.user-row,.report-row{background:linear-gradient(135deg,#12243a,#0d1b2e);border-color:#29435f}
+.user-meta,.muted{color:#9bb0c9}
+.notice,.empty{background:#12243a;border-color:#304b69;color:#b5c7dc}
+.state{color:#63e0ad}.state.blocked{color:#ff8da3}
+.modal{background:#020916dc;backdrop-filter:blur(9px)}
+.dialog{background:#102139;border-color:#385574;box-shadow:0 24px 90px #0008}
+.toast{background:#142a43;border-color:#527397;box-shadow:0 12px 32px #0006}
+.foot{color:#8199b5}
+.admin-shell{grid-template-columns:252px minmax(0,1fr);gap:20px}
+.admin-main>.grid{gap:12px}
+.admin-main>.grid>.card{min-height:112px;position:relative;overflow:hidden}
+.admin-main>.grid>.card:after{content:"";position:absolute;right:-30px;top:-35px;width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#8b7cff22,#35cfc322)}
+.metric{letter-spacing:-.04em}
+.section-head{align-items:flex-start}
+.admin-sidebar .nav-group-label{padding:12px 10px 2px;color:#718aa8;font-size:10px;font-weight:850;letter-spacing:1.4px}
+.admin-sidebar .nav-group-label:first-of-type{padding-top:8px}
+.overview-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(115deg,#182b4c,#10263b 60%,#103d46);border-color:#3d5d82;margin-bottom:14px}
+.overview-welcome h2{font-size:23px;margin:4px 0 6px;letter-spacing:-.03em}
+.overview-welcome p{margin:0;max-width:620px;color:#b7c9df;line-height:1.6}
+.overview-status{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.status-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid #52718c;background:#0b1e32aa;border-radius:30px;padding:7px 11px;color:#d9e8f7;font-size:11px;font-weight:750}
+.status-pill .dot{width:7px;height:7px;border-radius:50%;background:#45d6a0;box-shadow:0 0 10px #45d6a077}
+.overview-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);gap:14px;margin-top:14px}
+.overview-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.overview-kpi{background:linear-gradient(145deg,#142943,#0e1e32);border:1px solid #2e4a69;border-radius:17px;padding:15px;min-width:0}
+.overview-kpi .kpi-label{color:#9bb0c9;font-size:12px}
+.overview-kpi .kpi-value{font-size:28px;font-weight:850;margin-top:7px;letter-spacing:-.04em}
+.overview-kpi .kpi-foot{font-size:11px;color:#8fa7c1;margin-top:4px}
+.overview-kpi .kpi-icon{float:right;width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#7f78f022;color:#b8b3ff}
+.overview-action{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:13px 0;border-bottom:1px solid #2a425d}
+.overview-action:last-child{border-bottom:0}
+.overview-action .action-main{min-width:0;flex:1}
+.overview-action b{display:block;font-size:13px}
+.overview-action small{display:block;color:#9bb0c9;margin-top:4px;line-height:1.45}
+.overview-count{min-width:34px;text-align:center;padding:6px 9px;border-radius:11px;background:#263d61;color:#fff;font-size:12px;font-weight:850}
+.overview-count.alert{background:#5b263e;color:#ffdce6}
+.quick-action-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.quick-action{border:1px solid #2b4969;background:#132942;border-radius:13px;padding:13px;text-align:left;color:#eaf2ff;min-height:76px;transition:.15s}
+.quick-action:hover{background:#1a3554;border-color:#687fda;transform:translateY(-1px)}
+.quick-action strong{display:block;font-size:12px;margin-top:8px}
+.quick-action span{font-size:19px}
+.capacity-row{margin-top:13px}
+.capacity-label{display:flex;justify-content:space-between;gap:12px;color:#b7c9df;font-size:12px}
+.capacity-track{height:9px;border-radius:20px;background:#071323;overflow:hidden;margin-top:7px;border:1px solid #29435f}
+.capacity-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#796df0,#35cfc3)}
+.capacity-track span.warn{background:linear-gradient(90deg,#e6ad55,#ed795e)}
+.capacity-track span.danger{background:#ff718b}
+.overview-grid{margin-top:14px}
+.overview-grid .card{min-height:112px}
+#overviewTab .section-head h2{font-size:17px}
+#overviewTab .overview-refresh{white-space:nowrap}
+.login{background:linear-gradient(145deg,#142943,#0b192b);border-color:#385574;box-shadow:0 25px 70px #0006}
+.login input{min-height:46px}
+button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3px}
+#themeToggleBtn{min-width:118px}
+@media(max-width:1080px){.admin-shell{grid-template-columns:220px minmax(0,1fr)}.overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .admin-shell{grid-template-columns:1fr;gap:12px}
+ .admin-sidebar{position:sticky;top:68px;z-index:4;max-height:none;display:flex;flex-direction:row;gap:7px;overflow-x:auto;overflow-y:hidden;padding:9px;scrollbar-width:thin}
+ .admin-sidebar .sidebar-title,.admin-sidebar .nav-group-label,.admin-sidebar .admin-menu-search,.admin-sidebar .menu-empty{display:none!important}
+ .admin-sidebar .tab{width:auto;min-width:max-content;white-space:nowrap;padding:10px 13px;font-size:12px;flex:0 0 auto}
+ .admin-sidebar .tab:hover{transform:none}
+ .overview-layout{grid-template-columns:1fr}
+ .overview-welcome{align-items:flex-start;flex-direction:column}
+ .overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-main>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .heading{flex-direction:row;align-items:center}
+ .heading h1{font-size:24px}
+ .heading .toolbar{margin:0}
+}
+@media(max-width:480px){
+ .top{padding:0 12px;height:60px}.brand{font-size:17px}
+ .top-actions{gap:6px}.top-actions .btn{padding:8px 10px;font-size:11px;min-width:0}
+ .wrap{padding:14px 10px 35px}
+ .heading{gap:8px;flex-wrap:wrap}.heading h1{font-size:22px}
+ .overview-kpis{gap:8px}.overview-kpi{padding:12px}.overview-kpi .kpi-value{font-size:23px}
+ .quick-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-action{padding:10px;min-height:70px}
+}
+[data-theme="light"]{color-scheme:light;--bg:#f2f6fc;--panel:#fff;--panel2:#eaf0f8;--line:#d2deed;--text:#14243a;--muted:#637893;--pink:#6459d9;--purple:#168d91;--green:#13885c;--red:#c43f63}
+[data-theme="light"] body{background:radial-gradient(ellipse at 10% -10%,#b8c9f855 0,transparent 34%),radial-gradient(ellipse at 100% 0%,#b3e9e555 0,transparent 30%),var(--bg);color:var(--text)}
+[data-theme="light"] .top{background:#ffffffed;border-color:#d2deed}
+[data-theme="light"] .card,[data-theme="light"] .admin-sidebar,[data-theme="light"] .user-row,[data-theme="light"] .report-row,[data-theme="light"] .login{background:#fff;border-color:#d4e0ed;box-shadow:0 10px 28px #18365b0c}
+[data-theme="light"] .admin-sidebar .tab{color:#526b88}
+[data-theme="light"] .admin-sidebar .tab:hover{background:#edf3fa;color:#1c3150;border-color:#dae4f0}
+[data-theme="light"] .admin-sidebar .tab.active,[data-theme="light"] .tab.active{background:linear-gradient(100deg,#6e63df,#168d91);color:#fff}
+[data-theme="light"] .btn{background:#edf3fa;color:#263c59;border-color:#c8d6e8}
+[data-theme="light"] .btn.primary{background:linear-gradient(100deg,#6e63df,#168d91);color:white}
+[data-theme="light"] .btn.danger{background:#fff0f3;color:#9f3150;border-color:#efbdcb}
+[data-theme="light"] .control,[data-theme="light"] .admin-menu-search{background:#f8fbff;color:#162943;border-color:#ccd9e9}
+[data-theme="light"] .notice,[data-theme="light"] .empty{background:#f5f8fd;color:#566c86;border-color:#d4e0ed}
+[data-theme="light"] .muted,[data-theme="light"] .user-meta{color:#637893}
+[data-theme="light"] .dialog{background:#fff;color:#14243a;border-color:#d1deed}
+[data-theme="light"] .toast{background:#fff;color:#14243a;border-color:#c5d5e8}
+[data-theme="light"] .overview-welcome{background:linear-gradient(110deg,#e3e9ff,#e4f6f4);border-color:#cad6ee}
+[data-theme="light"] .overview-welcome p,[data-theme="light"] .overview-status .status-pill{color:#405b78}
+[data-theme="light"] .status-pill{background:#ffffffa8;border-color:#c6d5e8}
+[data-theme="light"] .overview-kpi{background:linear-gradient(145deg,#f7faff,#edf4fc);border-color:#d3dfed}
+[data-theme="light"] .overview-kpi .kpi-label,[data-theme="light"] .overview-kpi .kpi-foot{color:#647b95}
+[data-theme="light"] .overview-action{border-color:#e2eaf3}
+[data-theme="light"] .overview-action small{color:#637893}
+[data-theme="light"] .overview-count{background:#e4eaff;color:#4e4aa3}
+[data-theme="light"] .overview-count.alert{background:#ffe8ef;color:#a53554}
+[data-theme="light"] .quick-action{background:#f3f7fc;color:#243954;border-color:#d6e2ef}
+[data-theme="light"] .capacity-track{background:#e5ecf5;border-color:#d5dfeb}
+[data-theme="light"] .admin-menu-search{color:#14243a}
+[data-theme="light"] .foot{color:#71849b}
+
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><span class="logo">🛡️</span> HeartTalk <span class="muted">/ Admin</span></div><button id="logoutBtn" class="btn hidden" onclick="logout()">Log out</button></header>
+<header class="top"><div class="brand"><span class="logo">🛡️</span> HeartTalk <span class="muted">/ Admin</span></div><div class="top-actions" style="display:flex;align-items:center;gap:9px"><button id="themeToggleBtn" class="btn" type="button" onclick="toggleAdminTheme()">☼ Light mode</button><button id="logoutBtn" class="btn hidden" onclick="logout()">Log out</button></div></header>
 <main class="wrap">
 <section id="loginView" class="card login"><div class="eyebrow">Private control center</div><h1>Admin sign in</h1><p class="muted">Sign in with an existing HeartTalk admin account. Public registration is disabled here.</p><div><label class="field"><span>Admin email</span><input class="control" id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></label><label class="field"><span>Password</span><input class="control" id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Your password"></label><button id="loginBtn" class="btn primary" type="button">Sign in securely</button></div><p id="loginError" class="small" role="status" aria-live="polite" style="min-height:20px;color:#ff9ab8;margin-top:12px">Login ready. Enter your account details and click Sign in securely.</p><div class="foot">Access is verified against the HeartTalk admin role in Supabase.</div></section>
 <section id="appView" class="hidden">
-<div class="heading"><div><div class="eyebrow">HeartTalk control center</div><h1>Admin Dashboard</h1><div class="muted">Platform overview and community safety</div></div><button class="btn" onclick="refreshAll()">↻ Refresh data</button></div>
+<div class="heading"><div><div class="eyebrow">HEARTTALK CONTROL CENTER</div><h1>Admin Dashboard</h1><div class="muted">Operations, safety, finance and platform health in one place.</div></div><div class="toolbar"><span class="status-pill"><span class="dot"></span> Admin session verified</span><span class="status-pill" id="globalRefreshStatus">● Ready</span><button class="btn" onclick="refreshAll()">↻ Refresh data</button></div></div>
 <div class="notice">Admin-only workspace. Sensitive actions are checked again by Supabase Row Level Security and secure database functions.</div>
 <div class="admin-shell">
 <aside class="admin-sidebar">
 <div class="sidebar-title">CONTROL MENU</div><input id="adminMenuSearch" class="admin-menu-search" type="search" placeholder="Search dashboard…" aria-label="Search dashboard sections"><div id="adminMenuEmpty" class="menu-empty">No matching section.</div>
-<button class="tab active" data-tab="users" onclick="switchTab('users')">👥 <span>User Registry</span></button><button class="tab" data-tab="liveOps" onclick="switchTab('liveOps')">🎛️ <span>Live Operations</span></button>
-<button class="tab" data-tab="manualRecharge" onclick="switchTab('manualRecharge')">💳 <span>Coin Recharge</span></button>
+<div class="nav-group-label">WORKSPACE</div><button class="tab active" data-tab="overview" onclick="switchTab('overview')">⌂ <span>Overview</span></button><button class="tab" data-tab="users" onclick="switchTab('users')">👥 <span>User Registry</span></button><button class="tab" data-tab="liveOps" onclick="switchTab('liveOps')">🎛️ <span>Live Operations</span></button>
+<div class="nav-group-label">COMMUNITY & SAFETY</div><button class="tab" data-tab="manualRecharge" onclick="switchTab('manualRecharge')">💳 <span>Coin Recharge</span></button>
 <button class="tab" data-tab="profiles" onclick="switchTab('profiles')">🖼️ <span>Profile Review</span></button>
 <button class="tab" data-tab="hostApprovals" onclick="switchTab('hostApprovals')">🎥 <span>Host Approvals</span></button>
 <button class="tab" data-tab="security" onclick="switchTab('security')">🔐 <span>Security & RBAC</span></button>
 <button class="tab" data-tab="reports" onclick="switchTab('reports')">🚩 <span>Reports</span></button>
 <button class="tab" data-tab="support" onclick="switchTab('support')">💬 <span>Customer Support</span></button>
 <button class="tab" data-tab="errors" onclick="switchTab('errors')">🛠️ <span>App Errors</span></button>
-<button class="tab" data-tab="analytics" onclick="switchTab('analytics')">📊 <span>Analytics & Revenue</span></button><button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">🏦 <span>Host Withdrawals</span></button><button class="tab" data-tab="notifications" onclick="switchTab('notifications')">🔔 <span>Notifications</span></button><button class="tab" data-tab="offers" onclick="switchTab('offers')">🏷️ <span>Offers</span></button><button class="tab" data-tab="usage" onclick="switchTab('usage')">📈 <span>Service Usage & Limits</span></button><button class="tab" data-tab="commerce" onclick="switchTab('commerce')">💼 <span>Commerce & Growth</span></button>
+<div class="nav-group-label">FINANCE & GROWTH</div><button class="tab" data-tab="analytics" onclick="switchTab('analytics')">📊 <span>Analytics & Revenue</span></button><button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">🏦 <span>Host Withdrawals</span></button><button class="tab" data-tab="notifications" onclick="switchTab('notifications')">🔔 <span>Notifications</span></button><button class="tab" data-tab="offers" onclick="switchTab('offers')">🏷️ <span>Offers</span></button><div class="nav-group-label">PLATFORM</div><button class="tab" data-tab="usage" onclick="switchTab('usage')">📈 <span>Service Usage & Limits</span></button><button class="tab" data-tab="commerce" onclick="switchTab('commerce')">💼 <span>Commerce & Growth</span></button>
 </aside>
 <div class="admin-main">
 <div class="grid">
@@ -52,7 +182,60 @@
  <article class="card"><div class="muted small">Blocked users</div><div class="metric" id="blockedUsers">—</div></article>
  <article class="card"><div class="muted small">Open reports</div><div class="metric" id="openReports">—</div></article>
 </div>
-<section id="liveOpsTab" class="hidden"><div class="card"><div class="section-head"><div><h2>🎛️ Live Operations Control</h2><div class="muted small">Monitor active calls, chats and live rooms. Admin termination is audited.</div></div><button class="btn" onclick="loadLiveOperations()">↻ Refresh</button></div><div class="grid"><article class="card"><div class="muted small">Active calls</div><div class="metric" id="liveOpsCalls">—</div></article><article class="card"><div class="muted small">Active chats</div><div class="metric" id="liveOpsChats">—</div></article><article class="card"><div class="muted small">Live rooms</div><div class="metric" id="liveOpsRooms">—</div></article><article class="card"><div class="muted small">Live members</div><div class="metric" id="liveOpsMembers">—</div></article></div><h3>📞 Active calls</h3><div id="liveOpsCallList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">💬 Active chat billing sessions</h3><div id="liveOpsChatList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">🔴 Live rooms</h3><div id="liveOpsRoomList" class="empty">Refresh to load.</div><div class="notice small" style="margin-top:14px">Ending a call or room changes server status and is recorded. Provider-side LiveKit teardown may need separate verification.</div></div></section><section id="usersTab" class="card"><div class="section-head"><div><h2>👤 User Master Registry</h2><div class="muted small">Search by name, username, User ID, email or phone using admin-only database access</div></div><span class="muted small" id="userCount">—</span></div><div class="toolbar"><input class="control search" id="userSearch" placeholder="Name / username / User ID / email / phone" onkeydown="if(event.key==='Enter')loadUsers()"><select class="control" id="statusFilter"><option value="all">All users</option><option value="active">Active</option><option value="blocked">Blocked</option></select><input class="control" id="userRegionFilter" placeholder="Country / State" style="width:155px"><input class="control" id="userDateFrom" type="date" title="Registered from"><input class="control" id="userDateTo" type="date" title="Registered until"><button class="btn" onclick="loadUsers()">Search</button><button class="btn" onclick="resetUserFilters()">Reset</button></div><div class="notice small">Truecaller ID and hardware IMEI/MAC are not collected by the current app. We will not scrape those identifiers. Device blocking uses app-generated hashed device tokens.</div><div id="usersList"><div class="empty">Users will appear here.</div></div></section>
+<section id="overviewTab" class="card" style="padding:16px">
+ <div class="overview-welcome card">
+  <div>
+   <div class="eyebrow">GOOD TO SEE YOU</div>
+   <h2>HeartTalk operations overview</h2>
+   <p>One place to see what needs attention, jump into daily admin work and keep an eye on infrastructure capacity.</p>
+   <div class="overview-status"><span class="status-pill"><span class="dot"></span> Admin session active</span><span class="status-pill" id="overviewUpdated">Waiting for first refresh</span></div>
+  </div>
+  <button class="btn overview-refresh" onclick="loadOverview()">↻ Refresh overview</button>
+ </div>
+ <div class="overview-kpis">
+  <article class="overview-kpi"><span class="kpi-icon">👥</span><div class="kpi-label">Registered profiles</div><div class="kpi-value" id="ovUsers">—</div><div class="kpi-foot">Profiles visible to Admin</div></article>
+  <article class="overview-kpi"><span class="kpi-icon">🛡️</span><div class="kpi-label">Open reports</div><div class="kpi-value" id="ovReports">—</div><div class="kpi-foot">Need moderation review</div></article>
+  <article class="overview-kpi"><span class="kpi-icon">🎥</span><div class="kpi-label">Pending Host reviews</div><div class="kpi-value" id="ovHosts">—</div><div class="kpi-foot">Applications awaiting review</div></article>
+  <article class="overview-kpi"><span class="kpi-icon">🏦</span><div class="kpi-label">Pending withdrawals</div><div class="kpi-value" id="ovWithdrawals">—</div><div class="kpi-foot">Manual UPI requests</div></article>
+  <article class="overview-kpi"><span class="kpi-icon">💬</span><div class="kpi-label">Open support threads</div><div class="kpi-value" id="ovSupport">—</div><div class="kpi-foot">Customer conversations not closed</div></article>
+  <article class="overview-kpi"><span class="kpi-icon">🛠️</span><div class="kpi-label">Unresolved app errors</div><div class="kpi-value" id="ovErrors">—</div><div class="kpi-foot">Open or investigating</div></article>
+  <article class="overview-kpi"><span class="kpi-icon">📞</span><div class="kpi-label">Active calls now</div><div class="kpi-value" id="ovCalls">—</div><div class="kpi-foot">Live operations snapshot</div></article>
+  <article class="overview-kpi"><span class="kpi-icon">🔴</span><div class="kpi-label">Live rooms now</div><div class="kpi-value" id="ovRooms">—</div><div class="kpi-foot">Currently marked live</div></article>
+ </div>
+ <div class="overview-layout">
+  <div class="card">
+   <div class="section-head"><div><h2>⚡ Action center</h2><div class="muted small">Pending admin work collected from the current queues</div></div><span class="status-pill" id="overviewQueueStatus">Loading queues…</span></div>
+   <div id="overviewActionQueue"><div class="empty">Loading action queues…</div></div>
+  </div>
+  <div class="card">
+   <div class="section-head"><div><h2>🚀 Quick actions</h2><div class="muted small">Jump directly to common tasks</div></div></div>
+   <div class="quick-action-grid">
+    <button class="quick-action" onclick="switchTab('users');setTimeout(()=>$('userSearch')?.focus(),80)"><span>🔎</span><strong>Find a user</strong></button>
+    <button class="quick-action" onclick="switchTab('hostApprovals')"><span>🎥</span><strong>Review Hosts</strong></button>
+    <button class="quick-action" onclick="switchTab('reports')"><span>🚩</span><strong>Review reports</strong></button>
+    <button class="quick-action" onclick="switchTab('support')"><span>💬</span><strong>Customer support</strong></button>
+    <button class="quick-action" onclick="switchTab('withdrawals')"><span>🏦</span><strong>Host payouts</strong></button>
+    <button class="quick-action" onclick="switchTab('usage')"><span>📈</span><strong>Service usage</strong></button>
+    <button class="quick-action" onclick="switchTab('liveOps')"><span>🎛️</span><strong>Live operations</strong></button>
+    <button class="quick-action" onclick="switchTab('errors')"><span>🛠️</span><strong>App errors</strong></button>
+   </div>
+  </div>
+ </div>
+ <div class="overview-layout">
+  <div class="card">
+   <div class="section-head"><div><h2>📊 Infrastructure snapshot</h2><div class="muted small">Current database and Storage size measured from Supabase</div></div><button class="btn" onclick="switchTab('usage')">Full usage →</button></div>
+   <div class="capacity-row"><div class="capacity-label"><span>Database size</span><b id="ovDbText">Not loaded</b></div><div class="capacity-track"><span id="ovDbBar" style="width:0%"></span></div><div class="muted small" id="ovDbNote">Limit is a reference until plan is verified.</div></div>
+   <div class="capacity-row"><div class="capacity-label"><span>Storage size</span><b id="ovStorageText">Not loaded</b></div><div class="capacity-track"><span id="ovStorageBar" style="width:0%"></span></div><div class="muted small" id="ovStorageNote">Limit is a reference until plan is verified.</div></div>
+  </div>
+  <div class="card">
+   <div class="section-head"><div><h2>🧭 Admin checklist</h2><div class="muted small">Important operational reminders</div></div></div>
+   <div class="overview-action"><div class="action-main"><b>Review reports and user safety</b><small>Resolve open reports and review repeat abuse patterns.</small></div><button class="btn" onclick="switchTab('reports')">Open</button></div>
+   <div class="overview-action"><div class="action-main"><b>Verify every Host withdrawal</b><small>Confirm actual bank transfer and UTR before marking paid.</small></div><button class="btn" onclick="switchTab('withdrawals')">Open</button></div>
+   <div class="overview-action"><div class="action-main"><b>Check service limits</b><small>Verify provider plan caps; do not rely on unconfirmed reference quotas.</small></div><button class="btn" onclick="switchTab('usage')">Open</button></div>
+  </div>
+ </div>
+</section>
+<section id="liveOpsTab" class="hidden"><div class="card"><div class="section-head"><div><h2>🎛️ Live Operations Control</h2><div class="muted small">Monitor active calls, chats and live rooms. Admin termination is audited.</div></div><button class="btn" onclick="loadLiveOperations()">↻ Refresh</button></div><div class="grid"><article class="card"><div class="muted small">Active calls</div><div class="metric" id="liveOpsCalls">—</div></article><article class="card"><div class="muted small">Active chats</div><div class="metric" id="liveOpsChats">—</div></article><article class="card"><div class="muted small">Live rooms</div><div class="metric" id="liveOpsRooms">—</div></article><article class="card"><div class="muted small">Live members</div><div class="metric" id="liveOpsMembers">—</div></article></div><h3>📞 Active calls</h3><div id="liveOpsCallList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">💬 Active chat billing sessions</h3><div id="liveOpsChatList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">🔴 Live rooms</h3><div id="liveOpsRoomList" class="empty">Refresh to load.</div><div class="notice small" style="margin-top:14px">Ending a call or room changes server status and is recorded. Provider-side LiveKit teardown may need separate verification.</div></div></section><section id="usersTab" class="card hidden"><div class="section-head"><div><h2>👤 User Master Registry</h2><div class="muted small">Search by name, username, User ID, email or phone using admin-only database access</div></div><span class="muted small" id="userCount">—</span></div><div class="toolbar"><input class="control search" id="userSearch" placeholder="Name / username / User ID / email / phone" onkeydown="if(event.key==='Enter')loadUsers()"><select class="control" id="statusFilter"><option value="all">All users</option><option value="active">Active</option><option value="blocked">Blocked</option></select><input class="control" id="userRegionFilter" placeholder="Country / State" style="width:155px"><input class="control" id="userDateFrom" type="date" title="Registered from"><input class="control" id="userDateTo" type="date" title="Registered until"><button class="btn" onclick="loadUsers()">Search</button><button class="btn" onclick="resetUserFilters()">Reset</button></div><div class="notice small">Truecaller ID and hardware IMEI/MAC are not collected by the current app. We will not scrape those identifiers. Device blocking uses app-generated hashed device tokens.</div><div id="usersList"><div class="empty">Users will appear here.</div></div></section>
 <section id="manualRechargeTab" class="card hidden"><div class="section-head"><div><h2>💳 Manual UPI Coin Recharge</h2><div class="muted small">Check the UTR in your bank / UPI app before approving. Approval credits the selected coins to the user's wallet.</div></div><button class="btn" onclick="loadManualUpiRecharges()">↻ Refresh requests</button></div><div class="notice">Never approve from the screenshot or UTR alone. Confirm the exact amount and successful credit in your own bank statement. Each UTR can be used only once.</div><div class="toolbar"><select class="control" id="manualRechargeFilter" onchange="loadManualUpiRecharges()"><option value="pending">Pending</option><option value="all">All requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><span id="manualRechargeCount" class="muted small">Loading…</span></div><div id="manualRechargeList" class="empty">Loading recharge requests…</div></section>
 <section id="hostApprovalsTab" class="card hidden"><div class="section-head"><div><h2>🎥 Host Approval Queue</h2><div class="muted small">Review female host applications and submitted live selfie videos. Only admins can access this queue.</div></div><button class="btn" onclick="loadHostApprovals()">↻ Refresh</button></div><div id="hostApprovalsStatus" class="muted">Loading…</div><div id="hostApprovalsList"></div></section>
 <section id="profilesTab" class="card hidden"><div class="section-head"><div><h2>🖼️ Profile Moderation Queue</h2><div class="muted small">Review new or edited avatars, usernames and bios before they are visible to other users</div></div><button class="btn" onclick="loadProfileQueue()">↻ Refresh queue</button></div><div id="profileQueueList"><div class="empty">Loading profile review queue…</div></div></section>
@@ -239,9 +422,111 @@ const db=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_U
 let sessionUser=null,usersCache=[],reportsCache=[],adminNotificationPoll=null;
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function applyAdminTheme(theme){
+ const selected=theme==="light"?"light":"midnight";
+ document.documentElement.setAttribute("data-theme",selected);
+ const button=$("themeToggleBtn");
+ if(button)button.textContent=selected==="light"?"☾ Dark mode":"☼ Light mode";
+ try{localStorage.setItem("hearttalk-admin-theme",selected)}catch(e){}
+}
+function toggleAdminTheme(){
+ const active=document.documentElement.getAttribute("data-theme")||"midnight";
+ applyAdminTheme(active==="light"?"midnight":"light");
+}
+try{applyAdminTheme(localStorage.getItem("hearttalk-admin-theme")||"midnight")}catch(e){applyAdminTheme("midnight")}
+
 function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3000)}
 function filterAdminMenu(){const q=($("adminMenuSearch")?.value||"").trim().toLowerCase();let shown=0;document.querySelectorAll(".admin-sidebar .tab[data-tab]").forEach(b=>{const match=!q||b.textContent.toLowerCase().includes(q);b.hidden=!match;if(match)shown++});$("adminMenuEmpty")?.classList.toggle("show",shown===0)}
- function switchTab(tab){["users","liveOps","manualRecharge","profiles","hostApprovals","security","reports","support","errors","analytics","withdrawals","notifications","offers","usage","commerce"].forEach(name=>$(name+"Tab").classList.toggle("hidden",tab!==name));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(adminNotificationPoll){clearInterval(adminNotificationPoll);adminNotificationPoll=null;}if(tab==="liveOps")loadLiveOperations();if(tab==="analytics"){loadAnalytics();loadPaymentDashboard();}if(tab==="manualRecharge")loadManualUpiRecharges();if(tab==="withdrawals"){loadManualPayouts();loadCashfreePayouts();}if(tab==="notifications"){loadAdminNotifications();loadPushCampaigns();adminNotificationPoll=setInterval(loadAdminNotifications,15000);}if(tab==="offers")loadOffers();if(tab==="usage")loadUsageMonitor();if(tab==="commerce")loadCommerce();if(tab==="profiles")loadProfileQueue();if(tab==="hostApprovals")loadHostApprovals();if(tab==="security"){loadIdentityBlacklist();loadStaffRoles()}if(tab==="support")loadSupportInbox();if(tab==="errors")loadAppErrors()}
+ function switchTab(tab,suppressLoad=false){
+  const names=["overview","users","liveOps","manualRecharge","profiles","hostApprovals","security","reports","support","errors","analytics","withdrawals","notifications","offers","usage","commerce"];
+  names.forEach(name=>$(name+"Tab")?.classList.toggle("hidden",tab!==name));
+  document.querySelectorAll(".tab[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
+  if(adminNotificationPoll){clearInterval(adminNotificationPoll);adminNotificationPoll=null;}
+  try{localStorage.setItem("hearttalk-admin-last-tab",tab)}catch(e){}
+  if(tab==="overview"&&!suppressLoad)loadOverview();
+  if(tab==="liveOps")loadLiveOperations();
+  if(tab==="analytics"){loadAnalytics();loadPaymentDashboard();}
+  if(tab==="manualRecharge")loadManualUpiRecharges();
+  if(tab==="withdrawals"){loadManualPayouts();loadCashfreePayouts();}
+  if(tab==="notifications"){loadAdminNotifications();loadPushCampaigns();adminNotificationPoll=setInterval(loadAdminNotifications,15000);}
+  if(tab==="offers")loadOffers();
+  if(tab==="usage")loadUsageMonitor();
+  if(tab==="commerce")loadCommerce();
+  if(tab==="profiles")loadProfileQueue();
+  if(tab==="hostApprovals")loadHostApprovals();
+  if(tab==="security"){loadIdentityBlacklist();loadStaffRoles();}
+  if(tab==="support")loadSupportInbox();
+  if(tab==="errors")loadAppErrors();
+}
+function overviewSet(id,value){const node=$(id);if(node)node.textContent=value;}
+function overviewSetCapacity(prefix,bytes,limit,unit){
+ const value=Number(bytes||0),max=Number(limit||0),pct=max?Math.min(100,value/max*100):0;
+ overviewSet(prefix+"Text",usageFormatBytes(value)+" / "+(max?max+" "+unit:"limit not set"));
+ const bar=$(prefix+"Bar");if(bar){bar.style.width=pct.toFixed(1)+"%";bar.classList.toggle("warn",pct>=80&&pct<100);bar.classList.toggle("danger",pct>=100);}
+ overviewSet(prefix+"Note",max?(pct.toFixed(1)+"% of unverified reference limit; verify your Supabase plan."):"No reference limit configured.");
+}
+async function loadOverview(){
+ if(!sessionUser)return;
+ const queue=$("overviewActionQueue");if(queue)queue.innerHTML='<div class="empty">Checking admin queues…</div>';
+ overviewSet("overviewQueueStatus","Checking queues…");
+ const [hostRes,supportRes,errorRes,liveRes,payoutRes,rechargeRes,profileRes,usageRes]=await Promise.allSettled([
+  db.rpc("admin_list_host_review_queue"),
+  db.rpc("admin_get_support_inbox"),
+  db.rpc("admin_get_app_errors"),
+  db.rpc("admin_get_live_operations"),
+  db.rpc("admin_list_host_payout_requests",{p_status:"pending"}),
+  db.rpc("admin_list_manual_upi_recharges",{p_status:"pending"}),
+  db.rpc("admin_list_profile_review_queue"),
+  db.rpc("hearttalk_admin_service_usage_snapshot")
+ ]);
+ const val=r=>r.status==="fulfilled"&&!r.value.error?r.value.data:null;
+ const fail=r=>r.status!=="fulfilled"||!!r.value.error;
+ const hosts=val(hostRes)||[],support=val(supportRes)||[],errors=val(errorRes)||[],live=val(liveRes)||{};
+ const payouts=val(payoutRes)||[],recharges=val(rechargeRes)||[],profiles=val(profileRes)||[];
+ const openReports=reportsCache.filter(x=>x.status==="open"||x.status==="reviewing").length;
+ const openSupport=support.filter(x=>x.status!=="closed").length;
+ const openErrors=errors.filter(x=>x.status==="open"||x.status==="investigating").length;
+ const calls=live.calls||[],rooms=live.rooms||[];
+ overviewSet("ovUsers",usersCache.length.toLocaleString("en-IN"));
+ overviewSet("ovReports",openReports.toLocaleString("en-IN"));
+ overviewSet("ovHosts",hosts.length.toLocaleString("en-IN"));
+ overviewSet("ovWithdrawals",payouts.length.toLocaleString("en-IN"));
+ overviewSet("ovSupport",openSupport.toLocaleString("en-IN"));
+ overviewSet("ovErrors",openErrors.toLocaleString("en-IN"));
+ overviewSet("ovCalls",calls.length.toLocaleString("en-IN"));
+ overviewSet("ovRooms",rooms.filter(x=>x.status==="live").length.toLocaleString("en-IN"));
+ const actionRows=[
+  {label:"User reports",detail:"Open or under-review reports",count:openReports,tab:"reports"},
+  {label:"Host applications",detail:"Applications waiting for selfie and profile review",count:hosts.length,tab:"hostApprovals"},
+  {label:"Profile reviews",detail:"Profiles waiting for moderation",count:profiles.length,tab:"profiles"},
+  {label:"Manual UPI coin recharge",detail:"Recharge requests waiting for bank verification",count:recharges.length,tab:"manualRecharge"},
+  {label:"Host withdrawals",detail:"Pending manual payout requests",count:payouts.length,tab:"withdrawals"},
+  {label:"Customer support",detail:"Conversations that are not closed",count:openSupport,tab:"support"},
+  {label:"App errors",detail:"Open or investigating runtime errors",count:openErrors,tab:"errors"}
+ ];
+ const available=[hostRes,supportRes,errorRes,payoutRes,rechargeRes,profileRes].filter(x=>!fail(x)).length;
+ const total=actionRows.reduce((sum,x)=>sum+x.count,0);
+ overviewSet("overviewQueueStatus",available+"/6 queues available · "+total+" pending items");
+ if(queue){
+  queue.innerHTML=actionRows.map(x=>'<div class="overview-action"><div class="action-main"><b>'+esc(x.label)+'</b><small>'+esc(x.detail)+'</small></div><span class="overview-count '+(x.count>0?'alert':'')+'">'+x.count+'</span><button class="btn" onclick="switchTab(\''+x.tab+'\')">Open</button></div>').join("")+
+   (available<6?'<div class="notice small" style="margin-top:12px">Some queues could not be loaded. Check the related section for the exact error; missing data is not treated as zero.</div>':'');
+ }
+ const usage=val(usageRes);
+ if(usage){
+  const dbLimit=(usage.limits||[]).find(x=>x.service_key==="supabase_database")?.limit_value||500;
+  const storageLimit=(usage.limits||[]).find(x=>x.service_key==="supabase_storage")?.limit_value||1;
+  overviewSetCapacity("ovDb",usage.database_bytes,dbLimit,"MB");
+  overviewSetCapacity("ovStorage",usage.storage_bytes,storageLimit,"GB");
+ }else{
+  overviewSet("ovDbText","Not available");overviewSet("ovDbNote","Could not read the Supabase usage snapshot.");
+  overviewSet("ovStorageText","Not available");overviewSet("ovStorageNote","Could not read the Supabase usage snapshot.");
+ }
+ const now=new Date();
+ overviewSet("overviewUpdated","Updated "+now.toLocaleTimeString());
+ overviewSet("globalRefreshStatus","Last refresh "+now.toLocaleTimeString());
+}
+
 async function verifyAdmin(user){if(!user)return false;const {data,error}=await db.from("hearttalk_user_roles").select("role").eq("user_id",user.id).maybeSingle();return !error&&data?.role==="admin"}
 async function login(){
  const email=$("email").value.trim(),password=$("password").value,b=$("loginBtn"),message=$("loginError");
@@ -269,9 +554,9 @@ async function login(){
  }finally{b.disabled=false;b.textContent="Sign in securely"}
 }
 window.login=login;
-async function showApp(){ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden")}
+async function showApp(){ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");switchTab("overview",true)}
 async function logout(){await db.auth.signOut();sessionUser=null;usersCache=[];reportsCache=[];$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("logoutBtn").classList.add("hidden")}
-async function refreshAll(){if(!sessionUser||!await verifyAdmin(sessionUser)){await logout();return}await Promise.all([loadUsers(),loadReports(),loadAnalytics(),loadSupportInbox(),loadAppErrors(),loadPaymentDashboard(),loadManualPayouts(),loadCashfreePayouts()])}
+async function refreshAll(){if(!sessionUser||!await verifyAdmin(sessionUser)){await logout();return}const status=$("globalRefreshStatus");if(status)status.textContent="Refreshing…";await Promise.all([loadUsers(),loadReports(),loadAnalytics(),loadSupportInbox(),loadAppErrors(),loadPaymentDashboard(),loadManualPayouts(),loadCashfreePayouts()]);await loadOverview()}
 async function loadLiveOperations(){const boxes=[$('liveOpsCallList'),$('liveOpsChatList'),$('liveOpsRoomList')];if(!sessionUser||!await verifyAdmin(sessionUser)){await logout();return}boxes.forEach(x=>x.innerHTML='<div class="empty">Loading…</div>');const {data,error}=await db.rpc('admin_get_live_operations');if(error){const m='<div class="notice">Run migration 202611260001_admin_live_operations_control.sql. '+esc(error.message)+'</div>';boxes.forEach(x=>x.innerHTML=m);return}const calls=data?.calls||[],chats=data?.chats||[],rooms=data?.rooms||[];$('liveOpsCalls').textContent=calls.length;$('liveOpsChats').textContent=chats.length;$('liveOpsRooms').textContent=rooms.filter(x=>x.status==='live').length;$('liveOpsMembers').textContent=rooms.reduce((n,x)=>n+Number(x.active_members||0),0);boxes[0].innerHTML=calls.length?calls.map(x=>'<article class="report-row"><div class="user-main"><b>'+esc(x.caller_name||'Caller')+' → '+esc(x.callee_name||'Member')+'</b><div class="user-meta">'+esc(x.call_type)+' · '+esc(x.status)+' · '+new Date(x.created_at).toLocaleString()+'</div></div><button class="btn danger" onclick="adminEndLiveCall(\''+x.id+'\')">End call</button></article>').join(''):'<div class="empty">No active calls.</div>';boxes[1].innerHTML=chats.length?chats.map(x=>'<article class="report-row"><b>'+esc(x.user_name||'User')+' ↔ '+esc(x.host_name||'Host')+'</b><span class="state">Billing active</span></article>').join(''):'<div class="empty">No active chat billing sessions.</div>';boxes[2].innerHTML=rooms.length?rooms.map(x=>'<article class="report-row"><div class="user-main"><b>'+esc(x.title)+'</b><div class="user-meta">Host: '+esc(x.host_name||x.host_id)+' · '+esc(x.status)+' · '+Number(x.active_members||0)+' members</div></div>'+(x.status==='live'?'<button class="btn danger" onclick="adminEndLiveRoom(\''+x.id+'\')">End room</button>':'<span class="muted small">Scheduled</span>')+'</article>').join(''):'<div class="empty">No live or scheduled rooms.</div>'}async function adminEndLiveCall(id){const reason=prompt('Reason for ending this call:','Safety/support intervention');if(reason===null||!confirm('End this call? Action will be audited.'))return;const {error}=await db.rpc('admin_end_live_call',{p_call_id:id,p_reason:reason});if(error){toast(error.message);return}toast('Call ended.');await loadLiveOperations()}async function adminEndLiveRoom(id){const reason=prompt('Reason for ending this room:','Safety/support intervention');if(reason===null||!confirm('End this room? Action will be audited.'))return;const {error}=await db.rpc('admin_end_live_room',{p_room_id:id,p_reason:reason});if(error){toast(error.message);return}toast('Room ended.');await loadLiveOperations()}
 async function loadHostApprovals(){
  if(!sessionUser||!await verifyAdmin(sessionUser)){await logout();return}
