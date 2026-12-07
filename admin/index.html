@@ -43,7 +43,7 @@
 <button class="tab" data-tab="reports" onclick="switchTab('reports')">🚩 <span>Reports</span></button>
 <button class="tab" data-tab="support" onclick="switchTab('support')">💬 <span>Customer Support</span></button>
 <button class="tab" data-tab="errors" onclick="switchTab('errors')">🛠️ <span>App Errors</span></button>
-<button class="tab" data-tab="analytics" onclick="switchTab('analytics')">📊 <span>Analytics & Revenue</span></button><button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">🏦 <span>Host Withdrawals</span></button><button class="tab" data-tab="notifications" onclick="switchTab('notifications')">🔔 <span>Notifications</span></button><button class="tab" data-tab="offers" onclick="switchTab('offers')">🏷️ <span>Offers</span></button><button class="tab" data-tab="usage" onclick="switchTab('usage')">📈 <span>Usage Monitor</span></button><button class="tab" data-tab="commerce" onclick="switchTab('commerce')">💼 <span>Commerce & Growth</span></button>
+<button class="tab" data-tab="analytics" onclick="switchTab('analytics')">📊 <span>Analytics & Revenue</span></button><button class="tab" data-tab="withdrawals" onclick="switchTab('withdrawals')">🏦 <span>Host Withdrawals</span></button><button class="tab" data-tab="notifications" onclick="switchTab('notifications')">🔔 <span>Notifications</span></button><button class="tab" data-tab="offers" onclick="switchTab('offers')">🏷️ <span>Offers</span></button><button class="tab" data-tab="usage" onclick="switchTab('usage')">📈 <span>Service Usage & Limits</span></button><button class="tab" data-tab="commerce" onclick="switchTab('commerce')">💼 <span>Commerce & Growth</span></button>
 </aside>
 <div class="admin-main">
 <div class="grid">
@@ -82,7 +82,7 @@
    <div><h2>📈 Service Usage & Limits</h2><div class="muted small">Provider quota references, measured HeartTalk activity, remaining capacity and limit alerts</div></div>
    <div class="toolbar" style="margin:0"><button class="btn" onclick="loadUsageMonitor()">↻ Refresh</button><button class="btn" onclick="exportUsageCsv()">↓ Export CSV</button></div>
   </div>
-  <div id="usageMonitorStatus" class="notice">Loading provider usage…</div>
+  <div id="usageMonitorStatus" class="notice">Loading provider usage…</div><div class="notice small">Optional live provider metrics: set <b>METERED_TURN_API_KEY</b> and <b>OPENAI_ADMIN_API_KEY</b> in Supabase Edge Function Secrets. Never enter secret values into this dashboard. Supabase egress, Edge Function invocations, billed MAU, Realtime quota usage and LiveKit provider bandwidth remain provider-dashboard metrics unless their official usage API is connected.</div>
   <div id="usageAlerts" class="hidden"></div>
   <h3>Measured platform resources</h3>
   <div id="usageSummaryCards" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:12px 0 22px">
@@ -485,7 +485,7 @@ function renderUsageMonitor(){
   if(percent!==null&&percent>=threshold){status=percent>=100?"Limit reached":"Usage warning";chip=percent>=100?"bad":"warn";alerts.push(item.display_name+" is at "+percent.toFixed(1)+"% of its "+(item.plan_verified?"verified":"reference")+" limit.");}
   if(hasLimit&&!item.plan_verified&&metric.kind==="measured"&&comparable){status+=" · reference cap";chip="warn";}
   const source=esc(item.limit_source||"Limit source not configured");
-  const limitText=hasLimit?"Limit: "+(metric.liveLimit!==undefined?limit:item.limit_value)+" "+esc(item.unit)+(item.plan_verified?" (verified)":" (unverified reference)"):"Limit not configured";
+  const limitText=metric.liveLimit!==undefined?"Live provider quota: "+limit+" "+esc(metric.unit):hasLimit?"Limit: "+item.limit_value+" "+esc(item.unit)+(item.plan_verified?" (verified)":" (unverified reference)"):"Limit not configured";
   const progress=percent===null?"":'<div class="usage-progress"><span class="'+(percent>=100?"danger":"")+'" style="width:'+Math.max(0,Math.min(100,percent))+'%"></span></div>';
   const pctText=percent===null?"":'<div class="usage-foot">'+percent.toFixed(1)+"% of limit · alert at "+threshold+"%</div>";
   const dashboard=item.dashboard_url?'<a href="'+esc(item.dashboard_url)+'" target="_blank" rel="noopener">Open provider dashboard ↗</a>':"";
