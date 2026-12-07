@@ -8,6 +8,17 @@ import android.content.ActivityNotFoundException;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.CancellationSignal;
+import java.util.concurrent.Executor;
+import androidx.credentials.Credential;
+import androidx.credentials.CredentialManager;
+import androidx.credentials.CredentialManagerCallback;
+import androidx.credentials.CustomCredential;
+import androidx.credentials.GetCredentialRequest;
+import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialException;
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import android.util.Rational;
 import android.util.Base64;
 import android.os.Build;
@@ -37,10 +48,13 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 73;
     private static final int MEDIA_PERMISSION_REQUEST = 71;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 72;
+    private static final String GOOGLE_WEB_CLIENT_ID = "125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com";
+    private CredentialManager credentialManager;
     private final String appUrl = "https://pakavijaya0169-ux.github.io/hearttalk-website/";
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        credentialManager = CredentialManager.create(this);
         webView = new WebView(this);
         setContentView(webView);
         webView.addJavascriptInterface(new HeartTalkNativeBridge(), "HeartTalkNative");
@@ -150,7 +164,65 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript(js, null);
     }
 
+    private void startNativeGoogleSignIn() {
+        if (!isTrustedHeartTalkPage()) return;
+        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                .setServerClientId(GOOGLE_WEB_CLIENT_ID)
+                .setFilterByAuthorizedAccounts(false)
+                .setAutoSelectEnabled(false)
+                .build();
+        GetCredentialRequest request = new GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build();
+        CancellationSignal cancellationSignal = new CancellationSignal();
+        Executor executor = androidx.core.content.ContextCompat.getMainExecutor(this);
+        credentialManager.getCredentialAsync(
+                this, request, cancellationSignal, executor,
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override public void onResult(GetCredentialResponse response) {
+                        try {
+                            Credential credential = response.getCredential();
+                            if (!(credential instanceof CustomCredential)
+                                    || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(
+                                            ((CustomCredential) credential).getType())) {
+                                deliverGoogleSignInError("Unsupported Google credential returned.");
+                                return;
+                            }
+                            GoogleIdTokenCredential googleCredential =
+                                    GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
+                            deliverGoogleIdToken(googleCredential.getIdToken());
+                        } catch (Exception error) {
+                            deliverGoogleSignInError("Could not read Google sign-in response.");
+                        }
+                    }
+                    @Override public void onError(GetCredentialException error) {
+                        deliverGoogleSignInError(error.getMessage() == null
+                                ? "Google sign-in was cancelled or unavailable."
+                                : error.getMessage());
+                    }
+                });
+    }
+
+    private void deliverGoogleIdToken(String idToken) {
+        if (!isTrustedHeartTalkPage() || idToken == null || idToken.length() < 100) return;
+        String script = "window.heartTalkHandleNativeGoogleIdToken && window.heartTalkHandleNativeGoogleIdToken("
+                + JSONObject.quote(idToken) + ");";
+        webView.evaluateJavascript(script, null);
+    }
+
+    private void deliverGoogleSignInError(String message) {
+        if (!isTrustedHeartTalkPage()) return;
+        String script = "(function(){var b=document.getElementById('googleLoginBtn');if(b){b.disabled=false;b.textContent='Continue with Google';}"
+                + "if(window.notify)window.notify(" + JSONObject.quote(message) + ");})();";
+        webView.evaluateJavascript(script, null);
+    }
+
     public final class HeartTalkNativeBridge {
+        @JavascriptInterface
+        public void signInWithGoogle() {
+            runOnUiThread(() -> startNativeGoogleSignIn());
+        }
+
         @JavascriptInterface
         public void startCall(
                 String callType,
