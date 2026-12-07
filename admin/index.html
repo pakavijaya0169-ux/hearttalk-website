@@ -6,7 +6,24 @@
 <style>
 :root{color-scheme:dark;--bg:#18091c;--panel:#2a102d;--panel2:#35143a;--line:#65305f;--text:#fff0f7;--muted:#d2afc8;--pink:#ff5e91;--purple:#bd55a7;--green:#59d6a5;--red:#ff758e}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#42123e 0,transparent 38%),var(--bg);color:var(--text);font:15px Inter,system-ui,Arial,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}.top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 max(20px,calc((100% - 1280px)/2));border-bottom:1px solid var(--line);background:#210d25eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}.brand{font-size:21px;font-weight:850;display:flex;align-items:center;gap:11px}.logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(130deg,var(--pink),var(--purple))}.wrap{max-width:1280px;margin:auto;padding:30px 20px 70px}.eyebrow{color:#ff76ad;font-size:11px;font-weight:850;letter-spacing:1.8px;text-transform:uppercase}.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}.heading h1{font-size:30px;margin:6px 0}.muted{color:var(--muted)}.small{font-size:12px}.btn{border:1px solid #a44b83;color:#fff0f7;background:#43183f;border-radius:24px;padding:10px 16px;font-weight:700}.btn.primary{border:0;background:linear-gradient(100deg,var(--pink),var(--purple))}.btn.danger{border-color:#a73f61;background:#4c1a36;color:#ffd9e3}.btn:disabled{opacity:.5;cursor:not-allowed}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#35163a,#251027);border:1px solid var(--line);border-radius:20px;padding:19px;box-shadow:0 8px 24px #0002}.metric{font-size:32px;font-weight:850;margin-top:8px}.layout{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}.admin-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}.admin-sidebar{position:sticky;top:88px;display:flex;flex-direction:column;gap:8px;padding:14px;background:linear-gradient(145deg,#301333,#210d25);border:1px solid var(--line);border-radius:18px;min-height:300px}.sidebar-title{font-size:10px;font-weight:850;letter-spacing:1.6px;color:#ff76ad;padding:7px 10px 12px}.admin-sidebar .tab{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;padding:13px 12px;font-weight:700}.admin-sidebar .tab span{flex:1}.admin-main{min-width:0}.admin-main>.grid{margin-bottom:16px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.section-head h2{font-size:18px;margin:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.control{background:#170b1b;border:1px solid #70416b;border-radius:12px;padding:11px 13px;color:white;min-width:0}.toolbar .control.search{flex:1;min-width:220px}.user-row,.report-row{border:1px solid #63335e;background:#2e1532;border-radius:16px;padding:15px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.user-main{min-width:220px;flex:1}.user-name{font-weight:800}.user-meta{font-size:12px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.state{font-size:12px;font-weight:850;margin-top:7px;color:var(--green)}.state.blocked{color:var(--red)}.empty,.notice{padding:15px;border-radius:13px;background:#321735;border:1px solid #694065;color:var(--muted)}.notice{margin-bottom:18px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tab{border:1px solid var(--line);background:#2b112e;color:var(--muted);padding:10px 16px;border-radius:25px}.tab.active{background:linear-gradient(100deg,var(--pink),var(--purple));color:white;border-color:transparent}.modal{position:fixed;inset:0;background:#08030bd9;z-index:10;display:none;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{width:min(100%,460px);background:#2b1230;border:1px solid #985087;border-radius:22px;padding:23px}.dialog h2{margin-top:0}.field{display:block;margin:13px 0}.field span{display:block;margin-bottom:7px;color:var(--muted);font-size:13px}.field input{width:100%}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#3c1a40;border:1px solid #a94d91;color:white;padding:12px 18px;border-radius:12px;display:none;z-index:20;max-width:90%}.login{max-width:440px;margin:7vh auto;padding:28px}.login h1{margin:8px 0 6px}.login input{width:100%;margin:8px 0 14px}.login .btn{width:100%}.foot{margin-top:24px;font-size:12px;color:#b995b4;text-align:center}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell{grid-template-columns:190px minmax(0,1fr);gap:12px}.admin-sidebar{padding:10px}.admin-sidebar .tab{font-size:12px;padding:11px 9px}}@media(max-width:560px){.admin-shell{grid-template-columns:1fr}.admin-sidebar{position:static;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.sidebar-title{grid-column:1/-1;padding-bottom:4px}.admin-sidebar .tab{justify-content:flex-start}.admin-main>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{padding:0 14px;height:62px}.brand{font-size:18px}.wrap{padding:20px 13px 45px}.heading{align-items:flex-start;flex-direction:column}.heading h1{font-size:25px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.card{padding:14px}.metric{font-size:26px}.user-row{align-items:flex-start}.user-row .btn{width:100%}.toolbar .control.search{min-width:100%}}
-.ht-admin-transcript{max-height:300px;overflow:auto;background:#1c0d20;border:1px solid var(--line);border-radius:12px;padding:10px}.ht-admin-message{padding:9px 10px;border-bottom:1px solid #50304f;overflow-wrap:anywhere}.ht-admin-message:last-child{border-bottom:0}.ht-admin-message small{display:block;margin-top:5px}.admin-menu-search{width:100%;background:#170b1b;border:1px solid #70416b;border-radius:11px;padding:10px 12px;color:white;outline:none}.admin-menu-search:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ff5e9122}.admin-sidebar .tab[hidden]{display:none!important}.admin-sidebar .menu-empty{display:none;color:var(--muted);font-size:12px;padding:8px 10px}.admin-sidebar .menu-empty.show{display:block}.admin-sidebar .tab:focus-visible{outline:2px solid var(--pink);outline-offset:2px}</style>
+.ht-admin-transcript{max-height:300px;overflow:auto;background:#1c0d20;border:1px solid var(--line);border-radius:12px;padding:10px}.ht-admin-message{padding:9px 10px;border-bottom:1px solid #50304f;overflow-wrap:anywhere}.ht-admin-message:last-child{border-bottom:0}.ht-admin-message small{display:block;margin-top:5px}.admin-menu-search{width:100%;background:#170b1b;border:1px solid #70416b;border-radius:11px;padding:10px 12px;color:white;outline:none}.admin-menu-search:focus{border-color:var(--pink);box-shadow:0 0 0 3px #ff5e9122}.admin-sidebar .tab[hidden]{display:none!important}.admin-sidebar .menu-empty{display:none;color:var(--muted);font-size:12px;padding:8px 10px}.admin-sidebar .menu-empty.show{display:block}.admin-sidebar .tab:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.usage-service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:12px;margin-top:12px}
+.usage-service-card{border:1px solid #63335e;background:linear-gradient(145deg,#301533,#241027);border-radius:16px;padding:15px;min-width:0}
+.usage-service-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.usage-service-head b{font-size:14px}
+.usage-chip{display:inline-flex;align-items:center;border:1px solid #70416b;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800;color:#ffd9eb;white-space:nowrap}
+.usage-chip.good{border-color:#328d72;color:#9ff1d0}.usage-chip.warn{border-color:#aa7a38;color:#ffdc97}.usage-chip.bad{border-color:#b84a66;color:#ffb6c6}
+.usage-value{font-size:23px;font-weight:850;margin-top:12px;overflow-wrap:anywhere}
+.usage-progress{height:8px;background:#1a0b1d;border-radius:9px;overflow:hidden;margin-top:10px;border:1px solid #50304f}
+.usage-progress span{height:100%;display:block;background:linear-gradient(90deg,#59d6a5,#ffb45e);border-radius:9px}
+.usage-progress span.danger{background:#ff758e}
+.usage-foot{color:var(--muted);font-size:11px;line-height:1.5;margin-top:9px;overflow-wrap:anywhere}
+.usage-service-card a{color:#ffb7d5;font-size:12px}
+.usage-alert-row{border:1px solid #a34f62;background:#43192d;padding:11px 13px;border-radius:12px;margin:8px 0;color:#ffe0e8}
+.usage-alert-row.info{border-color:#76588a;background:#321b3b;color:#eedbff}
+@media(max-width:720px){.usage-service-grid{grid-template-columns:1fr}.usage-service-head{flex-wrap:wrap}}
+
+</style>
 </head>
 <body>
 <header class="top"><div class="brand"><span class="logo">🛡️</span> HeartTalk <span class="muted">/ Admin</span></div><button id="logoutBtn" class="btn hidden" onclick="logout()">Log out</button></header>
@@ -59,7 +76,54 @@
  <div id="appErrorsList"><div class="empty">No app errors loaded.</div></div>
 </section>
 
-<section id="usageTab" class="hidden"><div class="card"><div class="section-head"><div><h2>📈 Infrastructure Usage</h2><div class="muted small">Read-only Supabase database and Storage estimate.</div></div><button class="btn" onclick="loadUsageMonitor()">↻ Refresh</button></div><div class="notice">Egress, MAU and LiveKit minutes are not available in this SQL snapshot. Check provider dashboards for actual usage.</div><div id="usageMonitorStatus" class="notice">Run the usage migration, then refresh.</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-top:14px"><article class="card"><div class="muted small">Database used</div><div class="metric" id="usageDbValue">—</div><div class="muted small" id="usageDbPct">500 MB reference limit</div></article><article class="card"><div class="muted small">Storage used</div><div class="metric" id="usageStorageValue">—</div><div class="muted small" id="usageStoragePct">1 GB reference limit</div></article></div><h3 style="margin-top:20px">Storage by bucket</h3><div id="usageBuckets" class="empty">No data loaded.</div><div class="user-row"><div class="user-main"><b>Supabase Egress / MAU</b><div class="user-meta">Open Supabase Project Usage for actual metrics.</div></div><a class="btn" target="_blank" rel="noopener" href="https://supabase.com/dashboard/project/dognojmymhlaewrjqswz/usage">Open Usage</a></div><div class="user-row"><div class="user-main"><b>LiveKit minutes / data transfer</b><div class="user-meta">Check LiveKit Cloud Usage; not connected to this monitor yet.</div></div><a class="btn" target="_blank" rel="noopener" href="https://cloud.livekit.io/">Open LiveKit</a></div></div></section><section id="commerceTab" class="hidden">
+<section id="usageTab" class="hidden">
+ <div class="card">
+  <div class="section-head">
+   <div><h2>📈 Service Usage & Limits</h2><div class="muted small">Provider quota references, measured HeartTalk activity, remaining capacity and limit alerts</div></div>
+   <div class="toolbar" style="margin:0"><button class="btn" onclick="loadUsageMonitor()">↻ Refresh</button><button class="btn" onclick="exportUsageCsv()">↓ Export CSV</button></div>
+  </div>
+  <div id="usageMonitorStatus" class="notice">Loading provider usage…</div>
+  <div id="usageAlerts" class="hidden"></div>
+  <h3>Measured platform resources</h3>
+  <div id="usageSummaryCards" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:12px 0 22px">
+   <article class="card"><div class="muted small">Database used</div><div class="metric" id="usageDbValue">—</div><div class="muted small" id="usageDbPct">—</div></article>
+   <article class="card"><div class="muted small">Storage used</div><div class="metric" id="usageStorageValue">—</div><div class="muted small" id="usageStoragePct">—</div></article>
+   <article class="card"><div class="muted small">Voice / video calls (30d)</div><div class="metric" id="usageCallsValue">—</div><div class="muted small" id="usageCallsPct">—</div></article>
+   <article class="card"><div class="muted small">Accepted push sends (30d)</div><div class="metric" id="usagePushValue">—</div><div class="muted small" id="usagePushPct">—</div></article>
+  </div>
+  <div class="section-head"><div><h3>Service limits & current usage</h3><div class="muted small">“Measured” = read from app/provider data. “Proxy” = HeartTalk activity, not provider-billed usage. “Reference” = public quota, not verified against the account.</div></div></div>
+  <div id="usageServiceCards" class="usage-service-grid"><div class="empty">Usage data will appear here.</div></div>
+  <h3 style="margin-top:24px">HeartTalk activity — last 30 days</h3>
+  <div id="usageActivityGrid" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:12px 0">
+   <article class="card"><div class="muted small">Chat message rows</div><div class="metric" id="usageMessages">—</div><div class="muted small">App-side proxy, not billed Realtime events</div></article>
+   <article class="card"><div class="muted small">Live Rooms created</div><div class="metric" id="usageRooms">—</div><div class="muted small" id="usageRoomMinutes">—</div></article>
+   <article class="card"><div class="muted small">Cashfree paid orders</div><div class="metric" id="usageCashfree">—</div><div class="muted small" id="usageCashfreeAmount">—</div></article>
+   <article class="card"><div class="muted small">Google Play paid orders</div><div class="metric" id="usagePlay">—</div><div class="muted small" id="usagePlayAmount">—</div></article>
+   <article class="card"><div class="muted small">OpenAI banner images stored</div><div class="metric" id="usageAiImages">—</div><div class="muted small">Stored AI-banner files; not API cost</div></article>
+   <article class="card"><div class="muted small">Active presence users</div><div class="metric" id="usagePresence">—</div><div class="muted small">App-side proxy, not billed MAU</div></article>
+  </div>
+  <h3 style="margin-top:24px">Supabase Storage by bucket</h3>
+  <div id="usageBuckets" class="empty">No data loaded.</div>
+  <div class="notice small" style="margin-top:18px">Provider quota references are not the same as verified account entitlements. Verify each plan in its provider dashboard before relying on a cap or cost estimate. The dashboard never estimates egress, API calls or media bandwidth from database rows.</div>
+ </div>
+ <div class="card" style="margin-top:16px">
+  <div class="section-head"><div><h2>⚙️ Configure service limits & alerts</h2><div class="muted small">Enter the plan limits shown in each provider dashboard. Mark a limit verified only after checking the provider account.</div></div></div>
+  <div class="toolbar">
+   <select class="control" id="usageLimitService" onchange="loadUsageLimitForm()" style="min-width:230px;flex:1"><option value="">Select a service…</option></select>
+   <input class="control" id="usageLimitPlan" placeholder="Plan name (e.g. Free / Pro)" style="flex:1;min-width:190px">
+   <input class="control" id="usageLimitValue" type="number" min="0" step="any" placeholder="Limit value (blank = unknown)" style="flex:1;min-width:180px">
+   <input class="control" id="usageLimitUnit" placeholder="Unit (GB, MB, USD…)" style="width:155px">
+   <input class="control" id="usageLimitPeriod" placeholder="Period (monthly, per_minute…)" style="width:210px">
+  </div>
+  <div class="toolbar">
+   <label class="control" style="display:flex;align-items:center;gap:8px">Alert at <input id="usageLimitWarning" type="number" min="50" max="99" value="80" style="width:70px;background:transparent;border:0;color:#fff">%</label>
+   <label class="control" style="display:flex;align-items:center;gap:8px"><input id="usageLimitVerified" type="checkbox"> I verified this limit in the provider dashboard</label>
+   <input class="control" id="usageLimitSource" placeholder="Limit source / where verified" style="flex:1;min-width:220px">
+  </div>
+  <textarea class="control" id="usageLimitNotes" rows="2" placeholder="Notes / usage caveat" style="width:100%;resize:vertical"></textarea>
+  <div class="toolbar"><button class="btn primary" onclick="saveUsageLimit()">Save service limit</button><span class="muted small" id="usageLimitStatus"></span></div>
+ </div>
+</section><section id="commerceTab" class="hidden">
 <div class="card"><div class="section-head"><div><h2>🪙 Coin Packages</h2><div class="muted small">Edit packages and displayed prices. Users pay by manual UPI; admins verify bank credits and approve recharge requests.</div></div><button class="btn" onclick="loadCommerce()">↻ Refresh</button></div><div class="notice">Changes update catalogue settings only; they do not charge users or credit wallets.</div><div id="coinPackageList" class="empty">Loading…</div></div>
 <div class="card" style="margin-top:16px"><h2>🎁 Gifts</h2><div id="giftCatalogList" class="empty">Loading…</div></div>
 
@@ -330,22 +394,158 @@ async function setSupportStatus(id,status){
  const {error}=await db.rpc("admin_set_support_status",{p_thread_id:id,p_status:status});
  if(error){toast(error.message);return}toast("Support conversation closed.");await loadSupportInbox();
 }
+let heartTalkUsageSnapshot = null;
+let heartTalkExternalUsage = {};
+const usageFormatBytes = value => {
+ const n=Number(value||0);
+ if(n>=1073741824)return (n/1073741824).toFixed(2)+" GB";
+ if(n>=1048576)return (n/1048576).toFixed(1)+" MB";
+ return (n/1024).toFixed(1)+" KB";
+};
+const usageFormatMoney = paise => "₹"+(Number(paise||0)/100).toLocaleString("en-IN",{maximumFractionDigits:2});
+function usageSetText(id,value){const el=$(id);if(el)el.textContent=value;}
+function usageMetricForLimit(item,snapshot,external){
+ const m=snapshot.metrics||{}, ext=external||{};
+ switch(item.service_key){
+  case "supabase_database": return {value:Number(snapshot.database_bytes||0)/(1024*1024),unit:"MB",label:usageFormatBytes(snapshot.database_bytes),kind:"measured",comparable:item.unit==="MB"||item.unit==="GB",description:"Direct PostgreSQL database size."};
+  case "supabase_storage": return {value:Number(snapshot.storage_bytes||0)/(1024*1024*1024),unit:"GB",label:usageFormatBytes(snapshot.storage_bytes),kind:"measured",comparable:item.unit==="GB",description:"Sum of object sizes from Supabase Storage metadata."};
+  case "supabase_mau": return {value:Number(m.presence_activity_30d?.unique_users_seen||0),unit:"users",label:Number(m.presence_activity_30d?.unique_users_seen||0).toLocaleString("en-IN")+" presence users",kind:"proxy",comparable:false,description:"Presence activity proxy only; not Supabase billed MAU."};
+  case "supabase_realtime_messages": return {value:Number(m.chat_activity_30d?.message_rows||0),unit:"messages",label:Number(m.chat_activity_30d?.message_rows||0).toLocaleString("en-IN")+" message rows",kind:"proxy",comparable:false,description:"Database message rows, not billed Realtime message events."};
+  case "firebase_fcm_per_minute": return {value:Number(m.push_campaigns_30d?.accepted_sends||0),unit:"messages",label:Number(m.push_campaigns_30d?.accepted_sends||0).toLocaleString("en-IN")+" accepted sends / 30d",kind:"proxy",comparable:false,description:"FCM accepted campaign sends. A rolling 1-minute quota counter is not recorded."};
+  case "metered_turn_gb": if(ext.metered?.status==="connected")return {value:Number(ext.metered.usage_gb||0),unit:"GB",label:Number(ext.metered.usage_gb||0).toFixed(3)+" GB",kind:"measured",comparable:item.unit==="GB",liveLimit:Number(ext.metered.quota_gb),description:"Metered current billing-cycle usage API."}; return {value:null,unit:"GB",label:"Not connected",kind:"missing",comparable:false,description:ext.metered?.message||"Add METERED_TURN_API_KEY in Supabase Edge Function Secrets to read real provider usage."};
+  case "livekit_room_minutes": return {value:Number(m.live_rooms_30d?.recorded_room_minutes||0),unit:"minutes",label:Number(m.live_rooms_30d?.recorded_room_minutes||0).toFixed(2)+" room minutes",kind:"proxy",comparable:false,description:"Database room duration only; LiveKit participant minutes and bandwidth are not measured."};
+  case "openai_monthly_usd": if(ext.openai?.status==="connected"||ext.openai?.status==="partial")return {value:Number(ext.openai.month_to_date_usd||0),unit:"USD",label:"$"+Number(ext.openai.month_to_date_usd||0).toFixed(4),kind:"measured",comparable:item.unit==="USD",description:"Organization costs API, UTC month-to-date."}; return {value:null,unit:"USD",label:"Not connected",kind:"missing",comparable:false,description:ext.openai?.message||"Add OPENAI_ADMIN_API_KEY with cost-read permission to read organization spend."};
+  case "cashfree_api_per_minute": return {value:Number(m.payments_30d?.cashfree_orders||0),unit:"orders",label:Number(m.payments_30d?.cashfree_orders||0).toLocaleString("en-IN")+" orders / 30d",kind:"proxy",comparable:false,description:"HeartTalk-recorded Cashfree orders; not Cashfree API rate-limit usage."};
+  case "google_play_orders": return {value:Number(m.payments_30d?.google_play_orders||0),unit:"orders",label:Number(m.payments_30d?.google_play_orders||0).toLocaleString("en-IN")+" orders / 30d",kind:"measured",comparable:false,description:"HeartTalk payment_orders rows; no fixed monthly order quota is assumed."};
+  case "github_pages_bandwidth": return {value:null,unit:"GB",label:"Not measured",kind:"missing",comparable:false,description:"GitHub Pages bandwidth is not available from the current Admin data connection."};
+  case "webrtc_call_minutes": {const mins=Number(m.calls_30d?.billable_seconds||0)/60;return {value:mins,unit:"minutes",label:mins.toFixed(2)+" billable minutes",kind:"measured",comparable:false,description:Number(m.calls_30d?.total||0)+" call sessions. Media bytes/peer-to-peer bandwidth are not measured."};}
+  case "supabase_egress": return {value:null,unit:"GB",label:"Not measured",kind:"missing",comparable:false,description:"Egress and cached egress must be read from Supabase Usage; do not infer from Storage size."};
+  case "supabase_edge_invocations": return {value:null,unit:"invocations",label:"Not measured",kind:"missing",comparable:false,description:"Edge Function invocation totals need provider Usage/Logs data."};
+  case "supabase_realtime_peak": return {value:null,unit:"connections",label:"Not measured",kind:"missing",comparable:false,description:"Actual peak concurrent Realtime connections are only available from provider metrics."};
+  default:return {value:null,unit:item.unit,label:"Not measured",kind:"missing",comparable:false,description:item.notes||"Usage is not connected."};
+ }
+}
+function loadUsageLimitOptions(items){
+ const select=$("usageLimitService");if(!select)return;
+ const old=select.value;
+ select.innerHTML='<option value="">Select a service…</option>'+items.map(x=>'<option value="'+esc(x.service_key)+'">'+esc(x.provider+" · "+x.display_name)+'</option>').join("");
+ if(old&&items.some(x=>x.service_key===old))select.value=old;else if(items.length)select.value=items[0].service_key;
+ loadUsageLimitForm();
+}
+function loadUsageLimitForm(){
+ const list=heartTalkUsageSnapshot?.limits||[],key=$("usageLimitService")?.value,item=list.find(x=>x.service_key===key);
+ if(!item)return;
+ $("usageLimitPlan").value=item.plan_name||"";
+ $("usageLimitValue").value=item.limit_value===null||item.limit_value===undefined?"":item.limit_value;
+ $("usageLimitUnit").value=item.unit||"";
+ $("usageLimitPeriod").value=item.period||"";
+ $("usageLimitWarning").value=item.warning_percent||80;
+ $("usageLimitVerified").checked=!!item.plan_verified;
+ $("usageLimitSource").value=item.limit_source||"";
+ $("usageLimitNotes").value=item.notes||"";
+ $("usageLimitStatus").textContent=item.dashboard_url?"Provider dashboard: "+item.dashboard_url:"";
+}
+function renderUsageMonitor(){
+ const data=heartTalkUsageSnapshot;if(!data)return;
+ const m=data.metrics||{},external=heartTalkExternalUsage||{};
+ const dbBytes=Number(data.database_bytes||0),storageBytes=Number(data.storage_bytes||0);
+ usageSetText("usageDbValue",usageFormatBytes(dbBytes));
+ usageSetText("usageStorageValue",usageFormatBytes(storageBytes));
+ const rows=data.limits||[];
+ const dbLimit=rows.find(x=>x.service_key==="supabase_database"),storageLimit=rows.find(x=>x.service_key==="supabase_storage");
+ usageSetText("usageDbPct",dbLimit?.limit_value?((dbBytes/(Number(dbLimit.limit_value)*1024*1024))*100).toFixed(1)+"% of "+(dbLimit.plan_verified?"verified":"reference")+" "+dbLimit.limit_value+" MB limit":"No database limit configured");
+ usageSetText("usageStoragePct",storageLimit?.limit_value?((storageBytes/(Number(storageLimit.limit_value)*1024*1024*1024))*100).toFixed(1)+"% of "+(storageLimit.plan_verified?"verified":"reference")+" "+storageLimit.limit_value+" GB limit":"No storage limit configured");
+ const calls=m.calls_30d||{},push=m.push_campaigns_30d||{};
+ usageSetText("usageCallsValue",Number(calls.total||0).toLocaleString("en-IN"));
+ usageSetText("usageCallsPct",Number(calls.voice||0)+" voice · "+Number(calls.video||0)+" video · "+(Number(calls.billable_seconds||0)/60).toFixed(1)+" billed min");
+ usageSetText("usagePushValue",Number(push.accepted_sends||0).toLocaleString("en-IN"));
+ usageSetText("usagePushPct",Number(push.campaigns_sent||0)+" tracked campaigns · "+Number(push.failed_sends||0)+" failed sends");
+ const chat=m.chat_activity_30d||{},rooms=m.live_rooms_30d||{},payments=m.payments_30d||{},presence=m.presence_activity_30d||{};
+ usageSetText("usageMessages",Number(chat.message_rows||0).toLocaleString("en-IN"));
+ usageSetText("usageRooms",Number(rooms.created||0).toLocaleString("en-IN"));
+ usageSetText("usageRoomMinutes",Number(rooms.recorded_room_minutes||0).toFixed(2)+" recorded room minutes");
+ usageSetText("usageCashfree",Number(payments.cashfree_paid_orders||0).toLocaleString("en-IN"));
+ usageSetText("usageCashfreeAmount",usageFormatMoney(payments.cashfree_amount_paise));
+ usageSetText("usagePlay",Number(payments.google_play_paid_orders||0).toLocaleString("en-IN"));
+ usageSetText("usagePlayAmount",usageFormatMoney(payments.google_play_amount_paise));
+ usageSetText("usageAiImages",Number(m.ai_banner_images||0).toLocaleString("en-IN"));
+ usageSetText("usagePresence",Number(presence.unique_users_seen||0).toLocaleString("en-IN"));
+ const alerts=[],cards=[];
+ rows.forEach(item=>{
+  const metric=usageMetricForLimit(item,data,external);
+  const limit=metric.liveLimit!==undefined?Number(metric.liveLimit):Number(item.limit_value);
+  const hasLimit=metric.liveLimit!==undefined||item.limit_value!==null&&item.limit_value!==undefined;
+  let comparable=metric.comparable&&hasLimit&&limit>0&&metric.value!==null;
+  if(item.service_key==="supabase_database"&&hasLimit)comparable=true;
+  if(item.service_key==="supabase_storage"&&hasLimit)comparable=true;
+  const percent=comparable?Number(metric.value)/limit*100:null;
+  const threshold=Number(item.warning_percent||80);
+  let status=metric.kind==="missing"?"Not connected":metric.kind==="proxy"?"Proxy metric":"Measured";
+  let chip=metric.kind==="missing"?"warn":"good";
+  if(percent!==null&&percent>=threshold){status=percent>=100?"Limit reached":"Usage warning";chip=percent>=100?"bad":"warn";alerts.push(item.display_name+" is at "+percent.toFixed(1)+"% of its "+(item.plan_verified?"verified":"reference")+" limit.");}
+  if(hasLimit&&!item.plan_verified&&metric.kind==="measured"&&comparable){status+=" · reference cap";chip="warn";}
+  const source=esc(item.limit_source||"Limit source not configured");
+  const limitText=hasLimit?"Limit: "+(metric.liveLimit!==undefined?limit:item.limit_value)+" "+esc(item.unit)+(item.plan_verified?" (verified)":" (unverified reference)"):"Limit not configured";
+  const progress=percent===null?"":'<div class="usage-progress"><span class="'+(percent>=100?"danger":"")+'" style="width:'+Math.max(0,Math.min(100,percent))+'%"></span></div>';
+  const pctText=percent===null?"":'<div class="usage-foot">'+percent.toFixed(1)+"% of limit · alert at "+threshold+"%</div>";
+  const dashboard=item.dashboard_url?'<a href="'+esc(item.dashboard_url)+'" target="_blank" rel="noopener">Open provider dashboard ↗</a>':"";
+  cards.push('<article class="usage-service-card"><div class="usage-service-head"><div><b>'+esc(item.provider)+" · "+esc(item.display_name)+'</b><div class="usage-foot">'+esc(item.plan_name||"Plan not entered")+'</div></div><span class="usage-chip '+chip+'">'+esc(status)+'</span></div><div class="usage-value">'+esc(metric.label)+'</div>'+progress+pctText+'<div class="usage-foot">'+esc(metric.description||"")+'</div><div class="usage-foot">'+limitText+'</div><div class="usage-foot">'+source+'</div><div class="usage-foot">'+dashboard+'</div></article>');
+ });
+ $("usageServiceCards").innerHTML=cards.join("")||'<div class="empty">No service configuration exists.</div>';
+ $("usageAlerts").classList.remove("hidden");
+ $("usageAlerts").innerHTML=alerts.length?'<div class="usage-alert-row">⚠️ '+alerts.map(esc).join("<br>")+'</div>':'<div class="notice">No measured metric has crossed its configured warning threshold. Unverified quotas and provider-only usage still need confirmation.</div>';
+ const buckets=data.storage_by_bucket_bytes||{},bucketRows=Object.entries(buckets).sort((a,b)=>Number(b[1])-Number(a[1]));
+ $("usageBuckets").innerHTML=bucketRows.length?bucketRows.map(([name,bytes])=>'<div class="user-row"><div class="user-main"><b>'+esc(name)+'</b><div class="user-meta">'+usageFormatBytes(Number(bytes))+'</div></div></div>').join(""):'<div class="empty">No Storage objects found.</div>';
+ loadUsageLimitOptions(rows);
+ const exportRows=rows.map(item=>{const x=usageMetricForLimit(item,data,external);return {provider:item.provider,service:item.display_name,usage:x.label,limit:item.limit_value,unit:item.unit,period:item.period,plan:item.plan_name,verified:item.plan_verified,source:item.limit_source,status:x.kind};});
+ window.heartTalkUsageExportRows=exportRows;
+}
 async function loadUsageMonitor(){
  const status=$("usageMonitorStatus");if(!status||!sessionUser)return;
- status.textContent="Loading usage snapshot…";
- const {data,error}=await db.rpc("hearttalk_admin_usage_snapshot");
- if(error){status.textContent="Usage migration required or access denied: "+error.message;return;}
- const dbBytes=Number(data.database_bytes||0),storageBytes=Number(data.storage_bytes||0);
- const dbLimit=Number(data.limits.database_bytes||524288000),storageLimit=Number(data.limits.storage_bytes||1073741824);
- const fmt=n=>n>=1073741824?(n/1073741824).toFixed(2)+" GB":n>=1048576?(n/1048576).toFixed(1)+" MB":(n/1024).toFixed(1)+" KB";
- const pct=(n,l)=>l?n/l*100:0;
- $("usageDbValue").textContent=fmt(dbBytes);$("usageDbPct").textContent=pct(dbBytes,dbLimit).toFixed(1)+"% of 500 MB reference limit";
- $("usageStorageValue").textContent=fmt(storageBytes);$("usageStoragePct").textContent=pct(storageBytes,storageLimit).toFixed(1)+"% of 1 GB reference limit";
- const buckets=data.storage_by_bucket_bytes||{};const rows=Object.entries(buckets).sort((a,b)=>Number(b[1])-Number(a[1]));
- $("usageBuckets").innerHTML=rows.length?rows.map(([name,bytes])=>'<div class="user-row"><div class="user-main"><b>'+esc(name)+'</b><div class="user-meta">'+fmt(Number(bytes))+' · '+pct(Number(bytes),storageLimit).toFixed(1)+'% of storage limit</div></div></div>').join(""):'<div class="empty">No Storage objects found.</div>';
- const warnings=[];if(pct(dbBytes,dbLimit)>=80)warnings.push("Database is at least 80% of its reference limit.");if(pct(storageBytes,storageLimit)>=80)warnings.push("Storage is at least 80% of its reference limit.");
- status.textContent="Measured "+new Date(data.measured_at).toLocaleString()+". "+(warnings.join(" ")||"Database and Storage are below the 80% warning threshold.")+" Egress, MAU and LiveKit usage are excluded.";
+ status.textContent="Loading measured usage and provider integrations…";
+ const {data,error}=await db.functions.invoke("admin-service-usage",{body:{}});
+ if(error||!data?.snapshot){
+  const fallback=await db.rpc("hearttalk_admin_service_usage_snapshot");
+  if(fallback.error){status.textContent="Could not load usage data: "+(error?.message||fallback.error.message);return;}
+  heartTalkUsageSnapshot=fallback.data;heartTalkExternalUsage={};
+  status.textContent="Database snapshot loaded. External provider usage is not connected from this view.";
+ }else{
+  heartTalkUsageSnapshot=data.snapshot;heartTalkExternalUsage=data.external||{};
+  const ext=heartTalkExternalUsage;
+  const extStatus=["Metered: "+(ext.metered?.status||"unknown"),"OpenAI: "+(ext.openai?.status||"unknown")].join(" · ");
+  status.textContent="Measured "+new Date(data.measured_at||heartTalkUsageSnapshot.measured_at).toLocaleString()+" · "+extStatus+". Public quota references are unverified until you confirm each provider plan.";
+ }
+ renderUsageMonitor();
 }
+async function saveUsageLimit(){
+ const key=$("usageLimitService").value;
+ if(!key){toast("Select a service first.");return}
+ const raw=$("usageLimitValue").value.trim();
+ const value=raw===""?null:Number(raw);
+ if(value!==null&&(!Number.isFinite(value)||value<0)){toast("Enter a valid non-negative limit.");return}
+ const warning=Number($("usageLimitWarning").value);
+ if(!Number.isFinite(warning)||warning<50||warning>99){toast("Alert threshold must be between 50 and 99.");return}
+ const {data,error}=await db.rpc("hearttalk_admin_update_service_limit",{
+  p_service_key:key,p_plan_name:$("usageLimitPlan").value.trim(),p_limit_value:value,
+  p_unit:$("usageLimitUnit").value.trim(),p_period:$("usageLimitPeriod").value.trim(),
+  p_warning_percent:warning,p_limit_source:$("usageLimitSource").value.trim(),
+  p_plan_verified:$("usageLimitVerified").checked,p_notes:$("usageLimitNotes").value.trim()
+ });
+ if(error){$("usageLimitStatus").textContent="Save failed: "+error.message;return}
+ $("usageLimitStatus").textContent="Limit saved at "+new Date(data?.updated_at||Date.now()).toLocaleString();
+ toast("Service limit updated.");
+ await loadUsageMonitor();
+}
+function exportUsageCsv(){
+ const rows=window.heartTalkUsageExportRows||[];
+ if(!rows.length){toast("Refresh usage data before exporting.");return}
+ const header=["Provider","Service","Usage","Limit","Unit","Period","Plan","Verified","Source","Status"];
+ const quote=value=>'"'+String(value??"").replace(/"/g,'""')+'"';
+ const csv=[header,...rows.map(r=>[r.provider,r.service,r.usage,r.limit,r.unit,r.period,r.plan,r.verified?"Yes":"No",r.source,r.status])].map(row=>row.map(quote).join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="hearttalk-service-usage.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
 async function loadAppErrors(){
  const box=$("appErrorsList");if(!box||!sessionUser)return;
  box.innerHTML='<div class="empty">Loading app errors…</div>';
