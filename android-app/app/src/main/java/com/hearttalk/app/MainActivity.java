@@ -17,7 +17,9 @@ import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import android.util.Rational;
 import android.util.Base64;
@@ -174,6 +176,12 @@ public class MainActivity extends Activity {
         GetCredentialRequest request = new GetCredentialRequest.Builder()
                 .addCredentialOption(googleIdOption)
                 .build();
+        requestGoogleCredential(request, false);
+    }
+
+    private void requestGoogleCredential(
+            GetCredentialRequest request,
+            boolean usingExplicitGoogleButton) {
         CancellationSignal cancellationSignal = new CancellationSignal();
         Executor executor = androidx.core.content.ContextCompat.getMainExecutor(this);
         credentialManager.getCredentialAsync(
@@ -196,6 +204,18 @@ public class MainActivity extends Activity {
                         }
                     }
                     @Override public void onError(GetCredentialException error) {
+                        if (error instanceof NoCredentialException && !usingExplicitGoogleButton) {
+                            // The credential picker found no saved/eligible credential.
+                            // Fall back to Google's explicit sign-in button, which lets the
+                            // user choose an account instead of silently ending with no credentials.
+                            GetSignInWithGoogleOption signInOption =
+                                    new GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID).build();
+                            GetCredentialRequest fallbackRequest = new GetCredentialRequest.Builder()
+                                    .addCredentialOption(signInOption)
+                                    .build();
+                            requestGoogleCredential(fallbackRequest, true);
+                            return;
+                        }
                         deliverGoogleSignInError(error.getMessage() == null
                                 ? "Google sign-in was cancelled or unavailable."
                                 : error.getMessage());
