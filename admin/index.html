@@ -177,7 +177,11 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 </aside>
 <div class="admin-main">
 <div class="grid">
- <article class="card"><div class="muted small">Registered profiles</div>
+ <article class="card"><div class="muted small">Registered profiles</div><div class="metric" id="totalUsers">—</div></article>
+ <article class="card"><div class="muted small">Active users</div><div class="metric" id="activeUsers">—</div></article>
+ <article class="card"><div class="muted small">Blocked users</div><div class="metric" id="blockedUsers">—</div></article>
+ <article class="card"><div class="muted small">Open reports</div><div class="metric" id="openReports">—</div></article>
+</div>
 <section id="overviewTab" class="card" style="padding:16px">
  <div class="overview-welcome card">
   <div>
@@ -206,7 +210,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
   <div class="card">
    <div class="section-head"><div><h2>🚀 Quick actions</h2><div class="muted small">Jump directly to common tasks</div></div></div>
    <div class="quick-action-grid">
-    <button class="quick-action" onclick="switchTab('users');setTimeout(()=>$( 'userSearch')?.focus(),80)"><span>🔎</span><strong>Find a user</strong></button>
+    <button class="quick-action" onclick="switchTab('users');setTimeout(()=>$('userSearch')?.focus(),80)"><span>🔎</span><strong>Find a user</strong></button>
     <button class="quick-action" onclick="switchTab('hostApprovals')"><span>🎥</span><strong>Review Hosts</strong></button>
     <button class="quick-action" onclick="switchTab('reports')"><span>🚩</span><strong>Review reports</strong></button>
     <button class="quick-action" onclick="switchTab('support')"><span>💬</span><strong>Customer support</strong></button>
@@ -231,11 +235,6 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
   </div>
  </div>
 </section>
-<div class="metric" id="totalUsers">—</div></article>
- <article class="card"><div class="muted small">Active users</div><div class="metric" id="activeUsers">—</div></article>
- <article class="card"><div class="muted small">Blocked users</div><div class="metric" id="blockedUsers">—</div></article>
- <article class="card"><div class="muted small">Open reports</div><div class="metric" id="openReports">—</div></article>
-</div>
 <section id="liveOpsTab" class="hidden"><div class="card"><div class="section-head"><div><h2>🎛️ Live Operations Control</h2><div class="muted small">Monitor active calls, chats and live rooms. Admin termination is audited.</div></div><button class="btn" onclick="loadLiveOperations()">↻ Refresh</button></div><div class="grid"><article class="card"><div class="muted small">Active calls</div><div class="metric" id="liveOpsCalls">—</div></article><article class="card"><div class="muted small">Active chats</div><div class="metric" id="liveOpsChats">—</div></article><article class="card"><div class="muted small">Live rooms</div><div class="metric" id="liveOpsRooms">—</div></article><article class="card"><div class="muted small">Live members</div><div class="metric" id="liveOpsMembers">—</div></article></div><h3>📞 Active calls</h3><div id="liveOpsCallList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">💬 Active chat billing sessions</h3><div id="liveOpsChatList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">🔴 Live rooms</h3><div id="liveOpsRoomList" class="empty">Refresh to load.</div><div class="notice small" style="margin-top:14px">Ending a call or room changes server status and is recorded. Provider-side LiveKit teardown may need separate verification.</div></div></section><section id="usersTab" class="card hidden"><div class="section-head"><div><h2>👤 User Master Registry</h2><div class="muted small">Search by name, username, User ID, email or phone using admin-only database access</div></div><span class="muted small" id="userCount">—</span></div><div class="toolbar"><input class="control search" id="userSearch" placeholder="Name / username / User ID / email / phone" onkeydown="if(event.key==='Enter')loadUsers()"><select class="control" id="statusFilter"><option value="all">All users</option><option value="active">Active</option><option value="blocked">Blocked</option></select><input class="control" id="userRegionFilter" placeholder="Country / State" style="width:155px"><input class="control" id="userDateFrom" type="date" title="Registered from"><input class="control" id="userDateTo" type="date" title="Registered until"><button class="btn" onclick="loadUsers()">Search</button><button class="btn" onclick="resetUserFilters()">Reset</button></div><div class="notice small">Truecaller ID and hardware IMEI/MAC are not collected by the current app. We will not scrape those identifiers. Device blocking uses app-generated hashed device tokens.</div><div id="usersList"><div class="empty">Users will appear here.</div></div></section>
 <section id="manualRechargeTab" class="card hidden"><div class="section-head"><div><h2>💳 Manual UPI Coin Recharge</h2><div class="muted small">Check the UTR in your bank / UPI app before approving. Approval credits the selected coins to the user's wallet.</div></div><button class="btn" onclick="loadManualUpiRecharges()">↻ Refresh requests</button></div><div class="notice">Never approve from the screenshot or UTR alone. Confirm the exact amount and successful credit in your own bank statement. Each UTR can be used only once.</div><div class="toolbar"><select class="control" id="manualRechargeFilter" onchange="loadManualUpiRecharges()"><option value="pending">Pending</option><option value="all">All requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><span id="manualRechargeCount" class="muted small">Loading…</span></div><div id="manualRechargeList" class="empty">Loading recharge requests…</div></section>
 <section id="hostApprovalsTab" class="card hidden"><div class="section-head"><div><h2>🎥 Host Approval Queue</h2><div class="muted small">Review female host applications and submitted live selfie videos. Only admins can access this queue.</div></div><button class="btn" onclick="loadHostApprovals()">↻ Refresh</button></div><div id="hostApprovalsStatus" class="muted">Loading…</div><div id="hostApprovalsList"></div></section>
