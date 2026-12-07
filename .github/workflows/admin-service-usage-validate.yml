@@ -1,0 +1,46 @@
+name: Validate HeartTalk admin usage dashboard
+
+on:
+  push:
+    branches:
+      - admin-service-usage-monitor
+    paths:
+      - "admin/index.html"
+      - "supabase/functions/admin-service-usage/**"
+      - ".github/workflows/admin-service-usage-validate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check every inline Admin JavaScript block
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("admin/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b([^>]*)>([\s\S]*?)</script\s*>", source, re.I)
+          inline = [(attrs, body) for attrs, body in scripts if not re.search(r"\bsrc\s*=", attrs, re.I) and body.strip()]
+          if not inline:
+              raise SystemExit("No inline JavaScript blocks were found")
+          for index, (_, body) in enumerate(inline, 1):
+              Path(f"/tmp/hearttalk-admin-{index}.js").write_text(body, encoding="utf-8")
+          print(f"Extracted {len(inline)} inline JavaScript blocks")
+          PY
+          for file in /tmp/hearttalk-admin-*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check admin usage Edge Function
+        run: deno check supabase/functions/admin-service-usage/index.ts
