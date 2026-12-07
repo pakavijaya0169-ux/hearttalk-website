@@ -1161,10 +1161,28 @@ async function signInWithGoogle(){
  const b=document.getElementById("googleLoginBtn");
  if(b){b.disabled=true;b.textContent="Connecting to Google..."}
  try{
+  // Android wrapper uses the native Credential Manager account chooser.
+  if(window.HeartTalkNative && typeof window.HeartTalkNative.signInWithGoogle==="function"){
+   window.HeartTalkNative.signInWithGoogle();
+   return;
+  }
+  // Browsers use the existing Supabase OAuth flow.
   const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin+window.location.pathname,queryParams:{prompt:"select_account"}}});
   if(error)throw error;
  }catch(e){notify(e.message||"Google login could not start. Check Supabase Google provider settings.");if(b){b.disabled=false;b.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}}
 }
+window.heartTalkHandleNativeGoogleIdToken=async function(idToken){
+ const b=document.getElementById("googleLoginBtn");
+ try{
+  if(!idToken)throw new Error("Google did not return an ID token.");
+  const {data,error}=await supabaseClient.auth.signInWithIdToken({provider:"google",token:idToken});
+  if(error)throw error;
+  if(data?.session)notify("Google login successful.");
+ }catch(e){
+  notify(e.message||"Google sign-in failed. Please try again.");
+  if(b){b.disabled=false;b.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}
+ }
+};
 const HEARTTALK_OTP_COOLDOWN_SECONDS=60;
 let heartTalkOtpCooldownTimer=null;
 function heartTalkOtpCooldownKey(email){return "hearttalk_email_otp_cooldown:"+email;}
