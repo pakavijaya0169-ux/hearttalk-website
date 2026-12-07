@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
                                 return;
                             }
                             GoogleIdTokenCredential googleCredential =
-                                    GoogleIdTokenCredential.createFrom(credential.getData());
+                                    GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
                             deliverGoogleIdToken(googleCredential.getIdToken());
                         } catch (Exception error) {
                             deliverGoogleSignInError("Could not read Google sign-in response.");
