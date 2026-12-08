@@ -927,6 +927,11 @@ function heartTalkInvokeWhenAvailable(name,args=[]){
  invoke();
 }
 function showView(name){
+ if(name==="home"&&currentUser&&window.heartTalkOnboardingComplete!==true){
+  enforceHeartTalkOnboarding();
+  notify("Please complete HeartTalk setup before opening Home.");
+  return;
+ }
  if(name==="admin"){if(!currentUser){notify("Please log in as admin.");openAuth();return;}window.location.href="./admin/index.html";return;}
  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
  const target=document.getElementById(name+"View");if(target)target.classList.add("active");
@@ -2230,15 +2235,49 @@ async function claimHeartTalkLoginBonus(){
   if(typeof loadWallet==="function")await loadWallet();
  }catch(e){console.error("HeartTalk login bonus claim failed:",e);notify("Login bonus could not be added yet. Please try again later.");}
 }
-let heartTalkPresenceTimer=null;async function heartTalkPresenceHeartbeat(){if(!currentUser)return;try{await supabaseClient.from("hearttalk_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString()},{onConflict:"user_id"});}catch(e){console.warn("Presence heartbeat:",e);}}function startHeartTalkPresence(){if(heartTalkPresenceTimer)clearInterval(heartTalkPresenceTimer);heartTalkPresenceHeartbeat();heartTalkPresenceTimer=setInterval(heartTalkPresenceHeartbeat,45000);}function stopHeartTalkPresence(){if(heartTalkPresenceTimer){clearInterval(heartTalkPresenceTimer);heartTalkPresenceTimer=null;}}window.addEventListener("beforeunload",stopHeartTalkPresence);supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateHeartTalkAuthButton(currentUser);if(currentUser){startHeartTalkWalletRealtime();setTimeout(syncHeartTalkNativePushToken,600);startHeartTalkPresence();loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));}if(_event==='SIGNED_IN')setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);else stopHeartTalkPresence();if(currentUser){if(_event==='SIGNED_IN')setTimeout(claimHeartTalkLoginBonus,500);if(document.getElementById("storeView")?.classList.contains("active"))loadHeartTalkStore();startIncomingCallPolling();setTimeout(processCashfreeReturn,700);setTimeout(syncHeartTalkPushAfterLogin,700)}else{document.getElementById("heartTalkPushPrompt")?.remove();if(incomingCallPollTimer)clearInterval(incomingCallPollTimer);incomingCallPollTimer=null;window.pendingIncomingCallId=null;stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show");cleanupCall(true)}});
+let heartTalkPresenceTimer=null;async function heartTalkPresenceHeartbeat(){if(!currentUser)return;try{await supabaseClient.from("hearttalk_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString()},{onConflict:"user_id"});}catch(e){console.warn("Presence heartbeat:",e);}}function startHeartTalkPresence(){if(heartTalkPresenceTimer)clearInterval(heartTalkPresenceTimer);heartTalkPresenceHeartbeat();heartTalkPresenceTimer=setInterval(heartTalkPresenceHeartbeat,45000);}function stopHeartTalkPresence(){if(heartTalkPresenceTimer){clearInterval(heartTalkPresenceTimer);heartTalkPresenceTimer=null;}}window.addEventListener("beforeunload",stopHeartTalkPresence);supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateHeartTalkAuthButton(currentUser);if(currentUser){startHeartTalkWalletRealtime();setTimeout(syncHeartTalkNativePushToken,600);startHeartTalkPresence();loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));}if(_event==='SIGNED_IN'){setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);setTimeout(()=>heartTalkInvokeWhenAvailable("enforceHeartTalkOnboarding"),1500);}else stopHeartTalkPresence();if(currentUser){if(_event==='SIGNED_IN')setTimeout(claimHeartTalkLoginBonus,500);if(document.getElementById("storeView")?.classList.contains("active"))loadHeartTalkStore();startIncomingCallPolling();setTimeout(processCashfreeReturn,700);setTimeout(syncHeartTalkPushAfterLogin,700)}else{document.getElementById("heartTalkPushPrompt")?.remove();if(incomingCallPollTimer)clearInterval(incomingCallPollTimer);incomingCallPollTimer=null;window.pendingIncomingCallId=null;stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show");cleanupCall(true)}});
 supabaseClient.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;updateHeartTalkAuthButton(currentUser);if(data.session){startHeartTalkPresence();authRequiredAtStartup=false;setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);document.body.classList.remove("auth-required");startIncomingCallPolling();document.getElementById("authTop").textContent="Log out";document.getElementById("authTop").onclick=logout;loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));await loadProfile();await loadDiscover();await enforceHeartTalkOnboarding();await processCashfreeReturn();setTimeout(syncHeartTalkPushAfterLogin,900)}else{authRequiredAtStartup=true;document.body.classList.add("auth-required");document.getElementById("authModal").classList.add("show");setAuthMethod("phone");const close=document.getElementById("authCloseBtn");if(close)close.style.display="none";}});
 </script>
 <script>
-async function enforceHeartTalkOnboarding(){if(!currentUser)return;try{const {data,error}=await supabaseClient.from("profiles").select("terms_accepted_at,preferred_language,gender").eq("id",currentUser.id).maybeSingle();if(error)throw error;if(!data?.terms_accepted_at){const cb=document.getElementById("heartTalkTermsCheckbox"),btn=document.getElementById("heartTalkAcceptTermsBtn");if(cb&&btn){cb.checked=false;btn.disabled=true;cb.onchange=()=>btn.disabled=!cb.checked;}document.getElementById("termsAcceptanceModal")?.classList.add("show");return;}if(!localStorage.getItem("hearttalk_language")){document.getElementById("languageModal")?.classList.add("show");return;}if(!["female","male"].includes(String(data?.gender||"").toLowerCase()))document.getElementById("genderOnboardingModal")?.classList.add("show");}catch(e){console.error("Onboarding gate failed",e);notify("Could not verify onboarding. Please refresh and try again.");}}
-async function acceptHeartTalkTerms(){if(!currentUser||!document.getElementById("heartTalkTermsCheckbox")?.checked)return;const btn=document.getElementById("heartTalkAcceptTermsBtn");btn.disabled=true;btn.textContent="Saving…";try{const {error}=await supabaseClient.from("profiles").update({terms_accepted_at:new Date().toISOString()}).eq("id",currentUser.id);if(error)throw error;document.getElementById("termsAcceptanceModal")?.classList.remove("show");if(!localStorage.getItem("hearttalk_language"))document.getElementById("languageModal")?.classList.add("show");else showView("home");}catch(e){console.error("Terms acceptance save failed",e);notify("Terms acceptance could not be saved. Please try again.");}finally{btn.disabled=!document.getElementById("heartTalkTermsCheckbox")?.checked;btn.textContent="Accept & Continue";}}
+window.heartTalkOnboardingComplete=false;
+async function enforceHeartTalkOnboarding(){
+ if(!currentUser)return false;
+ window.heartTalkOnboardingComplete=false;
+ try{
+  const {data,error}=await supabaseClient.from("profiles").select("terms_accepted_at,preferred_language,gender,age").eq("id",currentUser.id).maybeSingle();
+  if(error)throw error;
+  if(!data?.terms_accepted_at){
+   const cb=document.getElementById("heartTalkTermsCheckbox"),btn=document.getElementById("heartTalkAcceptTermsBtn");
+   if(cb&&btn){cb.checked=false;btn.disabled=true;cb.onchange=()=>btn.disabled=!cb.checked;}
+   document.getElementById("termsAcceptanceModal")?.classList.add("show");return false;
+  }
+  const savedLanguage=data.preferred_language||localStorage.getItem("hearttalk_language");
+  if(!savedLanguage){document.getElementById("languageModal")?.classList.add("show");return false;}
+  localStorage.setItem("hearttalk_language",savedLanguage);
+  if(!["female","male"].includes(String(data.gender||"").toLowerCase())){
+   document.getElementById("genderOnboardingModal")?.classList.add("show");return false;
+  }
+  if(String(data.gender).toLowerCase()==="female"){
+   if(Number(data.age)<18){notify("HeartTalk accounts must be 18 or older.");return false;}
+   ensureHostSelfiePrompt();
+   const {data:verification,error:verificationError}=await supabaseClient.from("female_user_verifications").select("status").eq("user_id",currentUser.id).maybeSingle();
+   if(verificationError)throw verificationError;
+   if(!["pending","approved"].includes(String(verification?.status||"").toLowerCase())){
+    const panel=document.getElementById("hostVerificationApplyPanel");
+    const status=document.getElementById("hostVerificationStatus");
+    if(status)status.textContent=verification?.status==="rejected"?"Previous selfie was rejected. Please submit a new 3-second video.":"Please give consent and record your 3-second live selfie.";
+    if(panel)panel.style.display="flex";
+    return false;
+   }
+  }
+  window.heartTalkOnboardingComplete=true;
+  return true;
+ }catch(e){console.error("Onboarding gate failed",e);notify("Could not verify onboarding. Please refresh and try again.");return false;}
+}
+async function acceptHeartTalkTerms(){if(!currentUser||!document.getElementById("heartTalkTermsCheckbox")?.checked)return;const btn=document.getElementById("heartTalkAcceptTermsBtn");btn.disabled=true;btn.textContent="Saving…";try{const {error}=await supabaseClient.from("profiles").update({terms_accepted_at:new Date().toISOString()}).eq("id",currentUser.id);if(error)throw error;document.getElementById("termsAcceptanceModal")?.classList.remove("show");await enforceHeartTalkOnboarding();}catch(e){console.error("Terms acceptance save failed",e);notify("Terms acceptance could not be saved. Please try again.");}finally{btn.disabled=!document.getElementById("heartTalkTermsCheckbox")?.checked;btn.textContent="Accept & Continue";}}
 document.addEventListener("DOMContentLoaded",()=>{if(!localStorage.getItem("hearttalk_language")&&currentUser)document.getElementById("languageModal")?.classList.add("show")});
-async function chooseHeartTalkLanguage(lang){localStorage.setItem("hearttalk_language",lang);document.getElementById("languageModal")?.classList.remove("show");const label=document.getElementById("profileLanguageLabel");if(label)label.textContent=lang+" selected";if(currentUser){const {error}=await supabaseClient.from("profiles").update({preferred_language:lang}).eq("id",currentUser.id);if(error){console.error("Language sync failed",error);notify("Language saved on this device, but account sync failed.");return}const profile=await supabaseClient.from("profiles").select("gender").eq("id",currentUser.id).maybeSingle();if(profile.error){console.error("Gender onboarding check failed",profile.error);notify("Language saved. Please refresh to continue setup.");return}if(!["female","male"].includes(String(profile.data?.gender||"").toLowerCase()))document.getElementById("genderOnboardingModal")?.classList.add("show");}notify("Language saved: "+lang)}
-async function chooseHeartTalkGender(gender){if(!currentUser||!["female","male"].includes(gender))return;const modal=document.getElementById("genderOnboardingModal"),buttons=modal?.querySelectorAll("button");buttons?.forEach(b=>b.disabled=true);try{const {error}=await supabaseClient.from("profiles").upsert({id:currentUser.id,gender},{onConflict:"id"});if(error)throw error;modal?.classList.remove("show");notify("Gender saved.");if(gender==="female")setTimeout(promptHostSelfieAfterLogin,250);}catch(e){console.error("Gender save failed",e);notify("Could not save gender. Please try again.");buttons?.forEach(b=>b.disabled=false);}}
+async function chooseHeartTalkLanguage(lang){if(!["Telugu","Hindi","Tamil","English","Kannada","Malayalam"].includes(lang))return;localStorage.setItem("hearttalk_language",lang);const label=document.getElementById("profileLanguageLabel");if(label)label.textContent=lang+" selected";if(currentUser){const {error}=await supabaseClient.from("profiles").update({preferred_language:lang}).eq("id",currentUser.id);if(error){console.error("Language sync failed",error);notify("Language could not be saved to your account. Please try again.");return}document.getElementById("languageModal")?.classList.remove("show");await enforceHeartTalkOnboarding();}else{document.getElementById("languageModal")?.classList.remove("show");}notify("Language saved: "+lang)}
+async function chooseHeartTalkGender(gender){if(!currentUser||!["female","male"].includes(gender))return;const modal=document.getElementById("genderOnboardingModal"),buttons=modal?.querySelectorAll("button");buttons?.forEach(b=>b.disabled=true);try{const {error}=await supabaseClient.from("profiles").upsert({id:currentUser.id,gender},{onConflict:"id"});if(error)throw error;modal?.classList.remove("show");notify("Gender saved.");if(gender==="female"){await promptHostSelfieAfterLogin();}else{window.heartTalkOnboardingComplete=true;showView("home");}}catch(e){console.error("Gender save failed",e);notify("Could not save gender. Please try again.");buttons?.forEach(b=>b.disabled=false);}}
 document.addEventListener("DOMContentLoaded",()=>{const label=document.getElementById("profileLanguageLabel");if(label)label.textContent=(localStorage.getItem("hearttalk_language")||"Choose your language")});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service worker",e)))}
@@ -2275,8 +2314,8 @@ async function promptHostSelfieAfterLogin(){
  const {data:verification,error:verificationError}=await supabaseClient.from("female_user_verifications").select("status,review_note").eq("user_id",currentUser.id).maybeSingle();
  const status=document.getElementById("hostVerificationStatus");
  if(verificationError){if(status)status.textContent="Verification setup is not available yet. Please try again later.";notify("Female verification setup is pending. Please contact support.");return;}
- if(verification?.status==="approved"){if(status)status.textContent="✓ Selfie approved. Host access is enabled.";return;}
- if(verification?.status==="pending"){if(status)status.textContent="✓ Selfie submitted. Normal User access is active. Host access is waiting for Admin approval.";return;}
+ if(verification?.status==="approved"){if(status)status.textContent="✓ Selfie approved. Host access is enabled.";window.heartTalkOnboardingComplete=true;showView("home");return;}
+ if(verification?.status==="pending"){if(status)status.textContent="✓ Selfie submitted. Normal User access is active. Host access is waiting for Admin approval.";window.heartTalkOnboardingComplete=true;showView("home");return;}
  if(status)status.textContent=verification?.status==="rejected"?"Previous selfie was rejected. "+(verification.review_note||"Please submit a new 3-second video."):"Please give consent and record your 3-second live selfie.";
  panel.style.display="flex";
 }
@@ -2327,6 +2366,8 @@ async function startHeartTalkHostVerification(){
   status.textContent="✓ Selfie submitted. Normal User access is active; Host access is waiting for Admin approval.";
   notify("3-second selfie submitted. You can use your normal User account now.");
   document.getElementById("hostVerificationApplyPanel").style.display="none";
+  window.heartTalkOnboardingComplete=true;
+  showView("home");
  }catch(e){
   if(hostSelfieStream){hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null}
   video.srcObject=null;video.style.display="none";status.textContent=e.message||"Submission failed.";notify(e.message||"Selfie submission failed.");
