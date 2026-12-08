@@ -12,7 +12,20 @@
           "package_name": "com.hearttalk.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "125077497164-gjvjik2g5ea41q33l3p4khv8b60s62it.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hearttalk.app",
+            "certificate_hash": "74d67756cec926359aabdc6059ad26f81701bff9"
+          }
+        },
+        {
+          "client_id": "125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDY02M77n3_pHcaxu2myFV5Xto2rgbsKLs"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
