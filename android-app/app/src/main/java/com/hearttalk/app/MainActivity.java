@@ -206,13 +206,17 @@ public class MainActivity extends Activity {
                         }
                     }
                     @Override public void onError(GetCredentialException error) {
-                        // If the button flow finds no matching credential, offer all Google
-                        // accounts on the device instead of stopping at "No credentials".
-                        if (allowAccountFallback && error instanceof NoCredentialException) {
+                        android.util.Log.w("HeartTalk", "Google button credential flow failed: "
+                                + error.getClass().getSimpleName() + ": " + error.getMessage());
+                        // Some devices return an account re-authentication error from the
+                        // explicit Sign in with Google option. Retry once with the standard
+                        // Google ID option and show all device accounts.
+                        if (allowAccountFallback) {
                             GetGoogleIdOption allAccountsOption =
                                     new GetGoogleIdOption.Builder()
                                             .setServerClientId(GOOGLE_WEB_CLIENT_ID)
                                             .setFilterByAuthorizedAccounts(false)
+                                            .setAutoSelectEnabled(false)
                                             .build();
                             GetCredentialRequest fallbackRequest = new GetCredentialRequest.Builder()
                                     .addCredentialOption(allAccountsOption)
@@ -220,9 +224,13 @@ public class MainActivity extends Activity {
                             requestGoogleCredential(fallbackRequest, false);
                             return;
                         }
-                        deliverGoogleSignInError(error.getMessage() == null
-                                ? "Google sign-in was cancelled or unavailable."
-                                : error.getMessage());
+                        android.util.Log.e("HeartTalk", "Google account fallback failed: "
+                                + error.getClass().getSimpleName() + ": " + error.getMessage());
+                        deliverGoogleSignInError("Google sign-in failed: "
+                                + (error.getMessage() == null
+                                ? error.getClass().getSimpleName()
+                                : error.getMessage())
+                                + ". Please update Google Play services and try again.");
                     }
                 });
     }
