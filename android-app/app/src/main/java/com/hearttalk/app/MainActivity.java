@@ -542,23 +542,39 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == GOOGLE_SIGN_IN_REQUEST) {
-            if (resultCode == RESULT_OK && data != null) {
+            android.util.Log.i("HeartTalk", "Google sign-in activity resultCode=" + resultCode
+                    + ", dataPresent=" + (data != null));
+            if (data != null) {
                 try {
+                    // Google Play services can return RESULT_CANCELED while still
+                    // including the real ApiException status in the result Intent.
+                    // Always inspect the Intent before classifying the action as cancelled.
                     GoogleSignInAccount account = GoogleSignIn.getSignedInAccountFromIntent(data)
                             .getResult(ApiException.class);
                     if (account != null && account.getIdToken() != null) {
                         deliverGoogleIdToken(account.getIdToken());
                     } else {
-                        deliverGoogleSignInError("Google did not return an ID token. Verify the Web OAuth Client ID.");
+                        android.util.Log.e("HeartTalk", "Google sign-in returned no ID token; resultCode="
+                                + resultCode);
+                        deliverGoogleSignInError("Google sign-in returned no ID token. Verify the Web OAuth Client ID.");
                     }
                 } catch (ApiException error) {
-                    android.util.Log.e("HeartTalk", "Legacy Google sign-in failed: status="
-                            + error.getStatusCode() + ", message=" + error.getMessage(), error);
-                    deliverGoogleSignInError("Google sign-in failed (code "
-                            + error.getStatusCode() + "). Check OAuth configuration and try again.");
+                    android.util.Log.e("HeartTalk", "Google sign-in ApiException status="
+                            + error.getStatusCode() + ", resultCode=" + resultCode
+                            + ", message=" + error.getMessage(), error);
+                    deliverGoogleSignInError("Google sign-in error code "
+                            + error.getStatusCode() + ". Please share this code.");
+                } catch (Exception error) {
+                    android.util.Log.e("HeartTalk", "Could not parse Google sign-in result; resultCode="
+                            + resultCode, error);
+                    deliverGoogleSignInError("Could not read Google sign-in result. Please try again.");
                 }
             } else {
-                deliverGoogleSignInError("Google sign-in was cancelled.");
+                android.util.Log.e("HeartTalk", "Google sign-in returned no result Intent; resultCode="
+                        + resultCode);
+                deliverGoogleSignInError(resultCode == RESULT_CANCELED
+                        ? "Google sign-in was cancelled before a result was returned."
+                        : "Google sign-in failed without a result. Please try again.");
             }
             return;
         }
