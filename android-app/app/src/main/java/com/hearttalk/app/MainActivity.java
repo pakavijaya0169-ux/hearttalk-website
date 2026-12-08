@@ -168,13 +168,15 @@ public class MainActivity extends Activity {
 
     private void startNativeGoogleSignIn() {
         if (!isTrustedHeartTalkPage()) return;
-        // The user explicitly tapped Continue with Google. Use Google's explicit
-        // sign-in option immediately so the account chooser is shown instead of
-        // first querying only previously authorized/saved credentials.
-        GetSignInWithGoogleOption signInOption =
-                new GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID).build();
+        // Show all Google accounts available on this Android device, not only
+        // accounts that previously authorized HeartTalk.
+        GetGoogleIdOption googleIdOption = new GetGoogleIdOption.Builder()
+                .setServerClientId(GOOGLE_WEB_CLIENT_ID)
+                .setFilterByAuthorizedAccounts(false)
+                .setAutoSelectEnabled(false)
+                .build();
         GetCredentialRequest request = new GetCredentialRequest.Builder()
-                .addCredentialOption(signInOption)
+                .addCredentialOption(googleIdOption)
                 .build();
         requestGoogleCredential(request);
     }
