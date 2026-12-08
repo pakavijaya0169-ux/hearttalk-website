@@ -180,6 +180,10 @@ public class MainActivity extends Activity {
     }
 
     private void requestGoogleCredential(GetCredentialRequest request) {
+        requestGoogleCredential(request, true);
+    }
+
+    private void requestGoogleCredential(GetCredentialRequest request, boolean allowAccountFallback) {
         CancellationSignal cancellationSignal = new CancellationSignal();
         Executor executor = androidx.core.content.ContextCompat.getMainExecutor(this);
         credentialManager.getCredentialAsync(
@@ -202,6 +206,20 @@ public class MainActivity extends Activity {
                         }
                     }
                     @Override public void onError(GetCredentialException error) {
+                        // If the button flow finds no matching credential, offer all Google
+                        // accounts on the device instead of stopping at "No credentials".
+                        if (allowAccountFallback && error instanceof NoCredentialException) {
+                            GetGoogleIdOption allAccountsOption =
+                                    new GetGoogleIdOption.Builder()
+                                            .setServerClientId(GOOGLE_WEB_CLIENT_ID)
+                                            .setFilterByAuthorizedAccounts(false)
+                                            .build();
+                            GetCredentialRequest fallbackRequest = new GetCredentialRequest.Builder()
+                                    .addCredentialOption(allAccountsOption)
+                                    .build();
+                            requestGoogleCredential(fallbackRequest, false);
+                            return;
+                        }
                         deliverGoogleSignInError(error.getMessage() == null
                                 ? "Google sign-in was cancelled or unavailable."
                                 : error.getMessage());
