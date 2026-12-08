@@ -2314,8 +2314,8 @@ async function promptHostSelfieAfterLogin(){
  const {data:verification,error:verificationError}=await supabaseClient.from("female_user_verifications").select("status,review_note").eq("user_id",currentUser.id).maybeSingle();
  const status=document.getElementById("hostVerificationStatus");
  if(verificationError){if(status)status.textContent="Verification setup is not available yet. Please try again later.";notify("Female verification setup is pending. Please contact support.");return;}
- if(verification?.status==="approved"){if(status)status.textContent="✓ Selfie approved. Host access is enabled.";window.heartTalkOnboardingComplete=true;showView("home");return;}
- if(verification?.status==="pending"){if(status)status.textContent="✓ Selfie submitted. Normal User access is active. Host access is waiting for Admin approval.";window.heartTalkOnboardingComplete=true;showView("home");return;}
+ if(verification?.status==="approved"){if(status)status.textContent="✓ Selfie approved. Host access is enabled.";await enforceHeartTalkOnboarding();return;}
+ if(verification?.status==="pending"){if(status)status.textContent="✓ Selfie submitted. Normal User access is active. Host access is waiting for Admin approval.";await enforceHeartTalkOnboarding();return;}
  if(status)status.textContent=verification?.status==="rejected"?"Previous selfie was rejected. "+(verification.review_note||"Please submit a new 3-second video."):"Please give consent and record your 3-second live selfie.";
  panel.style.display="flex";
 }
