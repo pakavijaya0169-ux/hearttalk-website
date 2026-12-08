@@ -21,6 +21,11 @@ import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
 import android.util.Rational;
 import android.util.Base64;
 import android.os.Build;
@@ -50,6 +55,7 @@ public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 73;
     private static final int MEDIA_PERMISSION_REQUEST = 71;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 72;
+    private static final int GOOGLE_SIGN_IN_REQUEST = 74;
     private static final String GOOGLE_WEB_CLIENT_ID = "125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com";
     private CredentialManager credentialManager;
     private final String appUrl = "https://pakavijaya0169-ux.github.io/hearttalk-website/";
@@ -226,13 +232,25 @@ public class MainActivity extends Activity {
                         }
                         android.util.Log.e("HeartTalk", "Google account fallback failed: "
                                 + error.getClass().getSimpleName() + ": " + error.getMessage());
-                        deliverGoogleSignInError("Google sign-in failed: "
-                                + (error.getMessage() == null
-                                ? error.getClass().getSimpleName()
-                                : error.getMessage())
-                                + ". Please update Google Play services and try again.");
+                        // Last-resort account chooser for devices where Credential Manager
+                        // reports that no credentials are available.
+                        startLegacyGoogleSignIn();
                     }
                 });
+    }
+
+    private void startLegacyGoogleSignIn() {
+        try {
+            GoogleSignInOptions options = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                    .requestEmail()
+                    .requestIdToken(GOOGLE_WEB_CLIENT_ID)
+                    .build();
+            GoogleSignInClient client = GoogleSignIn.getClient(this, options);
+            startActivityForResult(client.getSignInIntent(), GOOGLE_SIGN_IN_REQUEST);
+        } catch (Exception error) {
+            android.util.Log.e("HeartTalk", "Could not launch legacy Google account chooser", error);
+            deliverGoogleSignInError("Google account chooser could not open. Check Google Play services and try again.");
+        }
     }
 
     private void deliverGoogleIdToken(String idToken) {
@@ -523,6 +541,27 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == GOOGLE_SIGN_IN_REQUEST) {
+            if (resultCode == RESULT_OK && data != null) {
+                try {
+                    GoogleSignInAccount account = GoogleSignIn.getSignedInAccountFromIntent(data)
+                            .getResult(ApiException.class);
+                    if (account != null && account.getIdToken() != null) {
+                        deliverGoogleIdToken(account.getIdToken());
+                    } else {
+                        deliverGoogleSignInError("Google did not return an ID token. Verify the Web OAuth Client ID.");
+                    }
+                } catch (ApiException error) {
+                    android.util.Log.e("HeartTalk", "Legacy Google sign-in failed: status="
+                            + error.getStatusCode() + ", message=" + error.getMessage(), error);
+                    deliverGoogleSignInError("Google sign-in failed (code "
+                            + error.getStatusCode() + "). Check OAuth configuration and try again.");
+                }
+            } else {
+                deliverGoogleSignInError("Google sign-in was cancelled.");
+            }
+            return;
+        }
         if (requestCode == FILE_CHOOSER_REQUEST) {
             if (fileChooserCallback != null) {
                 Uri[] results = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
