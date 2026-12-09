@@ -1182,7 +1182,15 @@ window.heartTalkHandleNativeGoogleIdToken=async function(idToken){
   if(!idToken)throw new Error("Google did not return an ID token.");
   const {data,error}=await supabaseClient.auth.signInWithIdToken({provider:"google",token:idToken});
   if(error)throw error;
-  if(data?.session)notify("Google login successful.");
+  if(data?.session){
+   currentUser=data.session.user;authRequiredAtStartup=false;document.body.classList.remove("auth-required");
+   document.getElementById("authCloseBtn")?.style.removeProperty("display");
+   document.getElementById("authModal")?.classList.remove("show");
+   updateHeartTalkAuthButton(currentUser);
+   if(b){b.disabled=false;b.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}
+   notify("Google login successful.");
+   await loadProfile();await loadDiscover();await enforceHeartTalkOnboarding();
+  }
  }catch(e){
   notify(e.message||"Google sign-in failed. Please try again.");
   if(b){b.disabled=false;b.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}
