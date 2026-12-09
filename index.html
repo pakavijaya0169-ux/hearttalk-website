@@ -797,9 +797,10 @@ p{color:#77747e}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <script>
+let authMode="signup", currentUser=null, pendingEmail="", discoverUsers=[], activeChatUser=null, messageChannel=null;
 const SUPABASE_URL = "https://dognojmymhlaewrjqswz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e9ugpv_1hT1kSOCHpLWk2w_lB-ccMJk";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -885,7 +886,7 @@ async function syncHeartTalkPushAfterLogin(){
  }
  showHeartTalkPushPrompt();
 }
-let authMode="signup", currentUser=null, discoverUsers=[], activeChatUser=null, messageChannel=null;
+// Shared auth state is initialized before any startup callbacks can access it.
 window.__heartTalkNativeFcmToken=window.__heartTalkNativeFcmToken||null;
 window.heartTalkRegisterNativeFcmToken=function(token){window.__heartTalkNativeFcmToken=token;if(currentUser)registerHeartTalkNativePushToken(token).catch(e=>console.warn('Native push token registration:',e));};
 async function registerHeartTalkNativePushToken(token){if(!currentUser||!token)return false;const {error}=await supabaseClient.from('hearttalk_push_tokens').upsert({user_id:currentUser.id,fcm_token:token,platform:'android',enabled:true,updated_at:new Date().toISOString()},{onConflict:'fcm_token'});if(error)throw error;return true;}
@@ -1161,7 +1162,7 @@ async function loadWallet(){
 function updateHeartTalkAuthButton(user=currentUser){const b=document.getElementById("authTop");if(!b)return;if(user){b.textContent="Log out";b.setAttribute("aria-label","Log out of HeartTalk");b.onclick=logout;}else{b.textContent="Login / Sign Up";b.setAttribute("aria-label","Login or sign up");b.onclick=openAuth;}}
 function openAuth(){document.getElementById("authModal").classList.add("show")}
 window.addEventListener("DOMContentLoaded",()=>{loadOfferBanners();});
-let pendingEmail="";
+// pendingEmail is initialized with the shared auth state above.
 async function signInWithGoogle(){
  const b=document.getElementById("googleLoginBtn");
  if(b){b.disabled=true;b.textContent="Connecting to Google..."}
