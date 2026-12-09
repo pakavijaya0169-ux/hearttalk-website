@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#3A1038"><link rel="manifest" href="./manifest.json">
 <title>HeartTalk — Meet. Connect. Belong.</title>
+<script>/* Shared state must exist before async libraries and event handlers. */var currentUser=null;var pendingEmail="";var supabaseClient=null;</script>
 <style>
 :root{--bg:#100817;--panel:#21132d;--panel2:#30183f;--line:#71356e;--text:#fff5ff;--muted:#d7b9e5;--pink:#ff4fa3;--purple:#a855f7;--green:#48e69a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif;padding-bottom:82px}button,input,textarea{font:inherit}button{cursor:pointer}
@@ -466,7 +467,8 @@ p{color:#77747e}
 #discoverGrid.connect-grid::-webkit-scrollbar{height:6px;}
 #discoverGrid.connect-grid::-webkit-scrollbar-thumb{background:#e6b6d4;border-radius:20px;}
 @media(max-width:650px){#discoverGrid.connect-grid{gap:11px;}#discoverGrid.connect-grid>*{flex-basis:215px;}}
-</style><style>.live-gift-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;margin:8px 0;border:1px solid #f1c4dd;border-radius:12px;background:#fff7fc}.live-gift-bar button{border:1px solid #e8b4d2;background:#fff;border-radius:999px;padding:8px 12px;color:#4b1840;font-weight:700}.live-gift-feed{position:relative;display:flex;flex-direction:column;gap:6px;max-height:110px;overflow:auto}.live-gift-feed .gift-toast{background:#fff0fa;border:1px solid #efc1dc;border-radius:10px;padding:8px 10px;font-weight:700;color:#7d235d;animation:giftpop .2s ease}@keyframes giftpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:520px){.live-gift-bar{gap:5px}.live-gift-bar button{padding:7px 9px;font-size:12px}}</style></head>
+</style><style>.live-gift-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px;margin:8px 0;border:1px solid #f1c4dd;border-radius:12px;background:#fff7fc}.live-gift-bar button{border:1px solid #e8b4d2;background:#fff;border-radius:999px;padding:8px 12px;color:#4b1840;font-weight:700}.live-gift-feed{position:relative;display:flex;flex-direction:column;gap:6px;max-height:110px;overflow:auto}.live-gift-feed .gift-toast{background:#fff0fa;border:1px solid #efc1dc;border-radius:10px;padding:8px 10px;font-weight:700;color:#7d235d;animation:giftpop .2s ease}@keyframes giftpop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(max-width:520px){.live-gift-bar{gap:5px}.live-gift-bar button{padding:7px 9px;font-size:12px}}</style><style id="hearttalk-accessibility-baseline">button,a[role="button"],input,select,textarea{min-height:48px}button{touch-action:manipulation}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7a35c9;outline-offset:2px}</style>
+</head>
 <body>
 <header><div class="brand"><span class="heart">♥</span>HeartTalk</div><div style="display:flex;align-items:center;gap:9px"><button class="secondary" id="installAppBtn" type="button" style="display:none;padding:8px 12px">⬇ Install</button><button class="secondary" id="homeCoinButton" onclick="showView('wallet')" style="padding:8px 12px">🪙 <span id="coinBalance">0</span></button><button class="secondary" id="authTop" onclick="openAuth()">Login / Sign Up</button></div></header>
 <main>
@@ -797,13 +799,14 @@ p{color:#77747e}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
 <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.87.0/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <script>
-let authMode="signup", currentUser=null, pendingEmail="", discoverUsers=[], activeChatUser=null, messageChannel=null;
+let authMode="signup", discoverUsers=[], activeChatUser=null, messageChannel=null;
 const SUPABASE_URL = "https://dognojmymhlaewrjqswz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e9ugpv_1hT1kSOCHpLWk2w_lB-ccMJk";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+if(!window.supabase||typeof window.supabase.createClient!=="function"){throw new Error("Supabase SDK failed to load. Check network access and refresh HeartTalk.");}
+supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const HEARTTALK_FIREBASE_CONFIG = {
   apiKey: "AIzaSyDV4iEnxAIAKejGhAKMvXDrqvPPr4LCKas",
   authDomain: "hearttalk0169.firebaseapp.com",
