@@ -850,8 +850,9 @@ async function registerHeartTalkPushToken(){
  const registration=await navigator.serviceWorker.register("./sw.js");
  const token=await heartTalkFirebaseMessaging.getToken({vapidKey:HEARTTALK_VAPID_PUBLIC_KEY,serviceWorkerRegistration:registration});
  if(!token)throw new Error("FCM token రాలేదు. HTTPS మరియు VAPID key verify చేయాలి.");
- const {error}=await supabaseClient.from("hearttalk_push_tokens").upsert({user_id:currentUser.id,fcm_token:token,platform:"web",enabled:true,updated_at:new Date().toISOString()},{onConflict:"fcm_token"});
+ const {data,error}=await supabaseClient.functions.invoke("register-hearttalk-push-token",{body:{fcm_token:token,platform:"web"}});
  if(error)throw error;
+ if(!data?.ok)throw new Error(data?.error||"Push token registration failed.");
  return true;
 }
 async function enableHeartTalkNotifications(){
