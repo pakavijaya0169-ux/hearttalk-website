@@ -757,10 +757,10 @@ p{color:#77747e}
  <button class="primary" id="hostPayoutRequestBtn" type="button" onclick="requestHostPayout()" disabled>Request Manual QR Withdrawal</button>
  <div id="hostPayoutRequests" style="margin-top:14px"></div>
  <h4>Host earnings history</h4><div id="hostEarningsHistory" class="muted">Loading…</div>
- <div class="panel" id="cashfreeHostPayoutPanel" hidden style="display:none;margin-top:18px;border:1px solid #8b5cf6">
-  <div class="section-kicker">CASHFREE PAYOUTS · SANDBOX</div>
-  <h3>⚡ Cashfree Host Withdrawal</h3>
-  <p class="muted small">Separate Cashfree payout request. Minimum ₹500. Sandbox testing only; no production payout is enabled. Existing Manual UPI withdrawal remains available above.</p>
+ <div class="panel" id="cashfreeHostPayoutPanel" hidden aria-hidden="true" style="display:none;margin-top:18px;border:1px solid #8b5cf6">
+  <div class="section-kicker">DISABLED · MANUAL UPI ONLY</div>
+  <h3>Cashfree Host Payouts Disabled</h3>
+  <p class="muted small">HeartTalk does not use Cashfree Payouts. Host withdrawals are processed through the approved Manual UPI QR workflow above.</p>
   <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
    <div class="panel"><small class="muted">Cash available</small><b id="cashfreeHostAvailable" style="display:block;font-size:22px">₹0.00</b></div>
    <div class="panel"><small class="muted">Minimum withdrawal</small><b style="display:block;font-size:22px">₹500</b></div>
@@ -895,7 +895,7 @@ window.heartTalkRegisterNativeFcmToken=function(token){window.__heartTalkNativeF
 async function registerHeartTalkNativePushToken(token){if(!currentUser||!token)return false;const {error}=await supabaseClient.from('hearttalk_push_tokens').upsert({user_id:currentUser.id,fcm_token:token,platform:'android',enabled:true,updated_at:new Date().toISOString()},{onConflict:'fcm_token'});if(error)throw error;return true;}
 async function syncHeartTalkNativePushToken(){if(currentUser&&window.__heartTalkNativeFcmToken){try{await registerHeartTalkNativePushToken(window.__heartTalkNativeFcmToken);}catch(e){console.warn('Native FCM sync failed:',e);}}}
 async function loadOfferBanners(){const ids=['homeOfferBanners','walletOfferBanners'];const nodes=ids.map(id=>document.getElementById(id)).filter(Boolean);if(!nodes.length)return;const {data,error}=await supabaseClient.rpc('get_active_hearttalk_offers');if(error){console.error('HeartTalk offers:',error);nodes.forEach(n=>{n.style.display='none';n.innerHTML='';});return;}const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const html=(Array.isArray(data)?data:[]).map(o=>{const type=String(o.offer_type||'special offer').replace(/_/g,' ');const value=o.value==null?'':Number(o.value).toLocaleString();const reward=type==='bonus coins'&&value?value+' bonus coins':value?value+' '+type:type;return '<div class="ht-offer-content"><strong>🎁 '+esc(o.title)+'</strong><p>'+esc(o.description||'A special HeartTalk offer is waiting for you.')+'</p>'+(reward?'<span class="ht-offer-reward">✨ '+esc(reward)+'</span>':'')+'<button type="button" class="ht-offer-open" onclick="openOfferStore(event)">View offer in Store →</button></div>';}).join('');nodes.forEach(n=>{n.innerHTML=html;n.style.display=html?'block':'none';});}
-function openOfferStore(event){if(event){event.preventDefault();event.stopPropagation();}document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));const target=document.getElementById("walletView");if(target)target.classList.add("active");document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view==="home"));try{loadWallet();loadHostEarnings();loadOfferBanners();}catch(e){console.error("Could not load wallet:",e);}window.scrollTo({top:0,behavior:"smooth"});requestAnimationFrame(()=>{const packages=document.getElementById("hearttalkCoinPackages");if(packages)packages.scrollIntoView({behavior:"smooth",block:"start"});else notify("Wallet opened, but coin packages are not available.");});}
+function openOfferStore(event){if(event){event.preventDefault();event.stopPropagation();}document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));const target=document.getElementById("walletView");if(target)target.classList.add("active");document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view==="home"));try{loadWallet();heartTalkInvokeWhenAvailable("loadHostEarnings");loadOfferBanners();}catch(e){console.error("Could not load wallet:",e);}window.scrollTo({top:0,behavior:"smooth"});requestAnimationFrame(()=>{const packages=document.getElementById("hearttalkCoinPackages");if(packages)packages.scrollIntoView({behavior:"smooth",block:"start"});else notify("Wallet opened, but coin packages are not available.");});}
 function notify(s){const t=document.getElementById("toast");t.textContent=s;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",3200)}
 function heartTalkStoreConfirm(title,message){
  return new Promise(resolve=>{
@@ -942,7 +942,7 @@ function showView(name){
  document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  const coinButton=document.getElementById("homeCoinButton");if(coinButton)coinButton.style.display=name==="home"?"inline-flex":"none";
  window.scrollTo({top:0,behavior:"smooth"});
- if(name==="store")loadHeartTalkStore();if(name==="discover")loadDiscover();if(name==="chat")loadConversations();if(name==="profile")loadProfile();if(name==="forums"){heartTalkInvokeWhenAvailable("loadForumFeed");heartTalkInvokeWhenAvailable("loadForumGroups");}if(name==="wallet"){loadWallet();loadHostEarnings();heartTalkInvokeWhenAvailable("loadHostVerificationStatus");loadOfferBanners();}if(name==="home"){loadOfferBanners();loadHomeHosts();}if(name==="admin")loadAdminDashboard();
+ if(name==="store")loadHeartTalkStore();if(name==="discover")loadDiscover();if(name==="chat")loadConversations();if(name==="profile")loadProfile();if(name==="forums"){heartTalkInvokeWhenAvailable("loadForumFeed");heartTalkInvokeWhenAvailable("loadForumGroups");}if(name==="wallet"){loadWallet();heartTalkInvokeWhenAvailable("loadHostEarnings");heartTalkInvokeWhenAvailable("loadHostVerificationStatus");loadOfferBanners();}if(name==="home"){loadOfferBanners();loadHomeHosts();}if(name==="admin")loadAdminDashboard();
  if(!currentUser && ["discover","chat","profile"].includes(name)){notify("Please log in to use this feature.");openAuth();}
 }
 const HEARTTALK_UPI_ID="pakavijaya0169-4@oksbi";
@@ -2794,89 +2794,23 @@ async function requestHostPayout(){
  notify("Manual withdrawal requested. After Admin approval, use Share / Download QR to send the amount-specific QR only with HeartTalk Support/Admin. Support must pay once and send the successful UTR.");await loadHostEarnings();
  }catch(e){if(status)status.textContent=e.message||"Withdrawal request could not be submitted.";notify(e.message||"Withdrawal request failed.");if(button)button.disabled=false;}
 }
+// Cashfree Payouts are permanently disabled for HeartTalk Hosts.
+// Keep these legacy entry points as safe no-ops so stale UI or old callers cannot initiate them.
 function toggleCashfreeHostPayoutMethod(){
- const method=document.getElementById("cashfreeHostPayoutMethod")?.value||"upi";
- const upi=document.getElementById("cashfreeHostUpiFields"),bank=document.getElementById("cashfreeHostBankFields");
- if(upi)upi.style.display=method==="upi"?"block":"none";
- if(bank)bank.style.display=method==="bank"?"block":"none";
+ const panel=document.getElementById("cashfreeHostPayoutPanel");
+ if(panel){panel.hidden=true;panel.style.display="none";}
 }
 async function requestCashfreeHostPayout(){
- const amount=Number(document.getElementById("cashfreeHostPayoutAmount")?.value||0);
- const method=document.getElementById("cashfreeHostPayoutMethod")?.value||"upi";
- const upi=document.getElementById("cashfreeHostUpi")?.value.trim()||"";
- const holder=document.getElementById("cashfreeHostHolder")?.value.trim()||"";
- const account=document.getElementById("cashfreeHostBankAccount")?.value.trim()||"";
- const ifsc=document.getElementById("cashfreeHostBankIfsc")?.value.trim().toUpperCase()||"";
- const status=document.getElementById("cashfreeHostPayoutStatus");
- const button=document.getElementById("cashfreeHostPayoutRequestBtn");
- if(!currentUser){notify("Please log in first.");return}
- if(!Number.isInteger(amount)||amount<500){notify("Minimum Cashfree withdrawal is ₹500.");return}
- if(!holder){notify("Enter account holder name.");return}
- if(method==="upi"&&!/^[a-z0-9._-]{2,256}@[a-z][a-z0-9]{1,20}$/i.test(upi)){notify("Enter a valid UPI ID.");return}
- if(method==="bank"&&(!/^[0-9]{6,34}$/.test(account)||!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc))){notify("Enter valid bank account number and IFSC.");return}
- if(button)button.disabled=true;
- if(status)status.textContent="Submitting Cashfree Sandbox withdrawal request…";
- try{
-  const {data,error}=await supabaseClient.rpc("hearttalk_request_cashfree_payout",{
-   p_amount_paise:Math.round(amount*100),
-   p_payout_method:method,
-   p_upi_id:method==="upi"?upi:null,
-   p_account_holder_name:holder,
-   p_bank_account_number:method==="bank"?account:null,
-   p_bank_ifsc:method==="bank"?ifsc:null,
-   p_idempotency_key:crypto.randomUUID()
-  });
-  if(error)throw error;
-  document.getElementById("cashfreeHostPayoutAmount").value="";
-  document.getElementById("cashfreeHostUpi").value="";
-  document.getElementById("cashfreeHostBankAccount").value="";
-  document.getElementById("cashfreeHostBankIfsc").value="";
-  document.getElementById("cashfreeHostHolder").value="";
-  notify("Cashfree withdrawal request submitted. Admin approval is required before a Sandbox transfer can be initiated.");
-  await loadCashfreeHostPayouts();
-  await loadHostEarnings();
- }catch(e){
-  if(status)status.textContent=e.message||"Cashfree withdrawal request failed.";
-  notify(e.message||"Cashfree withdrawal request failed.");
-  await loadCashfreeHostPayouts();
- }finally{
-  if(button)button.disabled=false;
- }
+ const panel=document.getElementById("cashfreeHostPayoutPanel");
+ if(panel){panel.hidden=true;panel.style.display="none";}
+ notify("Cashfree Host Payouts are disabled. Host withdrawals use Manual UPI only.");
 }
 async function loadCashfreeHostPayouts(){
- const box=document.getElementById("cashfreeHostPayoutRequests");
+ const panel=document.getElementById("cashfreeHostPayoutPanel");
+ if(panel){panel.hidden=true;panel.style.display="none";}
  const button=document.getElementById("cashfreeHostPayoutRequestBtn");
- const status=document.getElementById("cashfreeHostPayoutStatus");
- if(!box||!status)return;
- if(!currentUser){box.textContent="Log in to view Cashfree withdrawal requests.";if(button)button.disabled=true;return}
- status.textContent="Loading Cashfree withdrawal requests…";
- const {data,error}=await supabaseClient.rpc("hearttalk_get_cashfree_payouts");
- if(error){
-  status.textContent="Cashfree payout setup unavailable: "+(error.message||"Please try again.");
-  box.textContent="Cashfree withdrawal history could not be loaded.";
-  if(button)button.disabled=true;
-  return;
- }
- const available=Number(data?.available_amount_paise||0);
- const availableEl=document.getElementById("cashfreeHostAvailable");
- if(availableEl)availableEl.textContent="₹"+(available/100).toFixed(2);
- const rows=Array.isArray(data?.requests)?data.requests:[];
- const active=rows.some(x=>["pending","approved","processing"].includes(String(x.status||"").toLowerCase()));
- if(button)button.disabled=available<Number(data?.minimum_amount_paise||50000)||active;
- status.textContent=active
-  ?"You have an open Cashfree payout request. Wait for admin review and verified provider status."
-  :available>=Number(data?.minimum_amount_paise||50000)
-   ?"Eligible Cashfree balance is available. Admin approval is required before payout."
-   :"Minimum ₹500 eligible cash earnings required. Existing reservations reduce the available balance.";
- box.innerHTML=rows.length?'<b>Cashfree withdrawal history</b>'+rows.map(x=>{
-  const state=String(x.status||"").toUpperCase();
-  const method=String(x.payout_method||"").toUpperCase();
-  const provider=x.cashfree_status?'<small class="muted" style="display:block">Cashfree: '+escapeHtml(x.cashfree_status)+'</small>':"";
-  const utr=x.cashfree_utr?'<small class="muted" style="display:block">UTR: '+escapeHtml(x.cashfree_utr)+'</small>':"";
-  const reason=x.failure_reason?'<small class="muted" style="display:block">'+escapeHtml(x.failure_reason)+'</small>':"";
-  const note=x.admin_note?'<small class="muted" style="display:block">'+escapeHtml(x.admin_note)+'</small>':"";
-  return '<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>₹'+(Number(x.amount_paise||0)/100).toFixed(2)+' · '+escapeHtml(state)+' · '+escapeHtml(method)+'</b><small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+'</small>'+provider+utr+reason+note+'</div>';
- }).join(""):'No Cashfree withdrawal requests yet.';
+ if(button)button.disabled=true;
+ return;
 }
 function heartTalkUpiQrPayload(upiId,holder,amountPaise,transactionReference){
  const params=new URLSearchParams({pa:upiId,pn:holder||"HeartTalk Host",am:(Number(amountPaise)/100).toFixed(2),cu:"INR",tn:"HeartTalk withdrawal",tr:String(transactionReference||"")});
@@ -3171,7 +3105,7 @@ async function heartTalkReportClientError(type,message,stack){
   user_id:currentUser.id,source:/Android|wv/i.test(navigator.userAgent)?"android":"web",
   error_type:type,message:String(message||"Unknown app error").slice(0,2000),
   stack:String(stack||"").slice(0,8000),page:location.pathname,
-  app_version:"hearttalk-web-2026.11.28"
+  app_version:"hearttalk-web-2026.12.16"
  });}catch(_){}
 }
 window.addEventListener("error",e=>{heartTalkReportClientError("runtime",e.message||"JavaScript error",e.error?.stack||"");});

@@ -1,0 +1,118 @@
+name: HeartTalk Web Runtime Validation
+
+on:
+  push:
+    branches:
+      - "**"
+    paths:
+      - "index.html"
+      - "admin/index.html"
+      - "sw.js"
+      - "supabase/functions/reconcile-cashfree-host-payout/**"
+      - "supabase/functions/cashfree-payout-webhook/**"
+      - "supabase/functions/check-cashfree-payout-config/**"
+      - ".github/workflows/hearttalk-web-runtime-check.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "admin/index.html"
+      - "sw.js"
+      - "supabase/functions/reconcile-cashfree-host-payout/**"
+      - "supabase/functions/cashfree-payout-webhook/**"
+      - "supabase/functions/check-cashfree-payout-config/**"
+      - ".github/workflows/hearttalk-web-runtime-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  web-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class InlineScripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=False)
+                  self.active = False
+                  self.parts = []
+                  self.scripts = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() != "script":
+                      return
+                  attrs = dict(attrs)
+                  script_type = (attrs.get("type") or "").lower()
+                  self.active = (
+                      "src" not in attrs
+                      and script_type in ("", "text/javascript", "application/javascript", "module")
+                  )
+                  self.parts = []
+
+              def handle_data(self, data):
+                  if self.active:
+                      self.parts.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      self.scripts.append("".join(self.parts))
+                      self.active = False
+                      self.parts = []
+
+          for html_path in ("index.html", "admin/index.html"):
+              parser = InlineScripts()
+              parser.feed(Path(html_path).read_text(encoding="utf-8"))
+              prefix = "admin" if html_path.startswith("admin/") else "main"
+              for number, script in enumerate(parser.scripts, start=1):
+                  target = Path("/tmp") / f"{prefix}-{number}.js"
+                  target.write_text(script, encoding="utf-8")
+              print(f"{html_path}: extracted {len(parser.scripts)} inline scripts")
+          PY
+          for script in /tmp/main-*.js /tmp/admin-*.js; do
+            [ -f "$script" ] || continue
+            echo "Checking $script"
+            node --check "$script"
+          done
+
+      - name: Verify runtime error guards and payout policy
+        run: |
+          grep -Fq 'app_version:"hearttalk-web-2026.12.16"' index.html
+          grep -Fq 'heartTalkInvokeWhenAvailable("loadHostEarnings")' index.html
+          grep -Fq 'function heartTalkStoreSendGift' index.html
+          grep -Fq 'function loadHostEarnings' index.html
+          grep -Fq 'function promptHostSelfieAfterLogin' index.html
+          grep -Fq 'function loadHostVerificationStatus' index.html
+          grep -Fq 'function loadForumFeed' index.html
+          grep -Fq 'hearttalk_request_manual_upi_withdrawal' index.html
+          ! grep -Fq 'hearttalk_request_cashfree_payout' index.html
+          ! grep -Fq 'db.functions.invoke("reconcile-cashfree-host-payout"' admin/index.html
+          ! grep -Fq 'db.functions.invoke("initiate-cashfree-host-payout"' admin/index.html
+          ! grep -Fq 'sandbox.cashfree.com/payout/' supabase/functions/reconcile-cashfree-host-payout/index.ts
+          ! grep -Fq 'sandbox.cashfree.com/payout/' supabase/functions/cashfree-payout-webhook/index.ts
+          ! grep -Fq 'sandbox.cashfree.com/payout/' supabase/functions/check-cashfree-payout-config/index.ts
+          grep -Fq 'manual_upi_qr' supabase/functions/reconcile-cashfree-host-payout/index.ts
+          grep -Fq 'manual_upi_qr' supabase/functions/cashfree-payout-webhook/index.ts
+          grep -Fq 'manual_upi_qr' supabase/functions/check-cashfree-payout-config/index.ts
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check disabled payout endpoints
+        run: |
+          deno check supabase/functions/reconcile-cashfree-host-payout/index.ts
+          deno check supabase/functions/cashfree-payout-webhook/index.ts
+          deno check supabase/functions/check-cashfree-payout-config/index.ts
