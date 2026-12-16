@@ -1,4 +1,4 @@
-const CACHE_NAME = "hearttalk-v12";
+const CACHE_NAME = "hearttalk-v13";
 const FILES_TO_CACHE = [
   "/hearttalk-website/",
   "/hearttalk-website/manifest.json",
