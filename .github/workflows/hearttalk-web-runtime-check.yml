@@ -74,12 +74,13 @@ jobs:
           for html_path in ("index.html", "admin/index.html"):
               parser = InlineScripts()
               parser.feed(Path(html_path).read_text(encoding="utf-8"))
+              prefix = "admin" if html_path.startswith("admin/") else "main"
               for number, script in enumerate(parser.scripts, start=1):
-                  target = Path("/tmp") / f"{Path(html_path).stem}-{number}.js"
+                  target = Path("/tmp") / f"{prefix}-{number}.js"
                   target.write_text(script, encoding="utf-8")
               print(f"{html_path}: extracted {len(parser.scripts)} inline scripts")
           PY
-          for script in /tmp/index-*.js /tmp/admin-*.js; do
+          for script in /tmp/main-*.js /tmp/admin-*.js; do
             [ -f "$script" ] || continue
             echo "Checking $script"
             node --check "$script"
