@@ -11,6 +11,7 @@ on:
       - "supabase/functions/reconcile-cashfree-host-payout/**"
       - "supabase/functions/cashfree-payout-webhook/**"
       - "supabase/functions/check-cashfree-payout-config/**"
+      - "supabase/functions/register-hearttalk-push-token/**"
       - ".github/workflows/hearttalk-web-runtime-check.yml"
   pull_request:
     paths:
@@ -20,6 +21,7 @@ on:
       - "supabase/functions/reconcile-cashfree-host-payout/**"
       - "supabase/functions/cashfree-payout-webhook/**"
       - "supabase/functions/check-cashfree-payout-config/**"
+      - "supabase/functions/register-hearttalk-push-token/**"
       - ".github/workflows/hearttalk-web-runtime-check.yml"
 
 permissions:
@@ -96,6 +98,7 @@ jobs:
           grep -Fq 'function loadHostVerificationStatus' index.html
           grep -Fq 'function loadForumFeed' index.html
           grep -Fq 'hearttalk_request_manual_upi_withdrawal' index.html
+          grep -Fq 'functions.invoke("register-hearttalk-push-token"' index.html
           ! grep -Fq 'hearttalk_request_cashfree_payout' index.html
           ! grep -Fq 'db.functions.invoke("reconcile-cashfree-host-payout"' admin/index.html
           ! grep -Fq 'db.functions.invoke("initiate-cashfree-host-payout"' admin/index.html
@@ -116,3 +119,4 @@ jobs:
           deno check supabase/functions/reconcile-cashfree-host-payout/index.ts
           deno check supabase/functions/cashfree-payout-webhook/index.ts
           deno check supabase/functions/check-cashfree-payout-config/index.ts
+          deno check supabase/functions/register-hearttalk-push-token/index.ts
