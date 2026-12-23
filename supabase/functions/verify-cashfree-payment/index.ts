@@ -23,10 +23,16 @@ Deno.serve(async(req)=>{
     if(requestedId&&!/^ht_[a-f0-9]{32}$/.test(requestedId))return reply({error:"Invalid Cashfree order ID."},400);
 
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:rateAllowed,error:rateError}=await admin.rpc("consume_cashfree_verification_rate_limit",{p_user_id:auth.user.id});
+    if(rateError){
+      console.error("Cashfree verification rate-limit check failed",rateError);
+      return reply({error:"Payment verification is temporarily unavailable. Please retry shortly."},503);
+    }
+    if(rateAllowed!==true) return reply({error:"Too many payment verification attempts. Wait one minute and retry; do not pay again."},429);
     let query=admin.from("payment_orders").select("id,user_id,provider,amount_paise,currency,status,coins,provider_order_id")
       .eq("user_id",auth.user.id).eq("provider","cashfree");
     if(requestedId)query=query.eq("provider_order_id",requestedId);
-    else query=query.eq("status","created").order("created_at",{ascending:false}).limit(10);
+    else query=query.eq("status","created").order("created_at",{ascending:false}).limit(3);
     const {data:orders,error:ordersError}=await query;
     if(ordersError)return reply({error:"Could not load your pending payment orders."},500);
     if(!orders?.length)return reply({status:"no_pending_orders",coins:0,message:"No pending Cashfree orders were found for this account."});
