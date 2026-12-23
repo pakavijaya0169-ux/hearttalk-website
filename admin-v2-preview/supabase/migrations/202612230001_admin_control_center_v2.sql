@@ -24,6 +24,22 @@ create index if not exists hearttalk_admin_v2_support_notes_thread_idx
 alter table public.hearttalk_admin_v2_support_notes enable row level security;
 revoke all on public.hearttalk_admin_v2_support_notes from public, anon, authenticated;
 
+create or replace function public.hearttalk_admin_v2_my_role()
+returns text language plpgsql stable security definer set search_path=''
+as $
+declare v_role text;
+begin
+ if auth.uid() is null then return null; end if;
+ if exists(select 1 from public.hearttalk_user_roles r where r.user_id=auth.uid() and r.role='admin') then
+   return 'admin';
+ end if;
+ select s.staff_role into v_role from public.hearttalk_admin_v2_staff_roles s where s.user_id=auth.uid();
+ return v_role;
+end;
+$;
+revoke all on function public.hearttalk_admin_v2_my_role() from public, anon;
+grant execute on function public.hearttalk_admin_v2_my_role() to authenticated;
+
 create or replace function public.hearttalk_admin_v2_support_access(p_gender text)
 returns boolean
 language sql stable security definer set search_path=''
