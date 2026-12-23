@@ -154,51 +154,37 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 [data-theme="light"] .foot{color:#71849b}
 
 
-/* WhatsApp-inspired customer support layout; retains HeartTalk admin colors */
-.ht-chat-workspace{display:grid;grid-template-columns:minmax(245px,32%) minmax(0,1fr);min-height:590px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
-.ht-chat-sidebar{min-width:0;border-right:1px solid var(--line);background:var(--panel2);display:flex;flex-direction:column}
-.ht-chat-sidebar-head{height:54px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);font-weight:700}
-.ht-chat-sidebar-head span{font-size:12px;color:var(--muted)}
-.ht-chat-conversation-list{overflow:auto;max-height:650px}
-.ht-chat-list-item{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:13px 12px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer}
-.ht-chat-list-item:hover,.ht-chat-list-item.active{background:linear-gradient(100deg,#796df022,#35cfc322)}
-.ht-chat-list-item.active{box-shadow:inset 3px 0 #8b7cff}
-.ht-chat-avatar{width:39px;height:39px;flex:0 0 39px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(140deg,#796df0,#35cfc3);color:white}
-.ht-chat-avatar.large{width:43px;height:43px;flex-basis:43px}
-.ht-chat-list-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
-.ht-chat-list-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.ht-chat-list-top b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ht-chat-list-top small,.ht-chat-contact small,.ht-chat-status small{font-size:10px;color:var(--muted)}
-.ht-chat-preview{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ht-chat-list-tags{display:flex;gap:6px;flex-wrap:wrap}
-.ht-chat-list-tags small{font-size:9px;color:var(--muted);font-weight:700}
-.ht-chat-list-tags .ht-chat-unread{color:#35cfa4}.ht-chat-list-tags .ht-chat-urgent{color:#ff829b}
-.ht-chat-main{display:flex;flex-direction:column;min-width:0;min-height:590px}
-.ht-chat-header{display:flex;align-items:center;gap:11px;padding:12px 15px;border-bottom:1px solid var(--line);background:var(--panel)}
-.ht-chat-contact{min-width:0;display:flex;flex-direction:column;gap:3px;flex:1}
-.ht-chat-contact b{font-size:14px}.ht-chat-contact small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ht-chat-status{display:flex;align-items:flex-end;flex-direction:column;gap:4px}
-.ht-chat-status .state{font-size:9px}
-.ht-chat-messages{flex:1;min-height:360px;max-height:560px;overflow:auto;padding:18px;background:radial-gradient(ellipse at top,#796df012,transparent 60%),var(--bg)}
-.ht-chat-line{display:flex;margin:7px 0}.ht-chat-line.incoming{justify-content:flex-start}.ht-chat-line.outgoing{justify-content:flex-end}
-.ht-chat-bubble{max-width:min(78%,620px);padding:10px 13px;border:1px solid var(--line);border-radius:13px;background:var(--panel);box-shadow:0 3px 12px #0000000a;overflow-wrap:anywhere}
-.ht-chat-line.outgoing .ht-chat-bubble{background:linear-gradient(135deg,#51458b,#155c62);border-color:#6e68b7;color:#fff;border-bottom-right-radius:4px}
-.ht-chat-line.incoming .ht-chat-bubble{border-bottom-left-radius:4px}
-.ht-chat-bubble small{display:block;text-align:right;margin-top:5px;font-size:9px;color:var(--muted)}
-.ht-chat-line.outgoing .ht-chat-bubble small{color:#d5d7f0}
-.ht-chat-compose{padding:12px 14px;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:9px}
-.ht-chat-compose textarea{width:100%;resize:vertical;min-height:52px}
-.ht-chat-compose-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.ht-chat-compose-actions>div{display:flex;gap:8px}
-@media(max-width:760px){.ht-chat-workspace{grid-template-columns:1fr;min-height:0}.ht-chat-sidebar{border-right:0;border-bottom:1px solid var(--line)}.ht-chat-conversation-list{display:flex;overflow-x:auto;max-height:none}.ht-chat-list-item{min-width:225px;width:225px;border-right:1px solid var(--line);border-bottom:0}.ht-chat-main{min-height:520px}.ht-chat-status{max-width:42%;text-align:right}.ht-chat-messages{min-height:300px}}
+/* WhatsApp-style support workspace */
+.ht-support-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ht-support-workspace{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);min-height:620px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.ht-support-list{border-right:1px solid var(--line);min-width:0}
+.ht-support-list-head,.ht-support-chat-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ht-support-items{max-height:680px;overflow:auto}
+.ht-support-item{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-align:left;padding:13px;display:flex;gap:11px;cursor:pointer}
+.ht-support-item:hover,.ht-support-item.active{background:var(--surface)}
+.ht-support-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7166df,#15969a);font-weight:800;color:#fff}
+.ht-support-item-copy{min-width:0;flex:1}
+.ht-support-item-top{display:flex;justify-content:space-between;gap:8px}
+.ht-support-item-top b,.ht-support-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ht-support-preview{font-size:12px;color:var(--muted);margin-top:4px}
+.ht-support-item-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px}
+.ht-support-dot{width:9px;height:9px;border-radius:50%;background:#3987ff;box-shadow:0 0 0 3px #3987ff20;flex:0 0 9px}
+.ht-support-unread{background:#3987ff;color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;font-size:10px;font-weight:800}
+.ht-support-chat{min-width:0;display:flex;flex-direction:column}
+.ht-support-chat-head{justify-content:flex-start}
+.ht-support-chat-body{padding:16px;display:flex;flex-direction:column;gap:9px;min-height:320px;max-height:520px;overflow:auto;background:linear-gradient(180deg,#0c1726,#0b1421)}
+.ht-support-msg{max-width:min(78%,620px);padding:10px 12px;border-radius:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ht-support-msg.in{align-self:flex-start;background:#202b3b;border:1px solid #33445a}
+.ht-support-msg.out{align-self:flex-end;background:#263b55;border:1px solid #3b5c7c}
+.ht-support-msg small{display:block;margin-top:6px;color:#a8bad0;font-size:10px}
+.ht-support-compose{padding:13px;border-top:1px solid var(--line);display:grid;gap:9px}
+.ht-support-compose-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ht-support-empty{display:grid;place-content:center;text-align:center;gap:8px;min-height:520px;color:var(--muted);padding:25px}
+.ht-support-empty strong{font-size:18px;color:var(--text)}
+.ht-support-chip{font-size:10px;border:1px solid var(--line);border-radius:99px;padding:3px 7px;color:var(--muted)}
+.ht-support-chip.urgent{color:#ff9aab;border-color:#85465b}
+@media(max-width:850px){.ht-support-workspace{grid-template-columns:1fr}.ht-support-list{border-right:0;border-bottom:1px solid var(--line)}.ht-support-items{max-height:280px}.ht-support-chat-body{max-height:460px}.ht-support-msg{max-width:90%}}
 
-
-.ht-chat-empty-main{justify-content:center;align-items:center;position:relative;background:radial-gradient(ellipse at center,#796df014,transparent 58%),var(--bg)}
-.ht-chat-empty-state{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);padding:30px}
-.ht-chat-empty-icon{font-size:42px;color:#8b7cff;line-height:1}
-.ht-chat-empty-state b{font-size:18px;color:var(--text)}
-.ht-chat-empty-state span{font-size:12px}
-.ht-chat-encryption-note{position:absolute;bottom:18px;font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -296,7 +282,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 <section id="reportsTab" class="card hidden"><div class="section-head"><div><h2>User Reports</h2><div class="muted small">Review, resolve and audit community reports</div></div><span class="muted small" id="reportCount">—</span></div><div class="toolbar"><select class="control" id="reportStatusFilter" onchange="renderReports()"><option value="all">All reports</option><option value="open">Pending</option><option value="reviewing">Under review</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select><button class="btn" onclick="loadReports()">↻ Refresh reports</button></div><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px"><article class="card"><div class="muted small">Pending</div><div class="metric" id="pendingReports">0</div></article><article class="card"><div class="muted small">Reviewing</div><div class="metric" id="reviewingReports">0</div></article><article class="card"><div class="muted small">Resolved</div><div class="metric" id="resolvedReports">0</div></article><article class="card"><div class="muted small">Dismissed</div><div class="metric" id="dismissedReports">0</div></article></div><div id="reportsList"><div class="empty">Reports will appear here.</div></div><div class="section-head" style="margin-top:25px"><div><h2>Admin Action History</h2><div class="muted small">Recent report moderation actions</div></div><button class="btn" onclick="loadAuditLog()">↻ Refresh history</button></div><div id="auditList"><div class="empty">Audit history will appear here.</div></div></section>
 <section id="supportTab" class="card hidden">
  <div class="section-head"><div><h2>💬 Customer Support Inbox</h2><div class="muted small">Messages sent from the HeartTalk website and Android app</div></div><button class="btn" onclick="loadSupportInbox()">↻ Refresh inbox</button></div>
- <div class="toolbar"><select class="control" id="supportQueueFilter" onchange="renderSupportInbox()"><option value="all">All users</option><option value="male">Male users</option><option value="female">Female users</option><option value="unknown">Gender not supplied</option></select><select class="control" id="supportFilter" onchange="renderSupportInbox()"><option value="all">All statuses</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select><select class="control" id="supportPriorityFilter" onchange="renderSupportInbox()"><option value="all">All priorities</option><option value="urgent">Urgent · overdue</option><option value="high">High · at risk</option><option value="normal">Normal</option></select><input class="control search" id="supportSearch" oninput="renderSupportInbox()" placeholder="Search name, email, subject or message"><span class="muted small" id="supportCount"></span></div><div class="notice small">Response SLA is calculated from the latest customer message: at risk after 3 hours; overdue after 4 hours. Queue and priority labels are derived from available inbox data and are not saved as assignments.</div>
+ <div class="toolbar ht-support-toolbar"><select class="control" id="supportGenderFilter" onchange="loadSupportInbox()"><option value="all">All customers</option><option value="female">Female</option><option value="male">Male</option></select><select class="control" id="supportReadFilter" onchange="renderSupportInbox()"><option value="all">All chats</option><option value="unread">Unread</option><option value="read">Read</option></select><select class="control" id="supportAssignmentFilter" onchange="renderSupportInbox()"><option value="all">All assignments</option><option value="mine">Assigned to me</option><option value="unassigned">Unassigned</option></select><select class="control" id="supportFilter" onchange="renderSupportInbox()"><option value="all">All statuses</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select><input class="control search" id="supportSearch" placeholder="Search customer or message" oninput="renderSupportInbox()"><span class="muted small" id="supportCount"></span><button class="btn" onclick="enableSupportNotifications()">Enable new-message alerts</button><button class="btn" onclick="exportSupportInbox()">Export CSV</button></div><div class="notice small">Male and Female queues are filtered from the account gender on the profile. Internal notes are visible only to authorized support staff and admins.</div><div class="card" style="margin:12px 0;padding:14px"><div class="section-head"><b>Support operations</b><span class="muted small" id="supportSlaSummary">SLA: 4-hour first-response target</span></div><div class="toolbar"><input class="control" id="supportReplyTitle" maxlength="80" placeholder="Saved reply title"><input class="control" id="supportReplyBody" maxlength="2000" placeholder="Saved reply message" style="min-width:260px;flex:1"><button class="btn" onclick="saveSupportReplyTemplate()">Save reply template</button></div><div class="muted small">Saved replies are shared with authorized Support staff. SLA is measured from the latest customer message; overdue and at-risk labels are operational indicators, not guarantees.</div></div>
+ <div class="card" id="supportQueueAccessPanel" style="margin:12px 0;padding:14px"><div class="section-head"><div><b>Gender queue access · Super Admin</b><div class="muted small">Assign Support staff to Male or Female queues. Staff must already have the Support role.</div></div><button class="btn" onclick="loadSupportQueueAccess()">Refresh access</button></div><div class="toolbar"><input class="control" id="supportQueueStaffId" placeholder="Support staff Supabase User UUID"><select class="control" id="supportQueueGender"><option value="female">Female queue</option><option value="male">Male queue</option></select><select class="control" id="supportQueueEnabled"><option value="true">Grant access</option><option value="false">Remove access</option></select><button class="btn primary" onclick="saveSupportQueueAccess()">Save queue access</button></div><div id="supportQueueAccessList" class="muted small">Loading queue access…</div></div>
  <div id="supportInboxList"><div class="empty">Loading customer messages…</div></div>
 </section>
 <section id="errorsTab" class="card hidden">
@@ -729,56 +716,113 @@ async function saveStaffRole(){
  if(error){toast("Could not update staff role: "+error.message);return}
  $("staffUserId").value="";toast("Staff role updated.");loadStaffRoles()
 }
-async function loadSupportInbox(){
- const box=$("supportInboxList");if(!box||!sessionUser)return;
- box.innerHTML='<div class="empty">Loading support conversations…</div>';
- const {data,error}=await db.rpc("admin_get_support_inbox");
- if(error){box.innerHTML='<div class="notice">Support inbox SQL setup required. Apply supabase/migrations/202611120002_admin_support_error_center.sql. '+esc(error.message)+'</div>';return}
- supportCache=Array.isArray(data)?data:[];
+let supportCache=[],supportStaff=[],supportSavedReplies=[],supportSelectedThreadId=null,supportRefreshTimer=null,supportLoadBusy=false,supportSeenIncoming=new Set(),supportNotificationPrimed=false;
+function supportUnreadCount(x){return (x.messages||[]).filter(m=>m.sender_role==="user"&&!m.admin_read_at).length}
+function supportLastMessage(x){const a=x.messages||[];return a.length?a[a.length-1]:null}
+let supportQueueAccessCache=[];
+async function loadSupportInbox(silent=false){
+ const box=$("supportInboxList");if(!box||!sessionUser||supportLoadBusy)return;
+ supportLoadBusy=true;if(!silent)box.innerHTML='<div class="empty">Loading support conversations…</div>';
+ const access=await db.rpc("admin_get_my_support_queue_access");
+ if(access.error){supportLoadBusy=false;$("supportQueueAccessPanel")?.classList.add("hidden");if(!silent)box.innerHTML='<div class="notice">Your account does not have Customer Support queue access. Ask a Super Admin to assign the Support role and a Male or Female queue.</div>';return}
+ const allowed=Array.isArray(access.data)?access.data:[];
+ const genderSelect=$("supportGenderFilter"),isSuper=allowed.includes("all");
+ const options=isSuper?[["all","All customers"],["female","Female"],["male","Male"]]:allowed.map(g=>[g,g==="female"?"Female":"Male"]);
+ if(genderSelect){genderSelect.innerHTML=options.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("");if(!options.some(([v])=>v===genderSelect.value))genderSelect.value=options[0]?.[0]||"";genderSelect.disabled=!isSuper&&options.length<=1}
+ if(!options.length){supportLoadBusy=false;if(!silent)box.innerHTML='<div class="notice">No gender queue has been assigned to this Support account yet.</div>';return}
+ const gender=genderSelect?.value||options[0][0];
+ const [inbox,staff,replies]=await Promise.all([
+  db.rpc("admin_get_support_team_inbox",{p_gender:gender}),
+  db.rpc("admin_get_support_staff"),
+  db.rpc("admin_get_support_saved_replies")
+ ]);
+ supportLoadBusy=false;
+ if(inbox.error){if(!silent)box.innerHTML='<div class="notice">Support team inbox setup required. '+esc(inbox.error.message)+'</div>';return}
+ supportCache=Array.isArray(inbox.data)?inbox.data:[];
+ supportStaff=Array.isArray(staff.data)?staff.data:[];
+ supportSavedReplies=Array.isArray(replies.data)?replies.data:[];
  renderSupportInbox();
+ if(isSuper){$("supportQueueAccessPanel")?.classList.remove("hidden");loadSupportQueueAccess()}else $("supportQueueAccessPanel")?.classList.add("hidden");
+ if(!supportRefreshTimer)supportRefreshTimer=window.setInterval(()=>{if(document.visibilityState==="visible"&&sessionUser)loadSupportInbox(true)},15000);
 }
-let supportCache=[];
-function supportGender(x){const v=String(x.gender||x.user_gender||x.profile_gender||"").toLowerCase();return ["male","m"].includes(v)?"male":["female","f"].includes(v)?"female":"unknown"}
-function supportLastMessage(x){const m=Array.isArray(x.messages)?x.messages:[];return m.length?m[m.length-1]:null}
-function supportAgeHours(x){const m=supportLastMessage(x),stamp=m?.created_at||x.updated_at||x.created_at,t=stamp?new Date(stamp).getTime():NaN;return Number.isFinite(t)?Math.max(0,(Date.now()-t)/3600000):null}
-function supportPriority(x){if(x.status==="closed")return "normal";const m=supportLastMessage(x);if(m&&m.sender_role==="admin")return "normal";const h=supportAgeHours(x);return h===null?"normal":h>=4?"urgent":h>=3?"high":"normal"}
-let supportSelectedThreadId=null;
-function supportSelectThread(id){supportSelectedThreadId=id;renderSupportInbox()}
+async function loadSupportQueueAccess(){
+ const panel=$("supportQueueAccessPanel"),list=$("supportQueueAccessList");if(!panel||panel.classList.contains("hidden")||!list)return;
+ const {data,error}=await db.rpc("admin_get_support_queue_access");
+ if(error){list.textContent="Queue access settings unavailable: "+error.message;return}
+ supportQueueAccessCache=Array.isArray(data)?data:[];
+ list.innerHTML=supportQueueAccessCache.length?supportQueueAccessCache.map(x=>'<div class="toolbar" style="justify-content:space-between;border-top:1px solid var(--line);padding:7px 0"><span>'+esc(x.email||x.user_id)+' · '+esc(x.gender.toUpperCase())+'</span><button class="btn danger" onclick="setSupportQueueAccess(\''+x.user_id+'\',\''+x.gender+'\',false)">Remove</button></div>').join(""):'No gender queue assignments yet.';
+}
+async function saveSupportQueueAccess(){
+ const id=$("supportQueueStaffId")?.value.trim(),gender=$("supportQueueGender")?.value,enabled=$("supportQueueEnabled")?.value==="true";
+ if(!/^[0-9a-f-]{36}$/i.test(id||"")){toast("Enter a valid Supabase User UUID.");return}
+ const {error}=await db.rpc("admin_set_support_queue_access",{p_user_id:id,p_gender:gender,p_enabled:enabled});
+ if(error){toast("Queue access update failed: "+error.message);return}
+ $("supportQueueStaffId").value="";toast("Support queue access updated.");await loadSupportQueueAccess();
+}
+async function setSupportQueueAccess(id,gender,enabled){
+ const {error}=await db.rpc("admin_set_support_queue_access",{p_user_id:id,p_gender:gender,p_enabled:enabled});
+ if(error){toast("Could not update queue access: "+error.message);return}
+ toast("Queue access removed.");await loadSupportQueueAccess();
+}
 function renderSupportInbox(){
  const box=$("supportInboxList");if(!box)return;
- const filter=$("supportFilter")?.value||"all",queue=$("supportQueueFilter")?.value||"all",priority=$("supportPriorityFilter")?.value||"all",q=($("supportSearch")?.value||"").trim().toLowerCase();
- const rows=supportCache.filter(x=>{const gender=supportGender(x),hay=[x.subject,x.display_name,x.email,x.username,x.user_id,...(x.messages||[]).map(v=>v.message)].join(" ").toLowerCase();return(filter==="all"||x.status===filter)&&(queue==="all"||gender===queue)&&(priority==="all"||supportPriority(x)===priority)&&(!q||hay.includes(q))});
- const unread=supportCache.filter(x=>{const m=supportLastMessage(x);return !!m&&m.sender_role!=="admin"&&x.status!=="closed"}).length;
+ const status=$("supportFilter")?.value||"all",read=$("supportReadFilter")?.value||"all",assignment=$("supportAssignmentFilter")?.value||"all",q=($("supportSearch")?.value||"").trim().toLowerCase();
+ const rows=supportCache.filter(x=>{const unread=supportUnreadCount(x)>0,hay=[x.subject,x.display_name,x.email,x.username,...(x.messages||[]).map(m=>m.message)].join(" ").toLowerCase();return(status==="all"||x.status===status)&&(read==="all"||(read==="unread"?unread:!unread))&&(assignment==="all"||(assignment==="mine"?x.assigned_to===sessionUser?.id:!x.assigned_to))&&(!q||hay.includes(q))});
+ const unreadChats=supportCache.filter(x=>supportUnreadCount(x)>0).length,unreadMessages=supportCache.reduce((n,x)=>n+supportUnreadCount(x),0);
+ const overdue=supportCache.filter(x=>x.sla_state==="overdue"&&x.status!=="closed").length,atRisk=supportCache.filter(x=>x.sla_state==="at_risk"&&x.status!=="closed").length;
+ $("supportCount").textContent=rows.length+" shown · "+unreadChats+" unread chats · "+unreadMessages+" unread messages";
+ $("supportSlaSummary").textContent="4-hour response target · "+overdue+" overdue · "+atRisk+" at risk · Auto-refresh 15s";
  if(supportSelectedThreadId&&!rows.some(x=>x.thread_id===supportSelectedThreadId))supportSelectedThreadId=null;
- $("supportCount").textContent=rows.length+" shown · "+supportCache.length+" total · "+unread+" awaiting reply";
- if(!rows.length){box.innerHTML='<div class="empty">No conversations match these filters.</div>';return}
  const selected=rows.find(x=>x.thread_id===supportSelectedThreadId)||null;
  const list=rows.map(x=>{
-  const m=supportLastMessage(x),waiting=!!m&&m.sender_role!=="admin"&&x.status!=="closed",h=supportAgeHours(x),p=supportPriority(x),active=!!selected&&x.thread_id===selected.thread_id;
-  const preview=m?.message||x.subject||"No messages yet";
-  return '<button type="button" class="ht-chat-list-item '+(active?'active':'')+'" onclick="supportSelectThread(\''+x.thread_id+'\')"><span class="ht-chat-avatar">'+esc((x.display_name||x.username||"U").trim().slice(0,1).toUpperCase())+'</span><span class="ht-chat-list-copy"><span class="ht-chat-list-top"><b>'+esc(x.display_name||x.username||"HeartTalk user")+'</b><small>'+(m?.created_at?new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"")+'</small></span><span class="ht-chat-preview">'+esc(preview)+'</span><span class="ht-chat-list-tags"><small>'+esc(String(x.status||"open").toUpperCase())+'</small>'+(waiting?'<small class="ht-chat-unread">Awaiting reply</small>':"")+(p==="urgent"?'<small class="ht-chat-urgent">Overdue</small>':p==="high"?'<small class="ht-chat-urgent">At risk</small>':"")+'</span></span></button>';
+  const last=supportLastMessage(x),count=supportUnreadCount(x),isUnread=count>0,priority=x.priority||"normal";
+  return '<button type="button" class="ht-support-item '+(selected?.thread_id===x.thread_id?'active':'')+'" onclick="selectSupportConversation(\''+x.thread_id+'\')"><span class="ht-support-avatar">'+esc((x.display_name||x.username||"U").trim().slice(0,1).toUpperCase())+'</span><span class="ht-support-item-copy"><span class="ht-support-item-top"><b>'+esc(x.display_name||x.username||"HeartTalk user")+'</b><small>'+((last?.created_at)?new Date(last.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"")+'</small></span><span class="ht-support-preview">'+esc(last?.message||x.subject||"No messages yet")+'</span><span class="ht-support-item-meta"><span class="ht-support-chip">'+esc((x.gender||"unknown").toUpperCase())+'</span><span class="ht-support-chip">'+esc((x.status||"open").toUpperCase())+'</span>'+(priority==="urgent"?'<span class="ht-support-chip urgent">URGENT</span>':"")+'</span></span>'+(isUnread?'<span class="ht-support-unread">'+count+'</span><span class="ht-support-dot" title="Unread messages"></span>':"")+'</button>';
  }).join("");
  if(!selected){
-  box.innerHTML='<div class="ht-chat-workspace"><aside class="ht-chat-sidebar"><div class="ht-chat-sidebar-head"><b>Conversations</b><span>'+rows.length+'</span></div><div class="ht-chat-conversation-list">'+list+'</div></aside><section class="ht-chat-main ht-chat-empty-main"><div class="ht-chat-empty-state"><div class="ht-chat-empty-icon">▤</div><b>No conversation selected</b><span>Select a customer from the list to view messages and reply.</span></div><div class="ht-chat-encryption-note">HeartTalk Customer Support · Private admin workspace</div></section></div>';
-  return;
+  box.innerHTML='<div class="ht-support-workspace"><aside class="ht-support-list"><div class="ht-support-list-head"><b>Chats</b><span class="muted small">'+rows.length+' conversations</span></div><div class="ht-support-items">'+(list||'<div class="empty">No conversations match these filters.</div>')+'</div></aside><section class="ht-support-chat"><div class="ht-support-empty"><strong>▤</strong><b>No chat selected</b><span>Select a customer conversation to read and reply.</span><small>HeartTalk Support · Private admin workspace</small></div></section></div>';return;
  }
- const msgs=Array.isArray(selected.messages)?selected.messages:[];
- const transcript=msgs.map(v=>'<div class="ht-chat-line '+(v.sender_role==="admin"?'outgoing':'incoming')+'"><div class="ht-chat-bubble"><div>'+esc(v.message)+'</div><small>'+(v.created_at?new Date(v.created_at).toLocaleString():"")+'</small></div></div>').join("");
- const m=supportLastMessage(selected),waiting=!!m&&m.sender_role!=="admin"&&selected.status!=="closed",h=supportAgeHours(selected),p=supportPriority(selected),closed=selected.status==="closed",gender=supportGender(selected);
- const sla=h===null?"SLA unavailable":(h>=4?"Overdue · ":h>=3?"At risk · ":"Within target · ")+h.toFixed(1)+"h";
- box.innerHTML='<div class="ht-chat-workspace"><aside class="ht-chat-sidebar"><div class="ht-chat-sidebar-head"><b>Conversations</b><span>'+rows.length+'</span></div><div class="ht-chat-conversation-list">'+list+'</div></aside><section class="ht-chat-main"><header class="ht-chat-header"><span class="ht-chat-avatar large">'+esc((selected.display_name||selected.username||"U").trim().slice(0,1).toUpperCase())+'</span><div class="ht-chat-contact"><b>'+esc(selected.display_name||selected.username||"HeartTalk user")+'</b><small>'+esc(selected.email||"")+' · @'+esc(selected.username||"")+'</small><small>'+esc(selected.user_id||"")+'</small></div><div class="ht-chat-status"><span class="state '+(closed?'blocked':'')+'">'+esc(String(selected.status||"open").toUpperCase())+'</span><span class="state">'+esc(gender.toUpperCase())+'</span><span class="state '+(waiting?'blocked':'')+'">'+(waiting?"AWAITING REPLY":"NO PENDING REPLY")+'</span><small>'+esc(p.toUpperCase())+' · '+esc(sla)+'</small></div></header><div class="ht-chat-messages">'+(transcript||'<div class="empty">No messages in this conversation.</div>')+'</div><footer class="ht-chat-compose">'+(closed?'<div class="notice small">This conversation is closed.</div><button class="btn primary" onclick="setSupportStatus(\''+selected.thread_id+'\',\'open\')">Reopen conversation</button>':'<textarea class="control" id="supportReply_'+selected.thread_id+'" rows="2" maxlength="4000" placeholder="Write a reply to the customer…"></textarea><div class="ht-chat-compose-actions"><span class="muted small">Replies are sent to the customer.</span><div><button class="btn danger" onclick="setSupportStatus(\''+selected.thread_id+'\',\'closed\')">Close conversation</button><button class="btn primary" onclick="replySupportThread(\''+selected.thread_id+'\')">Send reply</button></div></div>')+'</footer></section></div>';
+ const messages=(selected.messages||[]).map(m=>'<div class="ht-support-msg '+(m.sender_role==="admin"?'out':'in')+'"><div>'+esc(m.message)+'</div><small>'+(m.created_at?new Date(m.created_at).toLocaleString():"")+(m.sender_role==="admin"?" · HeartTalk Support":(m.admin_read_at?" · Read":" · Unread"))+'</small></div>').join("");
+ const notes=(selected.internal_notes||[]).map(n=>'<div class="ht-admin-message"><b>Private note · '+esc(n.author_email||"Admin")+'</b><div>'+esc(n.note)+'</div><small class="muted">'+(n.created_at?new Date(n.created_at).toLocaleString():"")+'</small></div>').join("");
+ const staffOptions='<option value="">Unassigned</option>'+supportStaff.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===selected.assigned_to?'selected':'')+'>'+esc(a.email||a.id)+' · '+esc(a.role)+'</option>').join("");
+ const templateOptions='<option value="">Insert saved reply…</option>'+supportSavedReplies.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join("");
+ const closed=selected.status==="closed";
+ box.innerHTML='<div class="ht-support-workspace"><aside class="ht-support-list"><div class="ht-support-list-head"><b>Chats</b><span class="muted small">'+rows.length+' conversations</span></div><div class="ht-support-items">'+(list||'<div class="empty">No conversations.</div>')+'</div></aside><section class="ht-support-chat"><header class="ht-support-chat-head"><span class="ht-support-avatar">'+esc((selected.display_name||selected.username||"U").trim().slice(0,1).toUpperCase())+'</span><div style="min-width:0;flex:1"><b>'+esc(selected.display_name||"HeartTalk user")+'</b><div class="muted small">'+esc(selected.email||"")+' · '+esc((selected.gender||"unknown").toUpperCase())+'</div><div class="muted small">ID: '+esc(selected.user_id||"")+'</div></div><span class="state '+(closed?'blocked':'')+'">'+esc((selected.status||"open").toUpperCase())+'</span></header><div class="toolbar" style="padding:10px 13px;border-bottom:1px solid var(--line)"><label class="small">Priority <select class="control" onchange="setSupportPriority(\''+selected.thread_id+'\',this.value)"><option value="low" '+(selected.priority==="low"?'selected':'')+'>Low</option><option value="normal" '+((selected.priority||"normal")==="normal"?'selected':'')+'>Normal</option><option value="high" '+(selected.priority==="high"?'selected':'')+'>High</option><option value="urgent" '+(selected.priority==="urgent"?'selected':'')+'>Urgent</option></select></label><label class="small">Category <select class="control" onchange="setSupportCategory(\''+selected.thread_id+'\',this.value)"><option value="general" '+((selected.category||"general")==="general"?"selected":"")+'>General</option><option value="account" '+(selected.category==="account"?"selected":"")+'>Account</option><option value="payments" '+(selected.category==="payments"?"selected":"")+'>Payments</option><option value="coins" '+(selected.category==="coins"?"selected":"")+'>Coins</option><option value="calls" '+(selected.category==="calls"?"selected":"")+'>Calls</option><option value="host" '+(selected.category==="host"?"selected":"")+'>Host</option><option value="withdrawals" '+(selected.category==="withdrawals"?"selected":"")+'>Withdrawals</option><option value="safety" '+(selected.category==="safety"?"selected":"")+'>Safety</option><option value="technical" '+(selected.category==="technical"?"selected":"")+'>Technical</option></select></label><label class="small">Agent <select class="control" id="supportAssignee_'+selected.thread_id+'">'+staffOptions+'</select></label><button class="btn" onclick="assignSupportThread(\''+selected.thread_id+'\')">Assign</button><span class="ht-support-chip">'+esc((selected.sla_state||"responded").replace("_"," ").toUpperCase())+'</span></div><div class="ht-support-chat-body" id="supportChatBody">'+(messages||'<div class="empty">No messages yet.</div>')+'</div><div style="padding:12px;border-top:1px solid var(--line)"><b class="small">Private team notes</b><div class="ht-admin-transcript" style="margin-top:7px;max-height:120px;overflow:auto">'+(notes||'<span class="muted small">No internal notes.</span>')+'</div><div class="toolbar" style="margin-top:8px"><input class="control" id="supportNote_'+selected.thread_id+'" placeholder="Add a private note…" maxlength="2000"><button class="btn" onclick="addSupportInternalNote(\''+selected.thread_id+'\')">Add note</button></div></div><footer class="ht-support-compose">'+(closed?'<div class="notice small">Conversation closed.</div><button class="btn primary" onclick="setSupportStatus(\''+selected.thread_id+'\',\'open\')">Reopen conversation</button>':'<select class="control" id="supportTemplate_'+selected.thread_id+'" onchange="useSupportSavedReply(\''+selected.thread_id+'\')">'+templateOptions+'</select><textarea class="control" id="supportReply_'+selected.thread_id+'" rows="3" maxlength="4000" placeholder="Write a reply to the customer…"></textarea><div class="ht-support-compose-actions"><span class="muted small">Customer-visible reply</span><div><button class="btn danger" onclick="setSupportStatus(\''+selected.thread_id+'\',\'closed\')">Close</button> <button class="btn primary" onclick="replySupportThread(\''+selected.thread_id+'\')">Send reply</button></div></div>')+'</footer></section></div>';
+ const chat=$("supportChatBody");if(chat)chat.scrollTop=chat.scrollHeight;
 }
-async function replySupportThread(id){
- const field=$("supportReply_"+id),message=field?.value.trim();if(!message){toast("Write a reply first.");return}
- const {error}=await db.rpc("admin_reply_support_thread",{p_thread_id:id,p_message:message});
- if(error){toast("Reply failed: "+error.message);return}
- toast("Reply sent to customer.");await loadSupportInbox();
+async function selectSupportConversation(id){
+ supportSelectedThreadId=id;
+ const thread=supportCache.find(x=>x.thread_id===id);
+ if(thread&&supportUnreadCount(thread)>0){
+  const {error}=await db.rpc("admin_mark_support_thread_read",{p_thread_id:id});
+  if(error){toast("Could not mark messages as read: "+error.message);renderSupportInbox();return}
+  thread.messages=(thread.messages||[]).map(m=>m.sender_role==="user"&&!m.admin_read_at?{...m,admin_read_at:new Date().toISOString()}:m);
+ }
+ renderSupportInbox();
 }
-async function setSupportStatus(id,status){
- if(!confirm("Close this support conversation?"))return;
- const {error}=await db.rpc("admin_set_support_status",{p_thread_id:id,p_status:status});
- if(error){toast(error.message);return}toast("Support conversation closed.");await loadSupportInbox();
+async function enableSupportNotifications(){
+ if(!("Notification" in window)){toast("Browser notifications are not supported.");return}
+ const permission=await Notification.requestPermission();
+ toast(permission==="granted"?"New support message alerts enabled.":"Notification permission was not granted.");
 }
+function exportSupportInbox(){
+ const rows=supportCache.map(x=>({subject:x.subject||"",customer:x.display_name||"",email:x.email||"",gender:x.gender||"unknown",status:x.status||"",priority:x.priority||"normal",assigned_to:x.assigned_email||"",unread:supportUnreadCount(x),last_message:supportLastMessage(x)?.message||"",updated_at:x.updated_at||""}));
+ const safe=v=>{let x=String(v??"").replace(/\r?\n/g," ");return /^[=+\-@]/.test(x)?"'"+x:x};
+ const headers=Object.keys(rows[0]||{subject:"",customer:"",email:"",gender:"",status:"",priority:"",assigned_to:"",unread:"",last_message:"",updated_at:""});
+ const csv=[headers.join(","),...rows.map(r=>headers.map(k=>'"'+safe(r[k]).replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="hearttalk-support-inbox.csv";a.click();URL.revokeObjectURL(url);
+}
+function useSupportSavedReply(id){const selected=$("supportTemplate_"+id)?.value,reply=supportSavedReplies.find(x=>x.id===selected);if(reply&&$("supportReply_"+id))$("supportReply_"+id).value=reply.body}
+async function saveSupportReplyTemplate(){
+ const title=$("supportReplyTitle")?.value.trim(),body=$("supportReplyBody")?.value.trim();if(!title||!body){toast("Enter both a saved reply title and message.");return}
+ const {error}=await db.rpc("admin_save_support_saved_reply",{p_title:title,p_body:body});if(error){toast("Could not save reply: "+error.message);return}
+ $("supportReplyTitle").value="";$("supportReplyBody").value="";toast("Saved reply template added.");await loadSupportInbox();
+}
+async function setSupportPriority(id,priority){const {error}=await db.rpc("admin_set_support_priority",{p_thread_id:id,p_priority:priority});if(error){toast("Priority update failed: "+error.message);await loadSupportInbox();return}await loadSupportInbox(true)}
+async function setSupportCategory(id,category){const {error}=await db.rpc("admin_set_support_category",{p_thread_id:id,p_category:category});if(error){toast("Category update failed: "+error.message);await loadSupportInbox(true);return}await loadSupportInbox(true)}
+async function assignSupportThread(id){const raw=$("supportAssignee_"+id)?.value||null;const {error}=await db.rpc("admin_assign_support_thread",{p_thread_id:id,p_assigned_to:raw});if(error){toast("Assignment failed: "+error.message);return}toast(raw?"Conversation assigned.":"Assignment cleared.");await loadSupportInbox()}
+async function addSupportInternalNote(id){const field=$("supportNote_"+id),note=field?.value.trim();if(!note){toast("Write a private note first.");return}const {error}=await db.rpc("admin_add_support_internal_note",{p_thread_id:id,p_note:note});if(error){toast("Could not add private note: "+error.message);return}toast("Private team note added.");await loadSupportInbox()}
+async function replySupportThread(id){const field=$("supportReply_"+id),message=field?.value.trim();if(!message){toast("Write a reply first.");return}const {error}=await db.rpc("admin_reply_support_thread",{p_thread_id:id,p_message:message});if(error){toast("Reply failed: "+error.message);return}toast("Reply sent to customer.");await loadSupportInbox()}
+async function setSupportStatus(id,status){const label=status==="open"?"reopen":"close";if(!["open","closed"].includes(status)||!confirm("Are you sure you want to "+label+" this support conversation?"))return;const {error}=await db.rpc("admin_set_support_status",{p_thread_id:id,p_status:status});if(error){toast(error.message);return}toast("Support conversation "+(status==="open"?"reopened.":"closed."));await loadSupportInbox()}
 let heartTalkUsageSnapshot = null;
 let heartTalkExternalUsage = {};
 const usageFormatBytes = value => {
