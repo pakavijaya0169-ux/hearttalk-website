@@ -75,7 +75,12 @@ Deno.serve(async(req)=>{
       }
     }
 
-    if(!order?.provider_idempotency_key) return reply({error:"Recharge reservation is incomplete. Please contact support before paying."},500);
+    if(!order) return reply({error:"Could not reserve the recharge order securely. Please retry."},500);
+    if(order.package_code!==pkg.package_code||Number(order.amount_paise)!==Number(pkg.amount_paise)||Number(order.coins)!==Number(pkg.coins))
+      return reply({error:"This recharge request belongs to a different package. Start a new recharge."},409);
+    if(order.status==="paid") return reply({error:"This recharge request is already paid. Check your wallet balance."},409);
+    if(order.status!=="created") return reply({error:"This recharge order is no longer payable. Start a new recharge."},409);
+    if(!order.provider_idempotency_key) return reply({error:"Recharge reservation is incomplete. Please contact support before paying."},500);
     const amount=(Number(order.amount_paise)/100).toFixed(2);
     const api=(env==="production"?"https://api.cashfree.com/pg":"https://sandbox.cashfree.com/pg")+"/orders";
     const payload={
