@@ -3,11 +3,11 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
-// Release signing material is injected only by the protected GitHub Actions workflow.
-// Never commit a keystore, passwords, or key files into this repository.
-def releaseStorePath = System.getenv('ANDROID_KEYSTORE_PATH')
-def releaseSigningConfigured =
-        releaseStorePath &&
+// Signing material is injected from GitHub Actions secrets.
+// Never commit the keystore or passwords to this repository.
+def signingStorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+def signingConfigured =
+        signingStorePath &&
         System.getenv('ANDROID_KEYSTORE_PASSWORD') &&
         System.getenv('ANDROID_KEY_ALIAS') &&
         System.getenv('ANDROID_KEY_PASSWORD')
@@ -25,9 +25,9 @@ android {
     }
 
     signingConfigs {
-        if (releaseSigningConfigured) {
-            release {
-                storeFile file(releaseStorePath)
+        if (signingConfigured) {
+            hearttalk {
+                storeFile file(signingStorePath)
                 storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
                 keyAlias System.getenv('ANDROID_KEY_ALIAS')
                 keyPassword System.getenv('ANDROID_KEY_PASSWORD')
@@ -36,10 +36,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (signingConfigured) {
+                signingConfig signingConfigs.hearttalk
+            }
+        }
         release {
             minifyEnabled false
-            if (releaseSigningConfigured) {
-                signingConfig signingConfigs.release
+            if (signingConfigured) {
+                signingConfig signingConfigs.hearttalk
             }
         }
     }
