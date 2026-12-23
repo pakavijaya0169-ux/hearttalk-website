@@ -283,6 +283,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 <section id="supportTab" class="card hidden">
  <div class="section-head"><div><h2>💬 Customer Support Inbox</h2><div class="muted small">Messages sent from the HeartTalk website and Android app</div></div><button class="btn" onclick="loadSupportInbox()">↻ Refresh inbox</button></div>
  <div class="toolbar ht-support-toolbar"><select class="control" id="supportGenderFilter" onchange="loadSupportInbox()"><option value="all">All customers</option><option value="female">Female</option><option value="male">Male</option></select><select class="control" id="supportReadFilter" onchange="renderSupportInbox()"><option value="all">All chats</option><option value="unread">Unread</option><option value="read">Read</option></select><select class="control" id="supportAssignmentFilter" onchange="renderSupportInbox()"><option value="all">All assignments</option><option value="mine">Assigned to me</option><option value="unassigned">Unassigned</option></select><select class="control" id="supportFilter" onchange="renderSupportInbox()"><option value="all">All statuses</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select><input class="control search" id="supportSearch" placeholder="Search customer or message" oninput="renderSupportInbox()"><span class="muted small" id="supportCount"></span><button class="btn" onclick="enableSupportNotifications()">Enable new-message alerts</button><button class="btn" onclick="exportSupportInbox()">Export CSV</button></div><div class="notice small">Male and Female queues are filtered from the account gender on the profile. Internal notes are visible only to authorized support staff and admins.</div><div class="card" style="margin:12px 0;padding:14px"><div class="section-head"><b>Support operations</b><span class="muted small" id="supportSlaSummary">SLA: 4-hour first-response target</span></div><div class="toolbar"><input class="control" id="supportReplyTitle" maxlength="80" placeholder="Saved reply title"><input class="control" id="supportReplyBody" maxlength="2000" placeholder="Saved reply message" style="min-width:260px;flex:1"><button class="btn" onclick="saveSupportReplyTemplate()">Save reply template</button></div><div class="muted small">Saved replies are shared with authorized Support staff. SLA is measured from the latest customer message; overdue and at-risk labels are operational indicators, not guarantees.</div></div>
+ <div class="card" id="supportQueueAccessPanel" style="margin:12px 0;padding:14px"><div class="section-head"><div><b>Gender queue access · Super Admin</b><div class="muted small">Assign Support staff to Male or Female queues. Staff must already have the Support role.</div></div><button class="btn" onclick="loadSupportQueueAccess()">Refresh access</button></div><div class="toolbar"><input class="control" id="supportQueueStaffId" placeholder="Support staff Supabase User UUID"><select class="control" id="supportQueueGender"><option value="female">Female queue</option><option value="male">Male queue</option></select><select class="control" id="supportQueueEnabled"><option value="true">Grant access</option><option value="false">Remove access</option></select><button class="btn primary" onclick="saveSupportQueueAccess()">Save queue access</button></div><div id="supportQueueAccessList" class="muted small">Loading queue access…</div></div>
  <div id="supportInboxList"><div class="empty">Loading customer messages…</div></div>
 </section>
 <section id="errorsTab" class="card hidden">
@@ -718,10 +719,18 @@ async function saveStaffRole(){
 let supportCache=[],supportStaff=[],supportSavedReplies=[],supportSelectedThreadId=null,supportRefreshTimer=null,supportLoadBusy=false,supportSeenIncoming=new Set(),supportNotificationPrimed=false;
 function supportUnreadCount(x){return (x.messages||[]).filter(m=>m.sender_role==="user"&&!m.admin_read_at).length}
 function supportLastMessage(x){const a=x.messages||[];return a.length?a[a.length-1]:null}
+let supportQueueAccessCache=[];
 async function loadSupportInbox(silent=false){
  const box=$("supportInboxList");if(!box||!sessionUser||supportLoadBusy)return;
  supportLoadBusy=true;if(!silent)box.innerHTML='<div class="empty">Loading support conversations…</div>';
- const gender=$("supportGenderFilter")?.value||"all";
+ const access=await db.rpc("admin_get_my_support_queue_access");
+ if(access.error){supportLoadBusy=false;if(!silent)box.innerHTML='<div class="notice">Your account does not have Customer Support queue access. Ask a Super Admin to assign the Support role and a Male or Female queue.</div>';return}
+ const allowed=Array.isArray(access.data)?access.data:[];
+ const genderSelect=$("supportGenderFilter"),isSuper=allowed.includes("all");
+ const options=isSuper?[["all","All customers"],["female","Female"],["male","Male"]]:allowed.map(g=>[g,g==="female"?"Female":"Male"]);
+ if(genderSelect){genderSelect.innerHTML=options.map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("");if(!options.some(([v])=>v===genderSelect.value))genderSelect.value=options[0]?.[0]||"";genderSelect.disabled=!isSuper&&options.length<=1}
+ if(!options.length){supportLoadBusy=false;if(!silent)box.innerHTML='<div class="notice">No gender queue has been assigned to this Support account yet.</div>';return}
+ const gender=genderSelect?.value||options[0][0];
  const [inbox,staff,replies]=await Promise.all([
   db.rpc("admin_get_support_team_inbox",{p_gender:gender}),
   db.rpc("admin_get_support_staff"),
@@ -730,13 +739,30 @@ async function loadSupportInbox(silent=false){
  supportLoadBusy=false;
  if(inbox.error){if(!silent)box.innerHTML='<div class="notice">Support team inbox setup required. '+esc(inbox.error.message)+'</div>';return}
  supportCache=Array.isArray(inbox.data)?inbox.data:[];
- const incomingIds=supportCache.flatMap(x=>(x.messages||[]).filter(m=>m.sender_role==="user").map(m=>String(m.id)));
- if(supportNotificationPrimed&&window.Notification?.permission==="granted"){const fresh=incomingIds.filter(id=>!supportSeenIncoming.has(id));if(fresh.length){const latest=supportCache.flatMap(x=>(x.messages||[]).filter(m=>String(m.id)===fresh[fresh.length-1]).map(m=>({thread:x,message:m})))[0];if(latest)new Notification("New HeartTalk support message",{body:(latest.thread.display_name||"Customer")+": "+String(latest.message.message||"").slice(0,100)});}}
- incomingIds.forEach(id=>supportSeenIncoming.add(id));supportNotificationPrimed=true;
  supportStaff=Array.isArray(staff.data)?staff.data:[];
  supportSavedReplies=Array.isArray(replies.data)?replies.data:[];
  renderSupportInbox();
+ if(isSuper){$("supportQueueAccessPanel")?.classList.remove("hidden");loadSupportQueueAccess()}else $("supportQueueAccessPanel")?.classList.add("hidden");
  if(!supportRefreshTimer)supportRefreshTimer=window.setInterval(()=>{if(document.visibilityState==="visible"&&sessionUser)loadSupportInbox(true)},15000);
+}
+async function loadSupportQueueAccess(){
+ const panel=$("supportQueueAccessPanel"),list=$("supportQueueAccessList");if(!panel||panel.classList.contains("hidden")||!list)return;
+ const {data,error}=await db.rpc("admin_get_support_queue_access");
+ if(error){list.textContent="Queue access settings unavailable: "+error.message;return}
+ supportQueueAccessCache=Array.isArray(data)?data:[];
+ list.innerHTML=supportQueueAccessCache.length?supportQueueAccessCache.map(x=>'<div class="toolbar" style="justify-content:space-between;border-top:1px solid var(--line);padding:7px 0"><span>'+esc(x.email||x.user_id)+' · '+esc(x.gender.toUpperCase())+'</span><button class="btn danger" onclick="setSupportQueueAccess(\''+x.user_id+'\',\''+x.gender+'\',false)">Remove</button></div>').join(""):'No gender queue assignments yet.';
+}
+async function saveSupportQueueAccess(){
+ const id=$("supportQueueStaffId")?.value.trim(),gender=$("supportQueueGender")?.value,enabled=$("supportQueueEnabled")?.value==="true";
+ if(!/^[0-9a-f-]{36}$/i.test(id||"")){toast("Enter a valid Supabase User UUID.");return}
+ const {error}=await db.rpc("admin_set_support_queue_access",{p_user_id:id,p_gender:gender,p_enabled:enabled});
+ if(error){toast("Queue access update failed: "+error.message);return}
+ $("supportQueueStaffId").value="";toast("Support queue access updated.");await loadSupportQueueAccess();
+}
+async function setSupportQueueAccess(id,gender,enabled){
+ const {error}=await db.rpc("admin_set_support_queue_access",{p_user_id:id,p_gender:gender,p_enabled:enabled});
+ if(error){toast("Could not update queue access: "+error.message);return}
+ toast("Queue access removed.");await loadSupportQueueAccess();
 }
 function renderSupportInbox(){
  const box=$("supportInboxList");if(!box)return;
