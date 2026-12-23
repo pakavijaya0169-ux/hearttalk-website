@@ -3,7 +3,7 @@
 -- It has NOT been applied to the production Supabase project.
 -- Existing tables/functions/data are retained; all new objects use v2 names.
 
-create table if not exists public.hearttalk_admin_v2_support_assignments (
+create table if not exists public.hearttalk_admin_v2_staff_roles (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  staff_role text not null check (staff_role in ('male_support','female_support','support','finance','moderator','agency_manager')),\n  assigned_by uuid not null references auth.users(id),\n  assigned_at timestamptz not null default now()\n);\nalter table public.hearttalk_admin_v2_staff_roles enable row level security;\nrevoke all on public.hearttalk_admin_v2_staff_roles from public, anon, authenticated;\n\ncreate table if not exists public.hearttalk_admin_v2_support_assignments (
   thread_id uuid primary key references public.support_threads(id) on delete cascade,
   assigned_to uuid not null references auth.users(id),
   assigned_by uuid not null references auth.users(id),
@@ -31,7 +31,7 @@ as $$
  select auth.uid() is not null and (
    exists(select 1 from public.hearttalk_user_roles r where r.user_id=auth.uid() and r.role='admin')
    or exists(
-     select 1 from public.hearttalk_admin_staff_roles s
+     select 1 from public.hearttalk_admin_v2_staff_roles s
      where s.user_id=auth.uid()
        and (
          s.staff_role='support'
@@ -42,7 +42,7 @@ as $$
  );
 $$;
 revoke all on function public.hearttalk_admin_v2_support_access(text) from public, anon;
-grant execute on function public.hearttalk_admin_v2_support_access(text) to authenticated;
+revoke all on function public.hearttalk_admin_v2_support_access(text) from public, anon, authenticated;
 
 create or replace function public.hearttalk_admin_v2_get_support_inbox(p_queue text default 'all')
 returns jsonb
@@ -53,7 +53,7 @@ begin
  if auth.uid() is null then raise exception 'Authentication required'; end if;
  if p_queue not in ('all','male','female') then raise exception 'Invalid support queue'; end if;
  select exists(select 1 from public.hearttalk_user_roles r where r.user_id=auth.uid() and r.role='admin') into v_is_admin;
- select s.staff_role into v_role from public.hearttalk_admin_staff_roles s where s.user_id=auth.uid();
+ select s.staff_role into v_role from public.hearttalk_admin_v2_staff_roles s where s.user_id=auth.uid();
  if p_queue='all' and not v_is_admin then raise exception 'Super Admin access required for All Support'; end if;
  if p_queue='male' and not (v_is_admin or v_role in ('male_support','support')) then raise exception 'Male Support permission required'; end if;
  if p_queue='female' and not (v_is_admin or v_role in ('female_support','support')) then raise exception 'Female Support permission required'; end if;
@@ -158,7 +158,7 @@ begin
  if not found then raise exception 'Support conversation not found'; end if;
  if not public.hearttalk_admin_v2_support_access(v_gender) then raise exception 'Support queue permission required'; end if;
  select exists(select 1 from public.hearttalk_user_roles r where r.user_id=auth.uid() and r.role='admin') into v_is_admin;
- select s.staff_role into v_target_role from public.hearttalk_admin_staff_roles s where s.user_id=p_assigned_to;
+ select s.staff_role into v_target_role from public.hearttalk_admin_v2_staff_roles s where s.user_id=p_assigned_to;
  if not v_is_admin and p_assigned_to<>auth.uid() then raise exception 'Only Super Admin can assign another agent'; end if;
  if not (v_target_role='support' or (v_gender='male' and v_target_role='male_support') or (v_gender='female' and v_target_role='female_support') or exists(select 1 from public.hearttalk_user_roles r where r.user_id=p_assigned_to and r.role='admin')) then
    raise exception 'Assigned agent does not have access to this queue';
@@ -217,9 +217,9 @@ begin
    raise exception 'Cannot change Super Admin role';
  end if;
  if p_role='remove' then
-   delete from public.hearttalk_admin_staff_roles where user_id=p_user_id;
+   delete from public.hearttalk_admin_v2_staff_roles where user_id=p_user_id;
  else
-   insert into public.hearttalk_admin_staff_roles(user_id,staff_role,assigned_by)
+   insert into public.hearttalk_admin_v2_staff_roles(user_id,staff_role,assigned_by)
    values(p_user_id,p_role,auth.uid())
    on conflict(user_id) do update set staff_role=excluded.staff_role,assigned_by=auth.uid(),assigned_at=now();
  end if;
