@@ -543,3 +543,15 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - The preflight failed because all four owner-controlled signing secrets are currently absent: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Keystore validation, Android SDK install, signed AAB build, signature verification, and artifact upload were correctly skipped.
 - **Still pending:** add the existing Play upload keystore (prefer the one already registered for this app) and its password, alias and key password as those four GitHub Actions repository secrets. Never commit the keystore or disclose the secrets in chat. If no registered upload key exists, create a new upload key and register/reset it through Play Console before using it for release builds.
 - Browser automation for checking/editing GitHub settings was unavailable because the connected browser automation wallet had insufficient balance; GitHub workflow source and run status were handled via repository access instead.
+
+### Edge Function security hardening — 2026-12-23
+- Restricted `Access-Control-Allow-Origin` from `*` to `https://pakavijaya0169-ux.github.io` in 9 browser-facing functions: `admin-service-usage`, `check-firebase-push-config`, `generate-hearttalk-banner`, `get-turn-credentials`, `livekit-token`, `moderate-voice-message`, `register-hearttalk-push-token`, `send-hearttalk-call-push`, `send-hearttalk-push`.
+- `livekit-token`: room ID must be an exact UUID.
+- `get-turn-credentials`: missing configuration now returns 503 instead of a generic 500.
+- `generate-hearttalk-banner`: no raw provider error detail, `Cache-Control: no-store`, and a generated image size cap.
+- `register-hearttalk-push-token`: FCM token characters and length validated.
+- `send-hearttalk-call-push`: token fan-out capped at 20 per call.
+- `moderate-voice-message`: best-effort per-isolate limit of 10 checks per user per minute. A durable shared limit still needs a database-backed counter (not applied).
+- Left unchanged on purpose: Cashfree/Razorpay order and verify functions (PR #50 edits create/verify Cashfree functions and payment logic needs owner approval), disabled payout functions, and the Cashfree deploy workflow.
+- Added `tests/edge-functions-hardening.test.mjs` and a read-only workflow `hearttalk-security-static-tests.yml`.
+- No production deployment or database migration was done.

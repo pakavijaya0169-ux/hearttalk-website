@@ -4,12 +4,26 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://pakavijaya0169-ux.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+// Best-effort per-isolate throttle. A durable shared limit needs a database-backed counter.
+const voiceRate = new Map<string, { start: number; count: number }>();
+function allowVoiceRequest(userId: string): boolean {
+  const now = Date.now();
+  const current = voiceRate.get(userId);
+  if (!current || now - current.start > 60_000) {
+    voiceRate.set(userId, { start: now, count: 1 });
+    if (voiceRate.size > 5000) voiceRate.clear();
+    return true;
+  }
+  current.count += 1;
+  return current.count <= 10;
+}
 
 function containsIndianMobileNumber(value: string): boolean {
   const text = String(value || "");
@@ -32,6 +46,7 @@ Deno.serve(async (req) => {
   const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: auth } } });
   const { data: userData, error: userError } = await userClient.auth.getUser();
   if (userError || !userData.user) return json({ error: "Your sign-in session is invalid. Please sign in again." }, 401);
+  if (!allowVoiceRequest(userData.user.id)) return json({ error: "Too many voice safety checks. Wait a minute and try again." }, 429);
 
   try {
     const incoming = await req.formData();

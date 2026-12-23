@@ -1,0 +1,29 @@
+name: HeartTalk Security Static Tests
+
+on:
+  push:
+    paths:
+      - "tests/**"
+      - "supabase/functions/**"
+      - ".github/workflows/hearttalk-security-static-tests.yml"
+  pull_request:
+    paths:
+      - "tests/**"
+      - "supabase/functions/**"
+      - ".github/workflows/hearttalk-security-static-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run static security tests
+        run: node --test tests/*.test.mjs
