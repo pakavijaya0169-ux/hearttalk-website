@@ -724,7 +724,7 @@ async function loadSupportInbox(silent=false){
  const box=$("supportInboxList");if(!box||!sessionUser||supportLoadBusy)return;
  supportLoadBusy=true;if(!silent)box.innerHTML='<div class="empty">Loading support conversations…</div>';
  const access=await db.rpc("admin_get_my_support_queue_access");
- if(access.error){supportLoadBusy=false;if(!silent)box.innerHTML='<div class="notice">Your account does not have Customer Support queue access. Ask a Super Admin to assign the Support role and a Male or Female queue.</div>';return}
+ if(access.error){supportLoadBusy=false;$("supportQueueAccessPanel")?.classList.add("hidden");if(!silent)box.innerHTML='<div class="notice">Your account does not have Customer Support queue access. Ask a Super Admin to assign the Support role and a Male or Female queue.</div>';return}
  const allowed=Array.isArray(access.data)?access.data:[];
  const genderSelect=$("supportGenderFilter"),isSuper=allowed.includes("all");
  const options=isSuper?[["all","All customers"],["female","Female"],["male","Male"]]:allowed.map(g=>[g,g==="female"?"Female":"Male"]);
