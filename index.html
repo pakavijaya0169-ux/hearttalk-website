@@ -984,7 +984,13 @@ async function startCashfreePayment(){
  if(!/^[6-9]\d{9}$/.test(phone)){status.textContent="Enter a valid 10-digit Indian mobile number.";return}
  button.disabled=true;button.textContent="Creating secure order…";status.textContent="Connecting to Cashfree secure checkout…";
  try{
-  const {data,error}=await supabaseClient.functions.invoke("create-cashfree-order",{body:{package_code:activeManualRechargePackage.code,customer_phone:phone}});
+  let requestState=null;
+  try{requestState=JSON.parse(sessionStorage.getItem("ht_cashfree_request")||"null")}catch{}
+  if(!requestState||requestState.package_code!==activeManualRechargePackage.code||!requestState.request_id){
+   requestState={package_code:activeManualRechargePackage.code,request_id:crypto.randomUUID()};
+   sessionStorage.setItem("ht_cashfree_request",JSON.stringify(requestState));
+  }
+  const {data,error}=await supabaseClient.functions.invoke("create-cashfree-order",{body:{package_code:activeManualRechargePackage.code,customer_phone:phone,request_id:requestState.request_id}});
   if(error)throw error;
   if(!data?.payment_session_id||!data?.order_id)throw new Error(data?.error||"Cashfree did not return a payment session.");
   if(typeof window.Cashfree!=="function")throw new Error("Cashfree Checkout SDK did not load. Refresh the page and try again.");
