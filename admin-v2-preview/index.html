@@ -45,12 +45,9 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const num=v=>Number(v||0).toLocaleString("en-IN");
 async function verifyAccess(user){
- const [{data:admin},{data:staff}]=await Promise.all([
-  db.from("hearttalk_user_roles").select("role").eq("user_id",user.id).eq("role","admin").maybeSingle(),
-  db.from("hearttalk_admin_v2_staff_roles").select("staff_role").eq("user_id",user.id).maybeSingle()
- ]);
- if(admin?.role==="admin")return "admin";
- return staff?.staff_role||null;
+ const {data,error}=await db.rpc("hearttalk_admin_v2_my_role");
+ if(error)throw error;
+ return data||null;
 }
 $("loginBtn").onclick=async()=>{
  const email=$("email").value.trim(),password=$("password").value;
