@@ -1025,6 +1025,7 @@ async function processCashfreeReturn(){
    const state=String(data?.status||"").toLowerCase();
    if(state==="credited"||state==="already_credited"){
     credited=true;
+    sessionStorage.removeItem("ht_cashfree_request");
     notify("Payment successful. "+Number(data.coins||0)+" coins credited to your wallet.");
     document.getElementById("cashfreeRechargeModal")?.classList.remove("show");
     showView("wallet");
