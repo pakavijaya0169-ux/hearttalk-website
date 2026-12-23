@@ -39,12 +39,30 @@ jobs:
         with:
           gradle-version: '8.11.1'
           arguments: --no-daemon -p android-app :app:signingReport
+      - name: Export debug signing SHA-1 fingerprint
+        shell: bash
+        run: |
+          set -u
+          KEYSTORE="$HOME/.android/debug.keystore"
+          OUT="$RUNNER_TEMP/debug-signing-fingerprint.txt"
+          if [ -f "$KEYSTORE" ]; then
+            keytool -list -v -keystore "$KEYSTORE" -alias androiddebugkey -storepass android -keypass android 2>/dev/null | grep -E 'Alias name:|Owner:|SHA1:|SHA256:' | tee "$OUT"
+          else
+            echo "Debug keystore not found at $KEYSTORE" | tee "$OUT"
+          fi
+          test -s "$OUT"
       - name: Upload signing report
         uses: actions/upload-artifact@v4
         with:
           name: HeartTalk-Android-signing-report
           path: android-app/app/build/outputs/
           if-no-files-found: warn
+      - name: Upload debug signing SHA-1 fingerprint
+        uses: actions/upload-artifact@v4
+        with:
+          name: HeartTalk-debug-signing-sha1
+          path: ${{ runner.temp }}/debug-signing-fingerprint.txt
+          if-no-files-found: error
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

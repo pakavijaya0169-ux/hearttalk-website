@@ -111,3 +111,43 @@ Build verification:
 - `Build HeartTalk Android APK` runs on pushes touching `android-app/**`; it builds the debug APK and an unsigned validation AAB without needing release secrets.
 - Signed release builds need the four repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; the signed Play AAB workflow fails until the owner adds them.
 - Device check after installing a debug build: tap **Continue with Google**, choose an account, confirm the app signs in, and check the Play Console / Firebase logs if Google returns an error code.
+
+## Manual physical-device Google Sign-In test (2026-12-23)
+The Google Sign-In code builds in CI, but physical-device authentication is **not yet verified**.
+
+### 1. Install the correct APK
+- Open GitHub → Actions → **Build HeartTalk Android APK** → the latest run on branch `security/audit-webview-ci-2026-12-23`.
+- Download the `HeartTalk-debug-apk` artifact and install `app-debug.apk` on a real Android phone with Google Play services.
+- Also download `HeartTalk-debug-signing-sha1` from the same run. It contains the exact SHA-1 of this debug APK.
+- Alternative: build and run the `android-app` project from Android Studio. That uses your local `~/.android/debug.keystore`.
+
+### 2. Register the exact SHA-1
+- The package name must be `com.hearttalk.app`.
+- Open Firebase Console → project `hearttalk0169` → Project settings → Your apps → HeartTalk Android app → **Add fingerprint**.
+- Add the SHA-1 from `HeartTalk-debug-signing-sha1` (or from your local debug keystore with `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`).
+- The existing hash in `google-services.json` is `fc0706b1fed189d48a9137a05457689442e35f89` (owner debug keystore). A CI-built APK uses a different debug key, so register the CI SHA-1 too if you install the CI APK.
+- Add the **release upload key SHA-1** and the Play App Signing key SHA-1 before Play release. Get them from Play Console → App integrity, or from the owner keystore with `keytool`.
+- After adding a new SHA-1, download the updated `google-services.json` from Firebase. It is safe to commit (it contains no secrets).
+- Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client IDs: confirm these clients exist in project `hearttalk0169` for package `com.hearttalk.app` and each SHA-1, and that the Web client `125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com` exists. If the OAuth consent screen is in Testing mode, add test users or publish the app.
+
+### 3. Confirm Supabase and website settings
+- Supabase Dashboard → Authentication → Providers → Google is enabled (public auth settings show `google: true`).
+- The Google provider Client ID must be the Web client ID `125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com`. The Client Secret is the matching Web client secret from Google Cloud Console (owner only; never commit it).
+- If Supabase shows an "Authorized Client IDs" field, add the Android client ID `125077497164-gjvjik2g5ea41q33l3p4khv8b60s62it.apps.googleusercontent.com` too. The Android app requests tokens with audience = Web client ID.
+- Keep `https://pakavijaya0169-ux.github.io/hearttalk-website/` in Supabase Redirect URLs for browser Google login. The website callback already accepts the Android ID token through `signInWithIdToken({provider:"google"})`.
+
+### 4. Test steps
+1. Open HeartTalk on the phone and tap **Login / Sign Up**.
+2. Tap **Continue with Google**. A Google account picker must open.
+3. Choose an account. The modal must close and the top button must show **Log out**.
+4. Log out. Tap **Continue with Google** again and pick another account. It must sign in to that account without an old-session loop.
+5. Confirm OTP email login still works and website Google login still works in a normal browser.
+6. Close and reopen the app, confirm the session is still signed in.
+
+### 5. If it fails, send this information
+- Phone model, Android version, and whether Google Play services is updated.
+- The APK source: CI workflow run link or local Android Studio build.
+- The exact message shown in the app.
+- The `HeartTalk` log lines from `adb logcat -s HeartTalk`. Useful lines include `Google sign-in package=... signing SHA-1=...`, `Credential Manager Google sign-in failed: ...`, `Google sign-in ApiException status=...`, `Google ID token rejected: ...`.
+- Browser console output from the WebView if available (Chrome remote debugging), especially `Native Google sign-in failed: ...`.
+- **Do not send the Google ID token, any Supabase access token, the OAuth client secret, or the keystore password.**

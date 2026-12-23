@@ -68,8 +68,21 @@ test("WebView denies file chooser, media capture and explicit intents outside tr
 test("Android Google Sign-In uses the standard ID-token option first with account selection", () => {
   const source = read("android-app/app/src/main/java/com/hearttalk/app/MainActivity.java");
   assert.match(source, /GetGoogleIdOption googleOption =\s*new GetGoogleIdOption\.Builder\(\)\s*\.setServerClientId\(GOOGLE_WEB_CLIENT_ID\)\s*\.setFilterByAuthorizedAccounts\(false\)\s*\.setAutoSelectEnabled\(false\)/);
-  assert.match(source, /requestGoogleCredential\(request, false\)/);
+  assert.match(source, /requestGoogleCredential\(request\)/);
   assert.match(source, /startLegacyGoogleSignIn\(\)/);
+  assert.match(source, /GetCredentialCancellationException/);
+  assert.match(source, /googleIdTokenValidationError\(String idToken\)/);
+  assert.match(source, /logSigningFingerprintOnce\(\)/);
+  assert.match(source, /signing SHA-1=/);
+  // Diagnostic logs must never include the raw Google ID token.
+  assert.doesNotMatch(source, /android\.util\.Log\.[a-z]\([^;]*idToken\)/);
+});
+
+test("Native Google ID token handler reports missing session and logs without the token", () => {
+  const html = read("index.html");
+  assert.match(html, /if\(!data\?\.session\)throw new Error\("Google sign-in did not create a session/);
+  assert.match(html, /console\.warn\("Native Google sign-in failed:"/);
+  assert.match(html, /window\.heartTalkHandleNativeGoogleIdToken=async function\(idToken\)/);
 });
 
 test("Android Google Sign-In configuration checklist is documented", () => {
