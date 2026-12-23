@@ -1,6 +1,6 @@
 // Authenticated caller-triggered push for ringing HeartTalk calls.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const cors={"Access-Control-Allow-Origin":"https://pakavijaya0169-ux.github.io","Access-Control-Allow-Headers":"authorization, apikey, x-client-info, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
 function b64url(input:Uint8Array|string){const bytes=typeof input==="string"?new TextEncoder().encode(input):input;let binary="";for(const b of bytes)binary+=String.fromCharCode(b);return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
 function pemBytes(pem:string){const raw=atob(pem.replace(/-----BEGIN PRIVATE KEY-----/g,"").replace(/-----END PRIVATE KEY-----/g,"").replace(/\s/g,""));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
@@ -20,7 +20,7 @@ Deno.serve(async req=>{
   if(callError||!call)return json({error:"Call not found"},404);
   if(call.caller_id!==user.user.id)return json({error:"Only the caller may trigger this notification"},403);
   if(call.status!=="ringing"||Date.now()-new Date(call.created_at).getTime()>60000)return json({error:"Call is no longer ringing"},409);
-  const {data:tokens,error:tokenError}=await admin.from("hearttalk_push_tokens").select("fcm_token").eq("user_id",call.callee_id).eq("enabled",true);
+  const {data:tokens,error:tokenError}=await admin.from("hearttalk_push_tokens").select("fcm_token").eq("user_id",call.callee_id).eq("enabled",true).limit(20);
   if(tokenError)return json({error:"Could not load recipient tokens"},500);
   if(!tokens?.length)return json({sent:0,message:"Recipient has no registered push tokens"});
   const {data:caller}=await admin.from("profiles").select("display_name").eq("id",call.caller_id).maybeSingle();

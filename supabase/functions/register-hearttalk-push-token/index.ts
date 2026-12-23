@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://pakavijaya0169-ux.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
@@ -41,7 +41,7 @@ Deno.serve(async (req: Request) => {
   const token = typeof input.fcm_token === "string" ? input.fcm_token.trim() : "";
   const platform = typeof input.platform === "string" ? input.platform : "";
 
-  if (!token || token.length > 4096) return reply({ ok: false, error: "A valid FCM token is required" }, 400);
+  if (!token || !/^[A-Za-z0-9:_-]{20,4096}$/.test(token)) return reply({ ok: false, error: "A valid FCM token is required" }, 400);
   if (!["web", "android", "ios"].includes(platform)) return reply({ ok: false, error: "Unsupported platform" }, 400);
 
   // FCM tokens are unique per app installation. When a signed-in user changes

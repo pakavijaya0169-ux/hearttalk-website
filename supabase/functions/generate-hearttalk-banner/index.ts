@@ -4,12 +4,12 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const cors = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": "https://pakavijaya0169-ux.github.io",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -74,13 +74,16 @@ Deno.serve(async (req) => {
     });
     const result = await response.json();
     if (!response.ok) {
-      const detail = result?.error?.message || "OpenAI image generation failed";
-      return json({ error: detail }, response.status === 429 ? 429 : 502);
+      console.error("OpenAI banner generation failed", response.status, result?.error?.type || "unknown");
+      return json({ error: response.status === 429
+        ? "Banner generation is busy. Wait a minute and try again."
+        : "Banner generation failed. Please try again." }, response.status === 429 ? 429 : 502);
     }
     const encoded = result?.data?.[0]?.b64_json;
     if (!encoded) return json({ error: "OpenAI did not return an image. Please try again." }, 502);
 
     const binary = atob(encoded);
+    if (binary.length === 0 || binary.length > 20 * 1024 * 1024) return json({ error: "Generated image was too large. Please try again." }, 502);
     const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
     const path = "ai-generated/" + userData.user.id + "/" + crypto.randomUUID() + ".png";
     const { error: uploadError } = await admin.storage.from("notification-images").upload(path, bytes, {
