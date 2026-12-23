@@ -282,7 +282,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 <section id="reportsTab" class="card hidden"><div class="section-head"><div><h2>User Reports</h2><div class="muted small">Review, resolve and audit community reports</div></div><span class="muted small" id="reportCount">—</span></div><div class="toolbar"><select class="control" id="reportStatusFilter" onchange="renderReports()"><option value="all">All reports</option><option value="open">Pending</option><option value="reviewing">Under review</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select><button class="btn" onclick="loadReports()">↻ Refresh reports</button></div><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px"><article class="card"><div class="muted small">Pending</div><div class="metric" id="pendingReports">0</div></article><article class="card"><div class="muted small">Reviewing</div><div class="metric" id="reviewingReports">0</div></article><article class="card"><div class="muted small">Resolved</div><div class="metric" id="resolvedReports">0</div></article><article class="card"><div class="muted small">Dismissed</div><div class="metric" id="dismissedReports">0</div></article></div><div id="reportsList"><div class="empty">Reports will appear here.</div></div><div class="section-head" style="margin-top:25px"><div><h2>Admin Action History</h2><div class="muted small">Recent report moderation actions</div></div><button class="btn" onclick="loadAuditLog()">↻ Refresh history</button></div><div id="auditList"><div class="empty">Audit history will appear here.</div></div></section>
 <section id="supportTab" class="card hidden">
  <div class="section-head"><div><h2>💬 Customer Support Inbox</h2><div class="muted small">Messages sent from the HeartTalk website and Android app</div></div><button class="btn" onclick="loadSupportInbox()">↻ Refresh inbox</button></div>
- <div class="toolbar ht-support-toolbar"><select class="control" id="supportGenderFilter" onchange="loadSupportInbox()"><option value="all">All customers</option><option value="female">Female</option><option value="male">Male</option></select><select class="control" id="supportReadFilter" onchange="renderSupportInbox()"><option value="all">All chats</option><option value="unread">Unread</option><option value="read">Read</option></select><select class="control" id="supportFilter" onchange="renderSupportInbox()"><option value="all">All statuses</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select><input class="control search" id="supportSearch" placeholder="Search customer or message" oninput="renderSupportInbox()"><span class="muted small" id="supportCount"></span></div><div class="notice small">Male and Female queues are filtered from the account gender on the profile. Internal notes are visible only to authorized support staff and admins.</div><div class="card" style="margin:12px 0;padding:14px"><div class="section-head"><b>Support operations</b><span class="muted small" id="supportSlaSummary">SLA: 4-hour first-response target</span></div><div class="toolbar"><input class="control" id="supportReplyTitle" maxlength="80" placeholder="Saved reply title"><input class="control" id="supportReplyBody" maxlength="2000" placeholder="Saved reply message" style="min-width:260px;flex:1"><button class="btn" onclick="saveSupportReplyTemplate()">Save reply template</button></div><div class="muted small">Saved replies are shared with authorized Support staff. SLA is measured from the latest customer message; overdue and at-risk labels are operational indicators, not guarantees.</div></div>
+ <div class="toolbar ht-support-toolbar"><select class="control" id="supportGenderFilter" onchange="loadSupportInbox()"><option value="all">All customers</option><option value="female">Female</option><option value="male">Male</option></select><select class="control" id="supportReadFilter" onchange="renderSupportInbox()"><option value="all">All chats</option><option value="unread">Unread</option><option value="read">Read</option></select><select class="control" id="supportAssignmentFilter" onchange="renderSupportInbox()"><option value="all">All assignments</option><option value="mine">Assigned to me</option><option value="unassigned">Unassigned</option></select><select class="control" id="supportFilter" onchange="renderSupportInbox()"><option value="all">All statuses</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select><input class="control search" id="supportSearch" placeholder="Search customer or message" oninput="renderSupportInbox()"><span class="muted small" id="supportCount"></span><button class="btn" onclick="enableSupportNotifications()">Enable new-message alerts</button><button class="btn" onclick="exportSupportInbox()">Export CSV</button></div><div class="notice small">Male and Female queues are filtered from the account gender on the profile. Internal notes are visible only to authorized support staff and admins.</div><div class="card" style="margin:12px 0;padding:14px"><div class="section-head"><b>Support operations</b><span class="muted small" id="supportSlaSummary">SLA: 4-hour first-response target</span></div><div class="toolbar"><input class="control" id="supportReplyTitle" maxlength="80" placeholder="Saved reply title"><input class="control" id="supportReplyBody" maxlength="2000" placeholder="Saved reply message" style="min-width:260px;flex:1"><button class="btn" onclick="saveSupportReplyTemplate()">Save reply template</button></div><div class="muted small">Saved replies are shared with authorized Support staff. SLA is measured from the latest customer message; overdue and at-risk labels are operational indicators, not guarantees.</div></div>
  <div id="supportInboxList"><div class="empty">Loading customer messages…</div></div>
 </section>
 <section id="errorsTab" class="card hidden">
@@ -715,7 +715,7 @@ async function saveStaffRole(){
  if(error){toast("Could not update staff role: "+error.message);return}
  $("staffUserId").value="";toast("Staff role updated.");loadStaffRoles()
 }
-let supportCache=[],supportStaff=[],supportSavedReplies=[],supportSelectedThreadId=null,supportRefreshTimer=null,supportLoadBusy=false;
+let supportCache=[],supportStaff=[],supportSavedReplies=[],supportSelectedThreadId=null,supportRefreshTimer=null,supportLoadBusy=false,supportSeenIncoming=new Set(),supportNotificationPrimed=false;
 function supportUnreadCount(x){return (x.messages||[]).filter(m=>m.sender_role==="user"&&!m.admin_read_at).length}
 function supportLastMessage(x){const a=x.messages||[];return a.length?a[a.length-1]:null}
 async function loadSupportInbox(silent=false){
@@ -730,6 +730,9 @@ async function loadSupportInbox(silent=false){
  supportLoadBusy=false;
  if(inbox.error){if(!silent)box.innerHTML='<div class="notice">Support team inbox setup required. '+esc(inbox.error.message)+'</div>';return}
  supportCache=Array.isArray(inbox.data)?inbox.data:[];
+ const incomingIds=supportCache.flatMap(x=>(x.messages||[]).filter(m=>m.sender_role==="user").map(m=>String(m.id)));
+ if(supportNotificationPrimed&&window.Notification?.permission==="granted"){const fresh=incomingIds.filter(id=>!supportSeenIncoming.has(id));if(fresh.length){const latest=supportCache.flatMap(x=>(x.messages||[]).filter(m=>String(m.id)===fresh[fresh.length-1]).map(m=>({thread:x,message:m})))[0];if(latest)new Notification("New HeartTalk support message",{body:(latest.thread.display_name||"Customer")+": "+String(latest.message.message||"").slice(0,100)});}}
+ incomingIds.forEach(id=>supportSeenIncoming.add(id));supportNotificationPrimed=true;
  supportStaff=Array.isArray(staff.data)?staff.data:[];
  supportSavedReplies=Array.isArray(replies.data)?replies.data:[];
  renderSupportInbox();
@@ -737,8 +740,8 @@ async function loadSupportInbox(silent=false){
 }
 function renderSupportInbox(){
  const box=$("supportInboxList");if(!box)return;
- const status=$("supportFilter")?.value||"all",read=$("supportReadFilter")?.value||"all",q=($("supportSearch")?.value||"").trim().toLowerCase();
- const rows=supportCache.filter(x=>{const unread=supportUnreadCount(x)>0,hay=[x.subject,x.display_name,x.email,x.username,...(x.messages||[]).map(m=>m.message)].join(" ").toLowerCase();return(status==="all"||x.status===status)&&(read==="all"||(read==="unread"?unread:!unread))&&(!q||hay.includes(q))});
+ const status=$("supportFilter")?.value||"all",read=$("supportReadFilter")?.value||"all",assignment=$("supportAssignmentFilter")?.value||"all",q=($("supportSearch")?.value||"").trim().toLowerCase();
+ const rows=supportCache.filter(x=>{const unread=supportUnreadCount(x)>0,hay=[x.subject,x.display_name,x.email,x.username,...(x.messages||[]).map(m=>m.message)].join(" ").toLowerCase();return(status==="all"||x.status===status)&&(read==="all"||(read==="unread"?unread:!unread))&&(assignment==="all"||(assignment==="mine"?x.assigned_to===sessionUser?.id:!x.assigned_to))&&(!q||hay.includes(q))});
  const unreadChats=supportCache.filter(x=>supportUnreadCount(x)>0).length,unreadMessages=supportCache.reduce((n,x)=>n+supportUnreadCount(x),0);
  const overdue=supportCache.filter(x=>x.sla_state==="overdue"&&x.status!=="closed").length,atRisk=supportCache.filter(x=>x.sla_state==="at_risk"&&x.status!=="closed").length;
  $("supportCount").textContent=rows.length+" shown · "+unreadChats+" unread chats · "+unreadMessages+" unread messages";
@@ -769,6 +772,18 @@ async function selectSupportConversation(id){
   thread.messages=(thread.messages||[]).map(m=>m.sender_role==="user"&&!m.admin_read_at?{...m,admin_read_at:new Date().toISOString()}:m);
  }
  renderSupportInbox();
+}
+async function enableSupportNotifications(){
+ if(!("Notification" in window)){toast("Browser notifications are not supported.");return}
+ const permission=await Notification.requestPermission();
+ toast(permission==="granted"?"New support message alerts enabled.":"Notification permission was not granted.");
+}
+function exportSupportInbox(){
+ const rows=supportCache.map(x=>({subject:x.subject||"",customer:x.display_name||"",email:x.email||"",gender:x.gender||"unknown",status:x.status||"",priority:x.priority||"normal",assigned_to:x.assigned_email||"",unread:supportUnreadCount(x),last_message:supportLastMessage(x)?.message||"",updated_at:x.updated_at||""}));
+ const safe=v=>{let x=String(v??"").replace(/\r?\n/g," ");return /^[=+\-@]/.test(x)?"'"+x:x};
+ const headers=Object.keys(rows[0]||{subject:"",customer:"",email:"",gender:"",status:"",priority:"",assigned_to:"",unread:"",last_message:"",updated_at:""});
+ const csv=[headers.join(","),...rows.map(r=>headers.map(k=>'"'+safe(r[k]).replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="hearttalk-support-inbox.csv";a.click();URL.revokeObjectURL(url);
 }
 function useSupportSavedReply(id){const selected=$("supportTemplate_"+id)?.value,reply=supportSavedReplies.find(x=>x.id===selected);if(reply&&$("supportReply_"+id))$("supportReply_"+id).value=reply.body}
 async function saveSupportReplyTemplate(){
