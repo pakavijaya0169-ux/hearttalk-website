@@ -250,7 +250,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 <section id="reportsTab" class="card hidden"><div class="section-head"><div><h2>User Reports</h2><div class="muted small">Review, resolve and audit community reports</div></div><span class="muted small" id="reportCount">—</span></div><div class="toolbar"><select class="control" id="reportStatusFilter" onchange="renderReports()"><option value="all">All reports</option><option value="open">Pending</option><option value="reviewing">Under review</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select><button class="btn" onclick="loadReports()">↻ Refresh reports</button></div><div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:15px"><article class="card"><div class="muted small">Pending</div><div class="metric" id="pendingReports">0</div></article><article class="card"><div class="muted small">Reviewing</div><div class="metric" id="reviewingReports">0</div></article><article class="card"><div class="muted small">Resolved</div><div class="metric" id="resolvedReports">0</div></article><article class="card"><div class="muted small">Dismissed</div><div class="metric" id="dismissedReports">0</div></article></div><div id="reportsList"><div class="empty">Reports will appear here.</div></div><div class="section-head" style="margin-top:25px"><div><h2>Admin Action History</h2><div class="muted small">Recent report moderation actions</div></div><button class="btn" onclick="loadAuditLog()">↻ Refresh history</button></div><div id="auditList"><div class="empty">Audit history will appear here.</div></div></section>
 <section id="supportTab" class="card hidden">
  <div class="section-head"><div><h2>💬 Customer Support Inbox</h2><div class="muted small">Messages sent from the HeartTalk website and Android app</div></div><button class="btn" onclick="loadSupportInbox()">↻ Refresh inbox</button></div>
- <div class="toolbar"><select class="control" id="supportGenderFilter" onchange="loadSupportInbox()"><option value="all">All users</option><option value="male">Male queue</option><option value="female">Female queue</option></select><select class="control" id="supportFilter" onchange="renderSupportInbox()"><option value="all">All statuses</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select><input class="control search" id="supportSearch" placeholder="Search name, email or message" oninput="renderSupportInbox()"><span class="muted small" id="supportCount"></span></div><div class="notice small">Male and Female queues are filtered from the account gender on the profile. Internal notes are visible only to authorized support staff and admins.</div>
+ <div class="toolbar"><select class="control" id="supportGenderFilter" onchange="loadSupportInbox()"><option value="all">All users</option><option value="male">Male queue</option><option value="female">Female queue</option></select><select class="control" id="supportFilter" onchange="renderSupportInbox()"><option value="all">All statuses</option><option value="open">Open</option><option value="answered">Answered</option><option value="closed">Closed</option></select><input class="control search" id="supportSearch" placeholder="Search name, email or message" oninput="renderSupportInbox()"><span class="muted small" id="supportCount"></span></div><div class="notice small">Male and Female queues are filtered from the account gender on the profile. Internal notes are visible only to authorized support staff and admins.</div><div class="card" style="margin:12px 0;padding:14px"><div class="section-head"><b>Support operations</b><span class="muted small" id="supportSlaSummary">SLA: 4-hour first-response target</span></div><div class="toolbar"><input class="control" id="supportReplyTitle" maxlength="80" placeholder="Saved reply title"><input class="control" id="supportReplyBody" maxlength="2000" placeholder="Saved reply message" style="min-width:260px;flex:1"><button class="btn" onclick="saveSupportReplyTemplate()">Save reply template</button></div><div class="muted small">Saved replies are shared with authorized Support staff. SLA is measured from the latest customer message; overdue and at-risk labels are operational indicators, not guarantees.</div></div>
  <div id="supportInboxList"><div class="empty">Loading customer messages…</div></div>
 </section>
 <section id="errorsTab" class="card hidden">
@@ -683,35 +683,61 @@ async function saveStaffRole(){
  if(error){toast("Could not update staff role: "+error.message);return}
  $("staffUserId").value="";toast("Staff role updated.");loadStaffRoles()
 }
+let supportCache=[],supportStaff=[],supportSavedReplies=[];
 async function loadSupportInbox(){
  const box=$("supportInboxList");if(!box||!sessionUser)return;
  box.innerHTML='<div class="empty">Loading support conversations…</div>';
  const gender=$("supportGenderFilter")?.value||"all";
- const {data,error}=await db.rpc("admin_get_support_team_inbox",{p_gender:gender});
- if(error){box.innerHTML='<div class="notice">Team inbox migration is not active yet. Apply supabase/migrations/202612230002_admin_support_team_inbox.sql after reviewing it. '+esc(error.message)+'</div>';return}
- supportCache=Array.isArray(data)?data:[];
+ const [inbox,staff,replies]=await Promise.all([
+  db.rpc("admin_get_support_team_inbox",{p_gender:gender}),
+  db.rpc("admin_get_support_staff"),
+  db.rpc("admin_get_support_saved_replies")
+ ]);
+ if(inbox.error){box.innerHTML='<div class="notice">Team inbox migration is not active yet. Apply the support team migrations after review. '+esc(inbox.error.message)+'</div>';return}
+ supportCache=Array.isArray(inbox.data)?inbox.data:[];
+ supportStaff=Array.isArray(staff.data)?staff.data:[];
+ supportSavedReplies=Array.isArray(replies.data)?replies.data:[];
  renderSupportInbox();
 }
-let supportCache=[];
 function renderSupportInbox(){
  const box=$("supportInboxList");if(!box)return;
- const filter=$("supportFilter")?.value||"all";
- const q=($("supportSearch")?.value||"").trim().toLowerCase();
+ const filter=$("supportFilter")?.value||"all",q=($("supportSearch")?.value||"").trim().toLowerCase();
  const rows=supportCache.filter(x=>(filter==="all"||x.status===filter)&&(!q||[x.subject,x.display_name,x.email,x.username,...(x.messages||[]).map(m=>m.message)].join(" ").toLowerCase().includes(q)));
- $("supportCount").textContent=rows.length+" of "+supportCache.length+" conversations";
+ const unread=supportCache.filter(x=>x.unread&&x.status!=="closed").length;
+ const overdue=supportCache.filter(x=>x.sla_state==="overdue"&&x.status!=="closed").length;
+ const atRisk=supportCache.filter(x=>x.sla_state==="at_risk"&&x.status!=="closed").length;
+ $("supportCount").textContent=rows.length+" of "+supportCache.length+" conversations · "+unread+" unread";
+ $("supportSlaSummary").textContent="4-hour response target · "+overdue+" overdue · "+atRisk+" at risk";
  if(!rows.length){box.innerHTML='<div class="empty">No conversations match this queue and filter.</div>';return}
  box.innerHTML=rows.map(x=>{
-  const msgs=x.messages||[],notes=x.internal_notes||[];
+  const msgs=x.messages||[],notes=x.internal_notes||[],closed=x.status==="closed";
   const transcript=msgs.map(m=>'<div class="ht-admin-message"><b>'+(m.sender_role==="admin"?"HeartTalk Support":"Customer")+'</b><div>'+esc(m.message)+'</div><small class="muted">'+(m.created_at?new Date(m.created_at).toLocaleString():"")+'</small></div>').join("");
   const noteHtml=notes.map(n=>'<div class="ht-admin-message"><b>Private team note · '+esc(n.author_email||"Admin")+'</b><div>'+esc(n.note)+'</div><small class="muted">'+(n.created_at?new Date(n.created_at).toLocaleString():"")+'</small></div>').join("");
-  const closed=x.status==="closed";
-  const gender=(x.gender||"unknown").toLowerCase();
-  return '<article class="report-row" style="display:block"><div class="section-head"><div><b>'+esc(x.subject)+'</b><div class="user-meta">'+esc(x.display_name||"User")+' · '+esc(x.email||"")+' · @'+esc(x.username||"")+'</div><div class="user-meta">'+esc(gender.toUpperCase())+' · '+esc(x.user_id)+' · '+(x.updated_at?new Date(x.updated_at).toLocaleString():"")+'</div></div><span class="state '+(closed?'blocked':'')+'">'+esc(x.status.toUpperCase())+'</span></div><div class="ht-admin-transcript">'+transcript+'</div><div class="toolbar"><input class="control" id="supportAssignee_'+x.thread_id+'" placeholder="Support staff UUID" value="'+esc(x.assigned_to||"")+'"><button class="btn" onclick="assignSupportThread(\''+x.thread_id+'\')">Assign</button><span class="muted small">Assigned: '+esc(x.assigned_email||"Unassigned")+'</span></div><div class="section-head"><b>Private team notes</b></div><div class="ht-admin-transcript">'+(noteHtml||'<div class="muted small">No internal notes yet.</div>')+'</div><textarea class="control" id="supportNote_'+x.thread_id+'" rows="2" style="width:100%;margin:10px 0" maxlength="2000" placeholder="Add a private note for the support team…"></textarea><div class="toolbar"><button class="btn" onclick="addSupportInternalNote(\''+x.thread_id+'\')">Add private note</button></div>'+(closed?'<div class="notice small">Conversation closed.</div><button class="btn" onclick="setSupportStatus(\''+x.thread_id+'\',\'open\')">Reopen conversation</button>':'<textarea class="control" id="supportReply_'+x.thread_id+'" rows="2" style="width:100%;margin:10px 0" maxlength="4000" placeholder="Write a reply to the customer…"></textarea><div class="toolbar"><button class="btn primary" onclick="replySupportThread(\''+x.thread_id+'\')">Send reply</button><button class="btn danger" onclick="setSupportStatus(\''+x.thread_id+'\',\'closed\')">Close conversation</button></div>')+'</article>';
+  const staffOptions='<option value="">Unassigned</option>'+supportStaff.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===x.assigned_to?'selected':'')+'>'+esc(a.email||a.id)+' · '+esc(a.role)+'</option>').join("");
+  const templateOptions='<option value="">Insert saved reply…</option>'+supportSavedReplies.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join("");
+  const sla=x.sla_state||"responded",priority=x.priority||"normal";
+  return '<article class="report-row" style="display:block"><div class="section-head"><div><b>'+esc(x.subject)+'</b><div class="user-meta">'+esc(x.display_name||"User")+' · '+esc(x.email||"")+' · @'+esc(x.username||"")+'</div><div class="user-meta">'+esc((x.gender||"unknown").toUpperCase())+' · '+esc(x.user_id)+' · '+(x.updated_at?new Date(x.updated_at).toLocaleString():"")+'</div></div><div><span class="state '+(closed?'blocked':'')+'">'+esc(x.status.toUpperCase())+'</span> '+(x.unread&&!closed?'<span class="state">UNREAD</span>':'')+' <span class="state">'+esc(sla.replace("_"," ").toUpperCase())+'</span></div></div><div class="toolbar"><label class="small">Priority <select class="control" onchange="setSupportPriority(\''+x.thread_id+'\',this.value)"><option value="low" '+(priority==="low"?"selected":"")+'>Low</option><option value="normal" '+(priority==="normal"?"selected":"")+'>Normal</option><option value="high" '+(priority==="high"?"selected":"")+'>High</option><option value="urgent" '+(priority==="urgent"?"selected":"")+'>Urgent</option></select></label><label class="small">Assigned to <select class="control" id="supportAssignee_'+x.thread_id+'">'+staffOptions+'</select></label><button class="btn" onclick="assignSupportThread(\''+x.thread_id+'\')">Save assignment</button></div><div class="ht-admin-transcript">'+transcript+'</div><div class="section-head"><b>Private team notes</b></div><div class="ht-admin-transcript">'+(noteHtml||'<div class="muted small">No internal notes yet.</div>')+'</div><textarea class="control" id="supportNote_'+x.thread_id+'" rows="2" style="width:100%;margin:10px 0" maxlength="2000" placeholder="Add a private note for the support team…"></textarea><div class="toolbar"><button class="btn" onclick="addSupportInternalNote(\''+x.thread_id+'\')">Add private note</button></div>'+(closed?'<div class="notice small">Conversation closed.</div><button class="btn" onclick="setSupportStatus(\''+x.thread_id+'\',\'open\')">Reopen conversation</button>':'<div class="toolbar"><select class="control" id="supportTemplate_'+x.thread_id+'" onchange="useSupportSavedReply(\''+x.thread_id+'\')">'+templateOptions+'</select></div><textarea class="control" id="supportReply_'+x.thread_id+'" rows="2" style="width:100%;margin:10px 0" maxlength="4000" placeholder="Write a reply to the customer…"></textarea><div class="toolbar"><button class="btn primary" onclick="replySupportThread(\''+x.thread_id+'\')">Send reply</button><button class="btn danger" onclick="setSupportStatus(\''+x.thread_id+'\',\'closed\')">Close conversation</button></div>')+'</article>';
  }).join("");
 }
+function useSupportSavedReply(id){
+ const selected=$("supportTemplate_"+id)?.value,reply=supportSavedReplies.find(x=>x.id===selected);
+ if(reply&&$("supportReply_"+id))$("supportReply_"+id).value=reply.body;
+}
+async function saveSupportReplyTemplate(){
+ const title=$("supportReplyTitle")?.value.trim(),body=$("supportReplyBody")?.value.trim();
+ if(!title||!body){toast("Enter both a saved reply title and message.");return}
+ const {error}=await db.rpc("admin_save_support_saved_reply",{p_title:title,p_body:body});
+ if(error){toast("Could not save reply: "+error.message);return}
+ $("supportReplyTitle").value="";$("supportReplyBody").value="";
+ toast("Saved reply template added.");await loadSupportInbox();
+}
+async function setSupportPriority(id,priority){
+ const {error}=await db.rpc("admin_set_support_priority",{p_thread_id:id,p_priority:priority});
+ if(error){toast("Priority update failed: "+error.message);await loadSupportInbox();return}
+ toast("Priority updated.");
+}
 async function assignSupportThread(id){
- const raw=$("supportAssignee_"+id)?.value.trim()||null;
- if(raw&&!/^[0-9a-f-]{36}$/i.test(raw)){toast("Enter a valid Support staff UUID.");return}
+ const raw=$("supportAssignee_"+id)?.value||null;
  const {error}=await db.rpc("admin_assign_support_thread",{p_thread_id:id,p_assigned_to:raw});
  if(error){toast("Assignment failed: "+error.message);return}
  toast(raw?"Conversation assigned.":"Assignment cleared.");await loadSupportInbox();
