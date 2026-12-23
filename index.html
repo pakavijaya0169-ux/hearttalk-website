@@ -984,7 +984,13 @@ async function startCashfreePayment(){
  if(!/^[6-9]\d{9}$/.test(phone)){status.textContent="Enter a valid 10-digit Indian mobile number.";return}
  button.disabled=true;button.textContent="Creating secure order…";status.textContent="Connecting to Cashfree secure checkout…";
  try{
-  const {data,error}=await supabaseClient.functions.invoke("create-cashfree-order",{body:{package_code:activeManualRechargePackage.code,customer_phone:phone}});
+  let requestState=null;
+  try{requestState=JSON.parse(sessionStorage.getItem("ht_cashfree_request")||"null")}catch{}
+  if(!requestState||requestState.package_code!==activeManualRechargePackage.code||!requestState.request_id){
+   requestState={package_code:activeManualRechargePackage.code,request_id:crypto.randomUUID()};
+   sessionStorage.setItem("ht_cashfree_request",JSON.stringify(requestState));
+  }
+  const {data,error}=await supabaseClient.functions.invoke("create-cashfree-order",{body:{package_code:activeManualRechargePackage.code,customer_phone:phone,request_id:requestState.request_id}});
   if(error)throw error;
   if(!data?.payment_session_id||!data?.order_id)throw new Error(data?.error||"Cashfree did not return a payment session.");
   if(typeof window.Cashfree!=="function")throw new Error("Cashfree Checkout SDK did not load. Refresh the page and try again.");
@@ -1013,12 +1019,13 @@ async function processCashfreeReturn(){
  try{
   if(status)status.textContent="Verifying payment securely…";
   // Cashfree can confirm the payment just after redirect/webhook; poll the server briefly.
-  for(let attempt=0;attempt<20;attempt++){
+  for(let attempt=0;attempt<8;attempt++){
    const {data,error}=await supabaseClient.functions.invoke("verify-cashfree-payment",{body:{order_id:orderId}});
    if(error)throw error;
    const state=String(data?.status||"").toLowerCase();
    if(state==="credited"||state==="already_credited"){
     credited=true;
+    sessionStorage.removeItem("ht_cashfree_request");
     notify("Payment successful. "+Number(data.coins||0)+" coins credited to your wallet.");
     document.getElementById("cashfreeRechargeModal")?.classList.remove("show");
     showView("wallet");
@@ -1026,9 +1033,9 @@ async function processCashfreeReturn(){
     break;
    }
    lastMessage=data?.message||"Payment is not confirmed yet. Checking again…";
-   if(status)status.textContent=lastMessage+" ("+(attempt+1)+"/20)";
+   if(status)status.textContent=lastMessage+" ("+(attempt+1)+"/8)";
    if(state==="needs_review"&&attempt>=5)break;
-   if(attempt<19)await new Promise(resolve=>setTimeout(resolve,3000));
+   if(attempt<7)await new Promise(resolve=>setTimeout(resolve,3000));
   }
   if(!credited){
    if(status)status.textContent=lastMessage+" Your order is saved; return to Wallet and refresh to retry. Do not pay again.";
