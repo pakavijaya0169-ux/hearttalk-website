@@ -84,19 +84,22 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(true);
+        }
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (url != null && url.startsWith(appUrl)) syncFcmTokenToWebsite();
+                if (isTrustedHeartTalkUrl(url)) syncFcmTokenToWebsite();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return handleExternalPaymentUrl(request.getUrl().toString());
+                return handleNavigationRequest(request.getUrl().toString());
             }
 
             @SuppressWarnings("deprecation")
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return handleExternalPaymentUrl(url);
+                return handleNavigationRequest(url);
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -135,11 +138,38 @@ public class MainActivity extends Activity {
 
     private boolean isTrustedHeartTalkPage() {
         if (webView == null || webView.getUrl() == null) return false;
-        Uri uri = Uri.parse(webView.getUrl());
+        return isTrustedHeartTalkUrl(webView.getUrl());
+    }
+
+    private boolean isTrustedHeartTalkUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
         String path = uri.getPath() == null ? "" : uri.getPath();
         return "https".equalsIgnoreCase(uri.getScheme())
                 && "pakavijaya0169-ux.github.io".equalsIgnoreCase(uri.getHost())
-                && path.startsWith("/hearttalk-website/");
+                && (path.equals("/hearttalk-website") || path.startsWith("/hearttalk-website/"));
+    }
+
+    private void openExternalUrl(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException error) {
+            android.util.Log.w("HeartTalk", "No app can open this external link.");
+        }
+    }
+
+    // Keep HeartTalk pages inside the WebView that hosts the trusted JavaScript bridge.
+    // All other links open in the device browser, so untrusted pages never receive the bridge.
+    private boolean handleNavigationRequest(String url) {
+        if (url == null) return true;
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        if ("http".equals(scheme) || "https".equals(scheme)) {
+            if (isTrustedHeartTalkUrl(url)) return false;
+            openExternalUrl(uri);
+            return true;
+        }
+        return handleExternalPaymentUrl(url);
     }
 
     private void updateVideoPipParams(boolean enabled) {
@@ -391,7 +421,11 @@ public class MainActivity extends Activity {
         if (url == null) return true;
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
-        if ("http".equals(scheme) || "https".equals(scheme)) return false;
+        if ("http".equals(scheme) || "https".equals(scheme)) {
+            if (isTrustedHeartTalkUrl(url)) return false;
+            openExternalUrl(uri);
+            return true;
+        }
 
         try {
             if ("mailto".equals(scheme)) {
@@ -409,7 +443,7 @@ public class MainActivity extends Activity {
                     startActivity(intent);
                 } catch (ActivityNotFoundException missingApp) {
                     String fallback = intent.getStringExtra("browser_fallback_url");
-                    if (fallback != null && fallback.startsWith("https://")) webView.loadUrl(fallback);
+                    if (fallback != null && fallback.startsWith("https://")) openExternalUrl(Uri.parse(fallback));
                 }
                 return true;
             }
@@ -495,7 +529,7 @@ public class MainActivity extends Activity {
             if (currentWebView == null) return;
             currentWebView.post(() -> {
                 String pageUrl = currentWebView.getUrl();
-                if (pageUrl == null || !pageUrl.startsWith(appUrl)) return;
+                if (!isTrustedHeartTalkUrl(pageUrl)) return;
                 String script = "(function(){if(window.heartTalkRegisterNativeFcmToken){window.heartTalkRegisterNativeFcmToken("
                         + JSONObject.quote(token) + ");}})();";
                 currentWebView.evaluateJavascript(script, null);

@@ -12,6 +12,7 @@ on:
       - "supabase/functions/cashfree-payout-webhook/**"
       - "supabase/functions/check-cashfree-payout-config/**"
       - "supabase/functions/register-hearttalk-push-token/**"
+      - "tests/**"
       - ".github/workflows/hearttalk-web-runtime-check.yml"
   pull_request:
     paths:
@@ -22,6 +23,7 @@ on:
       - "supabase/functions/cashfree-payout-webhook/**"
       - "supabase/functions/check-cashfree-payout-config/**"
       - "supabase/functions/register-hearttalk-push-token/**"
+      - "tests/**"
       - ".github/workflows/hearttalk-web-runtime-check.yml"
 
 permissions:
@@ -113,6 +115,9 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+
+      - name: Run security regression tests
+        run: node --test tests/*.test.mjs
 
       - name: Type-check disabled payout endpoints
         run: |
