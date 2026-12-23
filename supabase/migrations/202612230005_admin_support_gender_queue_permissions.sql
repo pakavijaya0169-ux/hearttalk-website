@@ -39,6 +39,25 @@ begin
 end;
 $$;
 
+create or replace function public.admin_get_my_support_queue_access()
+returns jsonb
+language plpgsql
+security definer
+set search_path=''
+as $
+declare v_result jsonb; v_is_admin boolean;
+begin
+  if auth.uid() is null or not public.has_hearttalk_admin_permission('support.manage') then
+    raise exception 'Support permission required';
+  end if;
+  select exists(select 1 from public.hearttalk_user_roles r where r.user_id=auth.uid() and r.role='admin') into v_is_admin;
+  if v_is_admin then return '["all","male","female"]'::jsonb; end if;
+  select coalesce(jsonb_agg(a.gender order by a.gender),'[]'::jsonb) into v_result
+  from public.hearttalk_support_staff_queue_access a where a.user_id=auth.uid();
+  return v_result;
+end;
+$;
+
 create or replace function public.admin_get_support_queue_access()
 returns jsonb
 language plpgsql
@@ -281,9 +300,11 @@ end;
 $$;
 
 revoke all on function public.admin_can_access_support_thread(uuid) from public,anon;
+revoke all on function public.admin_get_my_support_queue_access() from public,anon;
 revoke all on function public.admin_get_support_queue_access() from public,anon;
 revoke all on function public.admin_set_support_queue_access(uuid,text,boolean) from public,anon;
 grant execute on function public.admin_can_access_support_thread(uuid) to authenticated;
+grant execute on function public.admin_get_my_support_queue_access() to authenticated;
 grant execute on function public.admin_get_support_queue_access() to authenticated;
 grant execute on function public.admin_set_support_queue_access(uuid,text,boolean) to authenticated;
 grant execute on function public.admin_get_support_team_inbox(text) to authenticated;
