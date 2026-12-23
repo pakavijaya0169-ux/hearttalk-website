@@ -192,6 +192,13 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 .ht-chat-compose-actions>div{display:flex;gap:8px}
 @media(max-width:760px){.ht-chat-workspace{grid-template-columns:1fr;min-height:0}.ht-chat-sidebar{border-right:0;border-bottom:1px solid var(--line)}.ht-chat-conversation-list{display:flex;overflow-x:auto;max-height:none}.ht-chat-list-item{min-width:225px;width:225px;border-right:1px solid var(--line);border-bottom:0}.ht-chat-main{min-height:520px}.ht-chat-status{max-width:42%;text-align:right}.ht-chat-messages{min-height:300px}}
 
+
+.ht-chat-empty-main{justify-content:center;align-items:center;position:relative;background:radial-gradient(ellipse at center,#796df014,transparent 58%),var(--bg)}
+.ht-chat-empty-state{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:var(--muted);padding:30px}
+.ht-chat-empty-icon{font-size:42px;color:#8b7cff;line-height:1}
+.ht-chat-empty-state b{font-size:18px;color:var(--text)}
+.ht-chat-empty-state span{font-size:12px}
+.ht-chat-encryption-note{position:absolute;bottom:18px;font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -742,15 +749,19 @@ function renderSupportInbox(){
  const filter=$("supportFilter")?.value||"all",queue=$("supportQueueFilter")?.value||"all",priority=$("supportPriorityFilter")?.value||"all",q=($("supportSearch")?.value||"").trim().toLowerCase();
  const rows=supportCache.filter(x=>{const gender=supportGender(x),hay=[x.subject,x.display_name,x.email,x.username,x.user_id,...(x.messages||[]).map(v=>v.message)].join(" ").toLowerCase();return(filter==="all"||x.status===filter)&&(queue==="all"||gender===queue)&&(priority==="all"||supportPriority(x)===priority)&&(!q||hay.includes(q))});
  const unread=supportCache.filter(x=>{const m=supportLastMessage(x);return !!m&&m.sender_role!=="admin"&&x.status!=="closed"}).length;
- if(!rows.some(x=>x.thread_id===supportSelectedThreadId))supportSelectedThreadId=rows[0]?.thread_id||null;
+ if(supportSelectedThreadId&&!rows.some(x=>x.thread_id===supportSelectedThreadId))supportSelectedThreadId=null;
  $("supportCount").textContent=rows.length+" shown · "+supportCache.length+" total · "+unread+" awaiting reply";
  if(!rows.length){box.innerHTML='<div class="empty">No conversations match these filters.</div>';return}
- const selected=rows.find(x=>x.thread_id===supportSelectedThreadId)||rows[0];
+ const selected=rows.find(x=>x.thread_id===supportSelectedThreadId)||null;
  const list=rows.map(x=>{
-  const m=supportLastMessage(x),waiting=!!m&&m.sender_role!=="admin"&&x.status!=="closed",h=supportAgeHours(x),p=supportPriority(x),active=x.thread_id===selected.thread_id;
+  const m=supportLastMessage(x),waiting=!!m&&m.sender_role!=="admin"&&x.status!=="closed",h=supportAgeHours(x),p=supportPriority(x),active=!!selected&&x.thread_id===selected.thread_id;
   const preview=m?.message||x.subject||"No messages yet";
   return '<button type="button" class="ht-chat-list-item '+(active?'active':'')+'" onclick="supportSelectThread(\''+x.thread_id+'\')"><span class="ht-chat-avatar">'+esc((x.display_name||x.username||"U").trim().slice(0,1).toUpperCase())+'</span><span class="ht-chat-list-copy"><span class="ht-chat-list-top"><b>'+esc(x.display_name||x.username||"HeartTalk user")+'</b><small>'+(m?.created_at?new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"")+'</small></span><span class="ht-chat-preview">'+esc(preview)+'</span><span class="ht-chat-list-tags"><small>'+esc(String(x.status||"open").toUpperCase())+'</small>'+(waiting?'<small class="ht-chat-unread">Awaiting reply</small>':"")+(p==="urgent"?'<small class="ht-chat-urgent">Overdue</small>':p==="high"?'<small class="ht-chat-urgent">At risk</small>':"")+'</span></span></button>';
  }).join("");
+ if(!selected){
+  box.innerHTML='<div class="ht-chat-workspace"><aside class="ht-chat-sidebar"><div class="ht-chat-sidebar-head"><b>Conversations</b><span>'+rows.length+'</span></div><div class="ht-chat-conversation-list">'+list+'</div></aside><section class="ht-chat-main ht-chat-empty-main"><div class="ht-chat-empty-state"><div class="ht-chat-empty-icon">▤</div><b>No conversation selected</b><span>Select a customer from the list to view messages and reply.</span></div><div class="ht-chat-encryption-note">HeartTalk Customer Support · Private admin workspace</div></section></div>';
+  return;
+ }
  const msgs=Array.isArray(selected.messages)?selected.messages:[];
  const transcript=msgs.map(v=>'<div class="ht-chat-line '+(v.sender_role==="admin"?'outgoing':'incoming')+'"><div class="ht-chat-bubble"><div>'+esc(v.message)+'</div><small>'+(v.created_at?new Date(v.created_at).toLocaleString():"")+'</small></div></div>').join("");
  const m=supportLastMessage(selected),waiting=!!m&&m.sender_role!=="admin"&&selected.status!=="closed",h=supportAgeHours(selected),p=supportPriority(selected),closed=selected.status==="closed",gender=supportGender(selected);
