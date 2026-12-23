@@ -109,6 +109,42 @@ begin
 end;
 $$;
 
+create or replace function public.admin_get_support_staff()
+returns jsonb
+language plpgsql
+security definer
+set search_path=''
+as $
+declare v_result jsonb; v_is_admin boolean;
+begin
+  if auth.uid() is null or not public.has_hearttalk_admin_permission('support.manage') then
+    raise exception 'Support permission required';
+  end if;
+  select exists(select 1 from public.hearttalk_user_roles r where r.user_id=auth.uid() and r.role='admin') into v_is_admin;
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id',u.id,'email',u.email,
+    'role',case when exists(select 1 from public.hearttalk_user_roles r where r.user_id=u.id and r.role='admin')
+      then 'admin' else 'support' end
+  ) order by u.email),'[]'::jsonb)
+  into v_result
+  from auth.users u
+  where (
+    exists(select 1 from public.hearttalk_user_roles r where r.user_id=u.id and r.role='admin')
+    or exists(select 1 from public.hearttalk_admin_staff_roles s where s.user_id=u.id and s.staff_role='support')
+  )
+  and (
+    v_is_admin
+    or exists(
+      select 1
+      from public.hearttalk_support_staff_queue_access mine
+      join public.hearttalk_support_staff_queue_access theirs on theirs.gender=mine.gender
+      where mine.user_id=auth.uid() and theirs.user_id=u.id
+    )
+  );
+  return v_result;
+end;
+$;
+
 create or replace function public.admin_get_support_team_inbox(p_gender text default 'all')
 returns jsonb
 language plpgsql
@@ -307,6 +343,7 @@ grant execute on function public.admin_can_access_support_thread(uuid) to authen
 grant execute on function public.admin_get_my_support_queue_access() to authenticated;
 grant execute on function public.admin_get_support_queue_access() to authenticated;
 grant execute on function public.admin_set_support_queue_access(uuid,text,boolean) to authenticated;
+grant execute on function public.admin_get_support_staff() to authenticated;
 grant execute on function public.admin_get_support_team_inbox(text) to authenticated;
 grant execute on function public.admin_assign_support_thread(uuid,uuid) to authenticated;
 grant execute on function public.admin_add_support_internal_note(uuid,text) to authenticated;
