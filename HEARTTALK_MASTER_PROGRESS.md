@@ -543,3 +543,9 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - The preflight failed because all four owner-controlled signing secrets are currently absent: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Keystore validation, Android SDK install, signed AAB build, signature verification, and artifact upload were correctly skipped.
 - **Still pending:** add the existing Play upload keystore (prefer the one already registered for this app) and its password, alias and key password as those four GitHub Actions repository secrets. Never commit the keystore or disclose the secrets in chat. If no registered upload key exists, create a new upload key and register/reset it through Play Console before using it for release builds.
 - Browser automation for checking/editing GitHub settings was unavailable because the connected browser automation wallet had insufficient balance; GitHub workflow source and run status were handled via repository access instead.
+
+### Full static audit and staging load-test preparation — 2026-12-23
+- Added `docs/AUDIT_2026-12-23_FULL.md` with findings for all 21 Edge Functions, frontend/admin/Android, database migrations/RLS/SECURITY DEFINER, Cashfree reliability, manual UPI withdrawal verification, LiveKit/calls/chat/notifications/Realtime.
+- Added `docs/STAGING_LOAD_TEST_PLAN.md` and `scripts/load/staging-load-test.mjs` (staging-only guard; dry run by default; refuses production hosts).
+- Verified manual UPI host withdrawal path is unchanged; payout functions remain 410.
+- No production database, Edge Function deploy, secret, payment, or withdrawal changes.
