@@ -97,3 +97,17 @@ The workflow validates the keystore before building, verifies the produced APK w
 - Keep the original upload keystore and passwords in a secure backup. Never commit them or paste them into chat.
 - Account deletion request entry points are published at `/delete-account.html` and Profile → Profile settings → Request account deletion. The request is submitted to support for identity verification; historical financial/audit data requires a separate retention-safe deletion process.
 - Public Child Safety Standards are at `/child-safety.html`.
+
+## Permanent Google Sign-In configuration (2026-12-23)
+The Android app signs in with Google Credential Manager, then sends the Google ID token to the website. The website exchanges it with Supabase `signInWithIdToken` (`provider: "google"`). No client secret is stored in the app.
+
+Required external settings (owner action, not in code):
+1. **Android OAuth client** for package `com.hearttalk.app` in Google Cloud project `hearttalk0169` (Firebase). The debug SHA-1 certificate hash is already in `google-services.json` (`fc0706b1fed189d48a9137a05457689442e35f89`). Add the **release upload key SHA-1** too (get it from the Play Console upload key or from the owner keystore with `keytool -list -v`). Never commit the keystore or passwords.
+2. **Web OAuth client** `125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com` is the server client ID used by `MainActivity` (`GOOGLE_WEB_CLIENT_ID`). Keep it as the Web client type.
+3. **Supabase Auth → Providers → Google**: enable Google, add the Web client ID and its client secret in the Supabase dashboard. Add `https://pakavijaya0169-ux.github.io/hearttalk-website/` to Redirect URLs / authorized origins if the browser OAuth flow is used.
+4. **Google Cloud OAuth consent screen**: publish the app (or add test users) so all users can choose an account.
+
+Build verification:
+- `Build HeartTalk Android APK` runs on pushes touching `android-app/**`; it builds the debug APK and an unsigned validation AAB without needing release secrets.
+- Signed release builds need the four repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; the signed Play AAB workflow fails until the owner adds them.
+- Device check after installing a debug build: tap **Continue with Google**, choose an account, confirm the app signs in, and check the Play Console / Firebase logs if Google returns an error code.

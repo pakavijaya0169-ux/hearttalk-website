@@ -19,7 +19,6 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
@@ -83,6 +82,9 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setSaveFormData(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
@@ -111,6 +113,10 @@ public class MainActivity extends Activity {
                     WebView view,
                     ValueCallback<Uri[]> filePathCallback,
                     FileChooserParams fileChooserParams) {
+                if (!isTrustedHeartTalkPage()) {
+                    filePathCallback.onReceiveValue(null);
+                    return false;
+                }
                 if (fileChooserCallback != null) {
                     fileChooserCallback.onReceiveValue(null);
                     fileChooserCallback = null;
@@ -204,15 +210,22 @@ public class MainActivity extends Activity {
 
     private void startNativeGoogleSignIn() {
         if (!isTrustedHeartTalkPage()) return;
-        // Explicit Google button flow: always show Google's account chooser.
-        // GetSignInWithGoogleOption is intended for a user-initiated sign-in button.
-        GetSignInWithGoogleOption googleOption =
-                new GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID)
+        // Use the standard Google ID-token option first. The explicit
+        // GetSignInWithGoogleOption can fail with "[16] Account reauth failed"
+        // on some Credential Manager / Play services versions. Always allow
+        // account selection, including accounts not yet authorized for the app.
+        GetGoogleIdOption googleOption =
+                new GetGoogleIdOption.Builder()
+                        .setServerClientId(GOOGLE_WEB_CLIENT_ID)
+                        .setFilterByAuthorizedAccounts(false)
+                        .setAutoSelectEnabled(false)
                         .build();
         GetCredentialRequest request = new GetCredentialRequest.Builder()
                 .addCredentialOption(googleOption)
                 .build();
-        requestGoogleCredential(request);
+        // If Credential Manager still fails, fall back to the legacy Google
+        // account chooser and pass its ID token to the same Supabase handler.
+        requestGoogleCredential(request, false);
     }
 
     private void requestGoogleCredential(GetCredentialRequest request) {
@@ -439,6 +452,8 @@ public class MainActivity extends Activity {
 
         if ("intent".equals(scheme)) {
                 Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                // Never allow web content to launch an explicit Android component.
+                if (intent.getComponent() != null || intent.getSelector() != null) return true;
                 try {
                     startActivity(intent);
                 } catch (ActivityNotFoundException missingApp) {
@@ -462,7 +477,8 @@ public class MainActivity extends Activity {
 
     private void handleWebMediaPermission(PermissionRequest request) {
         Uri origin = request.getOrigin();
-        if (origin == null
+        if (!isTrustedHeartTalkPage()
+                || origin == null
                 || !"https".equalsIgnoreCase(origin.getScheme())
                 || !"pakavijaya0169-ux.github.io".equalsIgnoreCase(origin.getHost())) {
             request.deny();

@@ -55,3 +55,28 @@ test("Frontend files do not contain a service-role or secret key literal", () =>
     assert.doesNotMatch(source, /sb_secret_/, `${file} must not carry a secret key`);
   }
 });
+
+test("WebView denies file chooser, media capture and explicit intents outside trusted pages", () => {
+  const source = read("android-app/app/src/main/java/com/hearttalk/app/MainActivity.java");
+  assert.match(source, /onShowFileChooser[\s\S]{0,400}if \(!isTrustedHeartTalkPage\(\)\)/);
+  assert.match(source, /handleWebMediaPermission\(PermissionRequest request\) \{[\s\S]{0,200}if \(!isTrustedHeartTalkPage\(\)/);
+  assert.match(source, /settings\.setAllowFileAccessFromFileURLs\(false\)/);
+  assert.match(source, /settings\.setAllowUniversalAccessFromFileURLs\(false\)/);
+  assert.match(source, /intent\.getComponent\(\) != null \|\| intent\.getSelector\(\) != null/);
+});
+
+test("Android Google Sign-In uses the standard ID-token option first with account selection", () => {
+  const source = read("android-app/app/src/main/java/com/hearttalk/app/MainActivity.java");
+  assert.match(source, /GetGoogleIdOption googleOption =\s*new GetGoogleIdOption\.Builder\(\)\s*\.setServerClientId\(GOOGLE_WEB_CLIENT_ID\)\s*\.setFilterByAuthorizedAccounts\(false\)\s*\.setAutoSelectEnabled\(false\)/);
+  assert.match(source, /requestGoogleCredential\(request, false\)/);
+  assert.match(source, /startLegacyGoogleSignIn\(\)/);
+});
+
+test("Android Google Sign-In configuration checklist is documented", () => {
+  const readme = read("android-app/README.md");
+  assert.match(readme, /Permanent Google Sign-In configuration/);
+  assert.match(readme, /com\.hearttalk\.app/);
+  assert.match(readme, /signInWithIdToken/);
+  assert.match(readme, /release upload key SHA-1/);
+  assert.match(readme, /ANDROID_KEYSTORE_BASE64/);
+});

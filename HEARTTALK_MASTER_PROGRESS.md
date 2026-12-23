@@ -553,3 +553,9 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - CI workflow `android-apk.yml`: added read-only token permissions (`contents: read`). The Cashfree deploy workflow was deliberately not edited because any push touching it triggers production Edge Function deployment; adding read-only permissions there needs owner approval.
 - Added `tests/security-regression.test.mjs` and wired `node --test tests/*.test.mjs` into `hearttalk-web-runtime-check.yml` (runtime validation workflow only, no deployment).
 - Not changed: existing RLS/function warnings, Cashfree/Razorpay/payout functions (except the non-payment scheduled push helper above), database migrations, production secrets.
+
+### Android WebView/Google Sign-In follow-up — 2026-12-23
+- `MainActivity.java`: file chooser, WebView media capture and explicit Android intents are denied unless the top page is the trusted HeartTalk URL. File-URL cross-origin access and form-data saving are disabled. Native Google Sign-In now uses `GetGoogleIdOption` first (account selection enabled, no auto-select) and falls back to the legacy Google account chooser, so the PR #48 reauth change is included here.
+- `android-app/README.md`: added the permanent Google Sign-In checklist (Android OAuth client debug + release SHA-1, Web client ID, Supabase Google provider, consent screen) and the release-signing secrets still needed.
+- PR #48's `android-apk.yml` change makes the debug APK workflow fail when signing secrets are absent; this branch keeps the debug build independent of release secrets.
+- Not changed: release signing keystore/secrets, production database, Edge Functions deployment, Cashfree/wallet/withdrawal logic.
