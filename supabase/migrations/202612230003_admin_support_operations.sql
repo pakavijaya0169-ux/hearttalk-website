@@ -64,7 +64,7 @@ begin
   left join public.hearttalk_support_thread_admin_meta meta on meta.thread_id=t.id
   left join auth.users assignee on assignee.id=meta.assigned_to
   left join lateral (
-    select max(m.created_at) filter(where m.sender_role='customer') as last_customer_at,
+    select max(m.created_at) filter(where m.sender_role='user') as last_customer_at,
            max(m.created_at) filter(where m.sender_role='admin') as last_admin_at
     from public.support_messages m where m.thread_id=t.id
   ) lasts on true
@@ -81,9 +81,10 @@ as $$
    case when exists(select 1 from public.hearttalk_user_roles r where r.user_id=u.id and r.role='admin')
         then 'admin' else 'support' end) order by u.email),'[]'::jsonb)
  from auth.users u
- where exists(select 1 from public.hearttalk_user_roles r where r.user_id=u.id and r.role='admin')
-    or exists(select 1 from public.hearttalk_admin_staff_roles s where s.user_id=u.id and s.staff_role='support')
- and public.has_hearttalk_admin_permission('support.manage');
+ where public.has_hearttalk_admin_permission('support.manage') and (
+   exists(select 1 from public.hearttalk_user_roles r where r.user_id=u.id and r.role='admin')
+   or exists(select 1 from public.hearttalk_admin_staff_roles s where s.user_id=u.id and s.staff_role='support')
+ );
 $$;
 
 create or replace function public.admin_get_support_saved_replies()
