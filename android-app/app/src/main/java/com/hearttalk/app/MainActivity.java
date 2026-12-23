@@ -174,15 +174,24 @@ public class MainActivity extends Activity {
 
     private void startNativeGoogleSignIn() {
         if (!isTrustedHeartTalkPage()) return;
-        // Explicit Google button flow: always show Google's account chooser.
-        // GetSignInWithGoogleOption is intended for a user-initiated sign-in button.
-        GetSignInWithGoogleOption googleOption =
-                new GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID)
+        // Use the standard Google ID-token option as the primary Android flow.
+        // This avoids the explicit SignInWithGoogle option that can fail with
+        // "[16] Account reauth failed" on some Credential Manager / Play services
+        // combinations. Always allow account selection, including accounts not
+        // previously authorized for this app.
+        GetGoogleIdOption googleOption =
+                new GetGoogleIdOption.Builder()
+                        .setServerClientId(GOOGLE_WEB_CLIENT_ID)
+                        .setFilterByAuthorizedAccounts(false)
+                        .setAutoSelectEnabled(false)
                         .build();
         GetCredentialRequest request = new GetCredentialRequest.Builder()
                 .addCredentialOption(googleOption)
                 .build();
-        requestGoogleCredential(request);
+        // If Credential Manager still fails, fall back to the legacy Google
+        // account chooser, then pass its ID token through the same Supabase
+        // signInWithIdToken handler used by the website bridge.
+        requestGoogleCredential(request, false);
     }
 
     private void requestGoogleCredential(GetCredentialRequest request) {
