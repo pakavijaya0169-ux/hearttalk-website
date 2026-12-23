@@ -7,6 +7,7 @@ on:
     paths:
       - "index.html"
       - "admin/index.html"
+      - "supabase/migrations/**"
       - "sw.js"
       - "supabase/functions/reconcile-cashfree-host-payout/**"
       - "supabase/functions/cashfree-payout-webhook/**"
@@ -17,6 +18,7 @@ on:
     paths:
       - "index.html"
       - "admin/index.html"
+      - "supabase/migrations/**"
       - "sw.js"
       - "supabase/functions/reconcile-cashfree-host-payout/**"
       - "supabase/functions/cashfree-payout-webhook/**"
@@ -108,6 +110,16 @@ jobs:
           grep -Fq 'manual_upi_qr' supabase/functions/reconcile-cashfree-host-payout/index.ts
           grep -Fq 'manual_upi_qr' supabase/functions/cashfree-payout-webhook/index.ts
           grep -Fq 'manual_upi_qr' supabase/functions/check-cashfree-payout-config/index.ts
+
+      - name: Validate additive support inbox migration safeguards
+        run: |
+          grep -Fq "admin_mark_support_thread_read" supabase/migrations/202612230004_admin_support_read_receipts.sql supabase/migrations/202612230005_admin_support_gender_queue_permissions.sql
+          grep -Fq "admin_read_at" supabase/migrations/202612230004_admin_support_read_receipts.sql supabase/migrations/202612230005_admin_support_gender_queue_permissions.sql
+          grep -Fq "admin_set_support_queue_access" supabase/migrations/202612230005_admin_support_gender_queue_permissions.sql
+          grep -Fq "admin_can_access_support_thread" supabase/migrations/202612230005_admin_support_gender_queue_permissions.sql
+          grep -Fq "admin_set_support_category" supabase/migrations/202612230005_admin_support_gender_queue_permissions.sql
+          grep -Fq "has_hearttalk_admin_permission('support.manage')" supabase/migrations/202612230004_admin_support_read_receipts.sql
+          ! grep -Eiq '(^|[[:space:]])(drop[[:space:]]+(table|column|function)|truncate[[:space:]]|delete[[:space:]]+from[[:space:]]+public\.(support_threads|support_messages))' supabase/migrations/202612230002_admin_support_team_inbox.sql supabase/migrations/202612230003_admin_support_operations.sql supabase/migrations/202612230004_admin_support_read_receipts.sql
 
       - name: Set up Deno
         uses: denoland/setup-deno@v2
