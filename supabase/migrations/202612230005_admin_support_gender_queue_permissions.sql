@@ -172,6 +172,7 @@ begin
       'gender',lower(coalesce(p.gender,'unknown')),
       'assigned_to',meta.assigned_to,'assigned_email',assignee.email,
       'priority',coalesce(meta.priority,'normal'),
+      'category',coalesce(meta.category,'general'),
       'last_customer_at',lasts.last_customer_at,'last_admin_at',lasts.last_admin_at,
       'unread_count',coalesce(unread.count,0),'unread',coalesce(unread.count,0)>0,
       'sla_state',case
@@ -272,6 +273,28 @@ begin
 end;
 $$;
 
+create or replace function public.admin_set_support_category(p_thread_id uuid,p_category text)
+returns boolean
+language plpgsql
+security definer
+set search_path=''
+as $
+begin
+  if not public.admin_can_access_support_thread(p_thread_id) then
+    raise exception 'Support queue access required';
+  end if;
+  if p_category not in ('general','account','payments','coins','calls','host','withdrawals','safety','technical') then
+    raise exception 'Invalid support category';
+  end if;
+  insert into public.hearttalk_support_thread_admin_meta(thread_id,category,updated_by,updated_at)
+  values(p_thread_id,p_category,auth.uid(),now())
+  on conflict(thread_id) do update set category=excluded.category,updated_by=auth.uid(),updated_at=now();
+  insert into public.hearttalk_admin_audit_log(admin_user_id,action,target_type,target_id,details)
+  values(auth.uid(),'support_category_changed','support_thread',p_thread_id::text,jsonb_build_object('category',p_category));
+  return true;
+end;
+$;
+
 create or replace function public.admin_mark_support_thread_read(p_thread_id uuid)
 returns integer
 language plpgsql
@@ -348,6 +371,7 @@ grant execute on function public.admin_get_support_team_inbox(text) to authentic
 grant execute on function public.admin_assign_support_thread(uuid,uuid) to authenticated;
 grant execute on function public.admin_add_support_internal_note(uuid,text) to authenticated;
 grant execute on function public.admin_set_support_priority(uuid,text) to authenticated;
+grant execute on function public.admin_set_support_category(uuid,text) to authenticated;
 grant execute on function public.admin_mark_support_thread_read(uuid) to authenticated;
 grant execute on function public.admin_reply_support_thread(uuid,text) to authenticated;
 grant execute on function public.admin_set_support_status(uuid,text) to authenticated;
