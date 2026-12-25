@@ -85,6 +85,20 @@ test("Native Google ID token handler reports missing session and logs without th
   assert.match(html, /window\.heartTalkHandleNativeGoogleIdToken=async function\(idToken\)/);
 });
 
+test("Android debug APK workflow supports a stable Google Sign-In debug signing key", () => {
+  const workflow = read(".github/workflows/android-apk.yml");
+  assert.match(workflow, /ANDROID_DEBUG_KEYSTORE_BASE64:\s*\$\{\{\s*secrets\.ANDROID_DEBUG_KEYSTORE_BASE64\s*\}\}/);
+  assert.match(workflow, /base64 -d/);
+  assert.match(workflow, /ANDROID_DEBUG_KEYSTORE_PATH=\$KEYSTORE/);
+  assert.match(workflow, /\$\{ANDROID_DEBUG_KEYSTORE_PATH:-\$HOME\/\.android\/debug\.keystore\}/);
+  assert.doesNotMatch(workflow, /echo[^\n]*\$\{?ANDROID_DEBUG_KEYSTORE_BASE64/);
+  const gradle = read("android-app/app/build.gradle");
+  assert.match(gradle, /System\.getenv\('ANDROID_DEBUG_KEYSTORE_PATH'\)/);
+  assert.match(gradle, /signingConfig signingConfigs\.debug/);
+  const readme = read("android-app/README.md");
+  assert.match(readme, /ANDROID_DEBUG_KEYSTORE_BASE64/);
+});
+
 test("Android Google Sign-In configuration checklist is documented", () => {
   const readme = read("android-app/README.md");
   assert.match(readme, /Permanent Google Sign-In configuration/);

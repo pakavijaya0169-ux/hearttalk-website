@@ -4,13 +4,21 @@ plugins {
 }
 
 // Release signing material is injected only by the protected GitHub Actions workflow.
-// Never commit a keystore, passwords, or key files into this repository.
+// The optional debug keystore comes from a private GitHub Actions secret so CI APKs
+// keep one stable SHA-1 for Google Sign-In. Never commit a keystore or password.
 def releaseStorePath = System.getenv('ANDROID_KEYSTORE_PATH')
 def releaseSigningConfigured =
         releaseStorePath &&
         System.getenv('ANDROID_KEYSTORE_PASSWORD') &&
         System.getenv('ANDROID_KEY_ALIAS') &&
         System.getenv('ANDROID_KEY_PASSWORD')
+def debugStorePath = System.getenv('ANDROID_DEBUG_KEYSTORE_PATH')
+def debugSigningConfigured =
+        debugStorePath != null && debugStorePath.trim() != '' && new File(debugStorePath).isFile()
+def envOrDefault = { String name, String fallback ->
+    def value = System.getenv(name)
+    return (value == null || value.trim().isEmpty()) ? fallback : value
+}
 
 android {
     namespace 'com.hearttalk.app'
@@ -25,6 +33,14 @@ android {
     }
 
     signingConfigs {
+        if (debugSigningConfigured) {
+            debug {
+                storeFile file(debugStorePath)
+                storePassword envOrDefault('ANDROID_DEBUG_KEYSTORE_PASSWORD', 'android')
+                keyAlias envOrDefault('ANDROID_DEBUG_KEY_ALIAS', 'androiddebugkey')
+                keyPassword envOrDefault('ANDROID_DEBUG_KEY_PASSWORD', 'android')
+            }
+        }
         if (releaseSigningConfigured) {
             release {
                 storeFile file(releaseStorePath)
@@ -36,6 +52,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (debugSigningConfigured) {
+                signingConfig signingConfigs.debug
+            }
+        }
         release {
             minifyEnabled false
             if (releaseSigningConfigured) {

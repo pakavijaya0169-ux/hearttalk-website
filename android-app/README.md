@@ -112,6 +112,24 @@ Build verification:
 - Signed release builds need the four repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`; the signed Play AAB workflow fails until the owner adds them.
 - Device check after installing a debug build: tap **Continue with Google**, choose an account, confirm the app signs in, and check the Play Console / Firebase logs if Google returns an error code.
 
+### Stable CI debug APK signing (required for APK Google Sign-In)
+GitHub-hosted runners create a **new random debug keystore on every build** unless a persistent keystore is provided. Every new SHA-1 needs to be registered separately with the Android OAuth client. If it is not registered, the APK shows Google error **10 (DEVELOPER_ERROR)** while the website keeps working. This is the usual cause of "Google login works on the website but not in the APK".
+
+Fix the CI APK SHA-1 once:
+1. Create or find a debug keystore. This was done in a GitHub Codespace bash terminal (no Windows PowerShell needed):
+   ```bash
+   mkdir -p ~/.android
+   keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep SHA1
+   base64 -w0 ~/.android/debug.keystore; echo
+   ```
+2. Register the printed `SHA1:` value in Firebase Console → Project settings → Your apps → HeartTalk Android app → **Add fingerprint**. The CI keystore created on 2026-12-25 has SHA-1 `AA:01:2D:D5:50:B0:BF:20:7B:0C:14:FF:FD:DB:7A:2D:E5:A8:34:26` and is registered in project `hearttalk0169`.
+3. Open GitHub → repository **Settings → Secrets and variables → Actions → New repository secret**. Name it `ANDROID_DEBUG_KEYSTORE_BASE64` and paste the base64 output. Do not save it in the repository or send it in chat.
+4. The keystore above uses alias `androiddebugkey` and passwords `android`, which are the workflow defaults. No extra secret is needed. If another keystore is used, add optional secrets `ANDROID_DEBUG_KEY_ALIAS`, `ANDROID_DEBUG_KEYSTORE_PASSWORD`, and `ANDROID_DEBUG_KEY_PASSWORD`.
+5. Re-run **Build HeartTalk Android APK**. Open the `HeartTalk-debug-signing-sha1` artifact and confirm it shows the registered SHA-1 (`AA:01:2D:...:34:26`). Install that APK and test **Continue with Google** again.
+
+The workflow uses `ANDROID_DEBUG_KEYSTORE_BASE64` only when it exists. Without this secret, each CI build still gets a fresh debug SHA-1 and will fail Google Sign-In unless that exact SHA-1 is registered.
+
 ## Manual physical-device Google Sign-In test (2026-12-23)
 The Google Sign-In code builds in CI, but physical-device authentication is **not yet verified**.
 
@@ -125,7 +143,7 @@ The Google Sign-In code builds in CI, but physical-device authentication is **no
 - The package name must be `com.hearttalk.app`.
 - Open Firebase Console → project `hearttalk0169` → Project settings → Your apps → HeartTalk Android app → **Add fingerprint**.
 - Add the SHA-1 from `HeartTalk-debug-signing-sha1` (or from your local debug keystore with `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android`).
-- The existing hash in `google-services.json` is `fc0706b1fed189d48a9137a05457689442e35f89` (owner debug keystore). A CI-built APK uses a different debug key, so register the CI SHA-1 too if you install the CI APK.
+- The existing hash in `google-services.json` is `fc0706b1fed189d48a9137a05457689442e35f89` (owner debug keystore). A CI-built APK uses a different debug key each run, so register the owner debug keystore with `ANDROID_DEBUG_KEYSTORE_BASE64` as described above; otherwise each CI APK needs its own SHA-1 registered.
 - Add the **release upload key SHA-1** and the Play App Signing key SHA-1 before Play release. Get them from Play Console → App integrity, or from the owner keystore with `keytool`.
 - After adding a new SHA-1, download the updated `google-services.json` from Firebase. It is safe to commit (it contains no secrets).
 - Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client IDs: confirm these clients exist in project `hearttalk0169` for package `com.hearttalk.app` and each SHA-1, and that the Web client `125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com` exists. If the OAuth consent screen is in Testing mode, add test users or publish the app.
