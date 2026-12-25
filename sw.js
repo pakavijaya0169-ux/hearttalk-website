@@ -1,4 +1,4 @@
-const CACHE_NAME = "hearttalk-v13";
+const CACHE_NAME = "hearttalk-v14";
 const FILES_TO_CACHE = [
   "/hearttalk-website/",
   "/hearttalk-website/manifest.json",
@@ -51,10 +51,16 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const target = new URL(
-    event.notification.data?.url || "/hearttalk-website/",
-    self.location.origin
-  ).href;
+  const fallback = new URL("/hearttalk-website/", self.location.origin).href;
+  let target = fallback;
+  try {
+    const requested = new URL(event.notification.data?.url || fallback, self.location.origin);
+    if (requested.origin === self.location.origin && requested.pathname.startsWith("/hearttalk-website/")) {
+      target = requested.href;
+    }
+  } catch {
+    target = fallback;
+  }
 
   event.waitUntil((async () => {
     const windows = await clients.matchAll({ type: "window", includeUncontrolled: true });

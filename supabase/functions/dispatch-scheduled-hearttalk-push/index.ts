@@ -1,11 +1,17 @@
 // Scheduled HeartTalk push dispatcher. Configure an external/Supabase Cron trigger to POST every minute.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store"}});
+function constantTimeEqual(a:string,b:string){
+ if(!a||a.length!==b.length)return false;
+ let mismatch=0;
+ for(let i=0;i<a.length;i++)mismatch|=a.charCodeAt(i)^b.charCodeAt(i);
+ return mismatch===0;
+}
 Deno.serve(async(req)=>{
  if(req.method!=="POST")return json({error:"POST required"},405);
  const secret=Deno.env.get("SCHEDULED_PUSH_SECRET")||"";
  const auth=req.headers.get("Authorization")||"";
- if(!secret||auth!=="Bearer "+secret)return json({error:"Unauthorized"},401);
+ if(!secret||!constantTimeEqual(auth,"Bearer "+secret))return json({error:"Unauthorized"},401);
  const url=Deno.env.get("SUPABASE_URL")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
  const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
  const now=new Date().toISOString();

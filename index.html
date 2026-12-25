@@ -1187,16 +1187,17 @@ window.heartTalkHandleNativeGoogleIdToken=async function(idToken){
   if(!idToken)throw new Error("Google did not return an ID token.");
   const {data,error}=await supabaseClient.auth.signInWithIdToken({provider:"google",token:idToken});
   if(error)throw error;
-  if(data?.session){
-   currentUser=data.session.user;authRequiredAtStartup=false;document.body.classList.remove("auth-required");
-   document.getElementById("authCloseBtn")?.style.removeProperty("display");
-   document.getElementById("authModal")?.classList.remove("show");
-   updateHeartTalkAuthButton(currentUser);
-   if(b){b.disabled=false;b.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}
-   notify("Google login successful.");
-   await loadProfile();await loadDiscover();await enforceHeartTalkOnboarding();
-  }
+  if(!data?.session)throw new Error("Google sign-in did not create a session. Check Supabase Google provider settings.");
+  currentUser=data.session.user;authRequiredAtStartup=false;document.body.classList.remove("auth-required");
+  document.getElementById("authCloseBtn")?.style.removeProperty("display");
+  document.getElementById("authModal")?.classList.remove("show");
+  updateHeartTalkAuthButton(currentUser);
+  if(b){b.disabled=false;b.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}
+  notify("Google login successful.");
+  await loadProfile();await loadDiscover();await enforceHeartTalkOnboarding();
  }catch(e){
+  // Log only the error type and message. Never log the Google ID token.
+  console.warn("Native Google sign-in failed:",e?.code||e?.name||"error",e?.status||"",e?.message||"");
   notify(e.message||"Google sign-in failed. Please try again.");
   if(b){b.disabled=false;b.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}
  }

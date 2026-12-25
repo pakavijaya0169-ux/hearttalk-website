@@ -6,6 +6,7 @@ import android.app.PictureInPictureParams;
 import android.content.Intent;
 import android.content.ActivityNotFoundException;
 import android.content.pm.PackageManager;
+import android.content.pm.Signature;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -16,10 +17,9 @@ import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.CustomCredential;
 import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
+import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
-import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
-import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
@@ -44,6 +44,8 @@ import java.io.FileOutputStream;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 import org.json.JSONObject;
+import java.security.MessageDigest;
+import java.util.Locale;
 
 import com.google.firebase.messaging.FirebaseMessaging;
 
@@ -58,6 +60,8 @@ public class MainActivity extends Activity {
     private static final int GOOGLE_SIGN_IN_REQUEST = 74;
     private static final String GOOGLE_WEB_CLIENT_ID = "125077497164-3m8d2vknkgl0nvf16lif6s7f0rcl2dah.apps.googleusercontent.com";
     private CredentialManager credentialManager;
+    private boolean googleSignInInProgress = false;
+    private boolean signingFingerprintLogged = false;
     private final String appUrl = "https://pakavijaya0169-ux.github.io/hearttalk-website/";
 
     @Override public void onCreate(Bundle savedInstanceState) {
@@ -83,20 +87,26 @@ public class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
+        settings.setSaveFormData(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            settings.setSafeBrowsingEnabled(true);
+        }
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (url != null && url.startsWith(appUrl)) syncFcmTokenToWebsite();
+                if (isTrustedHeartTalkUrl(url)) syncFcmTokenToWebsite();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return handleExternalPaymentUrl(request.getUrl().toString());
+                return handleNavigationRequest(request.getUrl().toString());
             }
 
             @SuppressWarnings("deprecation")
             @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return handleExternalPaymentUrl(url);
+                return handleNavigationRequest(url);
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -108,6 +118,10 @@ public class MainActivity extends Activity {
                     WebView view,
                     ValueCallback<Uri[]> filePathCallback,
                     FileChooserParams fileChooserParams) {
+                if (!isTrustedHeartTalkPage()) {
+                    filePathCallback.onReceiveValue(null);
+                    return false;
+                }
                 if (fileChooserCallback != null) {
                     fileChooserCallback.onReceiveValue(null);
                     fileChooserCallback = null;
@@ -135,11 +149,38 @@ public class MainActivity extends Activity {
 
     private boolean isTrustedHeartTalkPage() {
         if (webView == null || webView.getUrl() == null) return false;
-        Uri uri = Uri.parse(webView.getUrl());
+        return isTrustedHeartTalkUrl(webView.getUrl());
+    }
+
+    private boolean isTrustedHeartTalkUrl(String url) {
+        if (url == null) return false;
+        Uri uri = Uri.parse(url);
         String path = uri.getPath() == null ? "" : uri.getPath();
         return "https".equalsIgnoreCase(uri.getScheme())
                 && "pakavijaya0169-ux.github.io".equalsIgnoreCase(uri.getHost())
-                && path.startsWith("/hearttalk-website/");
+                && (path.equals("/hearttalk-website") || path.startsWith("/hearttalk-website/"));
+    }
+
+    private void openExternalUrl(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (ActivityNotFoundException error) {
+            android.util.Log.w("HeartTalk", "No app can open this external link.");
+        }
+    }
+
+    // Keep HeartTalk pages inside the WebView that hosts the trusted JavaScript bridge.
+    // All other links open in the device browser, so untrusted pages never receive the bridge.
+    private boolean handleNavigationRequest(String url) {
+        if (url == null) return true;
+        Uri uri = Uri.parse(url);
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        if ("http".equals(scheme) || "https".equals(scheme)) {
+            if (isTrustedHeartTalkUrl(url)) return false;
+            openExternalUrl(uri);
+            return true;
+        }
+        return handleExternalPaymentUrl(url);
     }
 
     private void updateVideoPipParams(boolean enabled) {
@@ -173,23 +214,36 @@ public class MainActivity extends Activity {
     }
 
     private void startNativeGoogleSignIn() {
-        if (!isTrustedHeartTalkPage()) return;
-        // Explicit Google button flow: always show Google's account chooser.
-        // GetSignInWithGoogleOption is intended for a user-initiated sign-in button.
-        GetSignInWithGoogleOption googleOption =
-                new GetSignInWithGoogleOption.Builder(GOOGLE_WEB_CLIENT_ID)
+        if (!isTrustedHeartTalkPage()) {
+            android.util.Log.w("HeartTalk", "Google sign-in ignored: page is not trusted.");
+            return;
+        }
+        if (googleSignInInProgress) {
+            android.util.Log.i("HeartTalk", "Google sign-in already in progress.");
+            return;
+        }
+        googleSignInInProgress = true;
+        logSigningFingerprintOnce();
+        android.util.Log.i("HeartTalk", "Google sign-in started with Credential Manager ID-token flow.");
+        // Use the standard Google ID-token option first. The explicit
+        // GetSignInWithGoogleOption can fail with "[16] Account reauth failed"
+        // on some Credential Manager / Play services versions. Always allow
+        // account selection, including accounts not yet authorized for the app.
+        GetGoogleIdOption googleOption =
+                new GetGoogleIdOption.Builder()
+                        .setServerClientId(GOOGLE_WEB_CLIENT_ID)
+                        .setFilterByAuthorizedAccounts(false)
+                        .setAutoSelectEnabled(false)
                         .build();
         GetCredentialRequest request = new GetCredentialRequest.Builder()
                 .addCredentialOption(googleOption)
                 .build();
+        // If Credential Manager fails, fall back to the legacy Google account
+        // chooser and pass its ID token to the same Supabase handler.
         requestGoogleCredential(request);
     }
 
     private void requestGoogleCredential(GetCredentialRequest request) {
-        requestGoogleCredential(request, true);
-    }
-
-    private void requestGoogleCredential(GetCredentialRequest request, boolean allowAccountFallback) {
         CancellationSignal cancellationSignal = new CancellationSignal();
         Executor executor = androidx.core.content.ContextCompat.getMainExecutor(this);
         credentialManager.getCredentialAsync(
@@ -201,6 +255,8 @@ public class MainActivity extends Activity {
                             if (!(credential instanceof CustomCredential)
                                     || !GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL.equals(
                                             ((CustomCredential) credential).getType())) {
+                                googleSignInInProgress = false;
+                                android.util.Log.e("HeartTalk", "Google sign-in returned an unsupported credential type.");
                                 deliverGoogleSignInError("Unsupported Google credential returned.");
                                 return;
                             }
@@ -208,32 +264,24 @@ public class MainActivity extends Activity {
                                     GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
                             deliverGoogleIdToken(googleCredential.getIdToken());
                         } catch (Exception error) {
+                            googleSignInInProgress = false;
+                            android.util.Log.e("HeartTalk", "Could not read Google sign-in response: "
+                                    + error.getClass().getSimpleName());
                             deliverGoogleSignInError("Could not read Google sign-in response.");
                         }
                     }
                     @Override public void onError(GetCredentialException error) {
-                        android.util.Log.w("HeartTalk", "Google button credential flow failed: "
+                        android.util.Log.w("HeartTalk", "Credential Manager Google sign-in failed: "
                                 + error.getClass().getSimpleName() + ": " + error.getMessage());
-                        // Some devices return an account re-authentication error from the
-                        // explicit Sign in with Google option. Retry once with the standard
-                        // Google ID option and show all device accounts.
-                        if (allowAccountFallback) {
-                            GetGoogleIdOption allAccountsOption =
-                                    new GetGoogleIdOption.Builder()
-                                            .setServerClientId(GOOGLE_WEB_CLIENT_ID)
-                                            .setFilterByAuthorizedAccounts(false)
-                                            .setAutoSelectEnabled(false)
-                                            .build();
-                            GetCredentialRequest fallbackRequest = new GetCredentialRequest.Builder()
-                                    .addCredentialOption(allAccountsOption)
-                                    .build();
-                            requestGoogleCredential(fallbackRequest, false);
+                        if (error instanceof GetCredentialCancellationException) {
+                            googleSignInInProgress = false;
+                            android.util.Log.i("HeartTalk", "Google sign-in cancelled by user.");
+                            deliverGoogleSignInError("Google sign-in was cancelled.");
                             return;
                         }
-                        android.util.Log.e("HeartTalk", "Google account fallback failed: "
-                                + error.getClass().getSimpleName() + ": " + error.getMessage());
-                        // Last-resort account chooser for devices where Credential Manager
-                        // reports that no credentials are available.
+                        // Fall back to the legacy Google account chooser for devices
+                        // where Credential Manager has no usable provider or account.
+                        android.util.Log.i("HeartTalk", "Starting legacy Google account chooser fallback.");
                         startLegacyGoogleSignIn();
                     }
                 });
@@ -246,25 +294,116 @@ public class MainActivity extends Activity {
                     .requestIdToken(GOOGLE_WEB_CLIENT_ID)
                     .build();
             GoogleSignInClient client = GoogleSignIn.getClient(this, options);
+            googleSignInInProgress = true;
             startActivityForResult(client.getSignInIntent(), GOOGLE_SIGN_IN_REQUEST);
         } catch (Exception error) {
-            android.util.Log.e("HeartTalk", "Could not launch legacy Google account chooser", error);
+            googleSignInInProgress = false;
+            android.util.Log.e("HeartTalk", "Could not launch legacy Google account chooser: "
+                    + error.getClass().getSimpleName());
             deliverGoogleSignInError("Google account chooser could not open. Check Google Play services and try again.");
         }
     }
 
+    // Decode the public JWT claims and check the expected audience before sending
+    // the ID token to Supabase. Supabase still verifies the token signature.
+    private String googleIdTokenValidationError(String idToken) {
+        if (idToken == null || idToken.length() < 100) return "malformed";
+        String[] parts = idToken.split("\\.");
+        if (parts.length != 3) return "malformed";
+        try {
+            byte[] decoded = Base64.decode(parts[1], Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+            JSONObject payload = new JSONObject(new String(decoded, "UTF-8"));
+            String issuer = payload.optString("iss", "");
+            if (!"accounts.google.com".equals(issuer) && !"https://accounts.google.com".equals(issuer)) {
+                return "issuer_mismatch";
+            }
+            boolean audienceMatches = false;
+            Object audience = payload.opt("aud");
+            if (audience instanceof String) {
+                audienceMatches = GOOGLE_WEB_CLIENT_ID.equals(audience);
+            } else if (audience instanceof org.json.JSONArray) {
+                org.json.JSONArray audienceList = (org.json.JSONArray) audience;
+                for (int i = 0; i < audienceList.length(); i++) {
+                    if (GOOGLE_WEB_CLIENT_ID.equals(audienceList.optString(i))) {
+                        audienceMatches = true;
+                        break;
+                    }
+                }
+            }
+            if (!audienceMatches) return "audience_mismatch";
+            long expiresAt = payload.optLong("exp", 0);
+            if (expiresAt <= (System.currentTimeMillis() / 1000L) - 30L) return "expired";
+            return null;
+        } catch (Exception error) {
+            return "malformed";
+        }
+    }
+
     private void deliverGoogleIdToken(String idToken) {
-        if (!isTrustedHeartTalkPage() || idToken == null || idToken.length() < 100) return;
-        String script = "window.heartTalkHandleNativeGoogleIdToken && window.heartTalkHandleNativeGoogleIdToken("
-                + JSONObject.quote(idToken) + ");";
-        webView.evaluateJavascript(script, null);
+        googleSignInInProgress = false;
+        if (!isTrustedHeartTalkPage()) {
+            android.util.Log.w("HeartTalk", "Google ID token dropped: page is not trusted.");
+            return;
+        }
+        String validationError = googleIdTokenValidationError(idToken);
+        if (validationError != null) {
+            android.util.Log.e("HeartTalk", "Google ID token rejected: " + validationError);
+            deliverGoogleSignInError("Google returned a token this app cannot use (" + validationError
+                    + "). Check the Web OAuth Client ID and SHA-1 fingerprint.");
+            return;
+        }
+        String script = "(function(){if(typeof window.heartTalkHandleNativeGoogleIdToken!=='function')return 'missing';"
+                + "window.heartTalkHandleNativeGoogleIdToken(" + JSONObject.quote(idToken) + ");return 'handled';})();";
+        webView.evaluateJavascript(script, result -> {
+            if (result != null && result.contains("missing")) {
+                android.util.Log.e("HeartTalk", "Google ID token handler missing on the HeartTalk page.");
+                deliverGoogleSignInError("HeartTalk page is not ready for Google sign-in. Refresh and try again.");
+            } else {
+                android.util.Log.i("HeartTalk", "Google ID token delivered to trusted HeartTalk page.");
+            }
+        });
     }
 
     private void deliverGoogleSignInError(String message) {
+        googleSignInInProgress = false;
         if (!isTrustedHeartTalkPage()) return;
         String script = "(function(){var b=document.getElementById('googleLoginBtn');if(b){b.disabled=false;b.textContent='Continue with Google';}"
                 + "if(window.notify)window.notify(" + JSONObject.quote(message) + ");})();";
         webView.evaluateJavascript(script, null);
+    }
+
+    private void logSigningFingerprintOnce() {
+        if (signingFingerprintLogged) return;
+        signingFingerprintLogged = true;
+        try {
+            Signature[] signatures;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                android.content.pm.SigningInfo signingInfo = getPackageManager()
+                        .getPackageInfo(getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES).signingInfo;
+                signatures = signingInfo == null ? null : signingInfo.getApkContentsSigners();
+            } else {
+                @SuppressWarnings("deprecation")
+                Signature[] legacySignatures = getPackageManager()
+                        .getPackageInfo(getPackageName(), PackageManager.GET_SIGNATURES).signatures;
+                signatures = legacySignatures;
+            }
+            if (signatures == null || signatures.length == 0) {
+                android.util.Log.w("HeartTalk", "Google sign-in signing certificate unavailable.");
+                return;
+            }
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            byte[] hash = digest.digest(signatures[0].toByteArray());
+            StringBuilder fingerprint = new StringBuilder();
+            for (int i = 0; i < hash.length; i++) {
+                if (i > 0) fingerprint.append(':');
+                fingerprint.append(String.format(Locale.US, "%02X", hash[i]));
+            }
+            android.util.Log.i("HeartTalk", "Google sign-in package=" + getPackageName()
+                    + " signing SHA-1=" + fingerprint);
+        } catch (Exception error) {
+            android.util.Log.w("HeartTalk", "Could not read signing certificate fingerprint: "
+                    + error.getClass().getSimpleName());
+        }
     }
 
     public final class HeartTalkNativeBridge {
@@ -391,7 +530,11 @@ public class MainActivity extends Activity {
         if (url == null) return true;
         Uri uri = Uri.parse(url);
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
-        if ("http".equals(scheme) || "https".equals(scheme)) return false;
+        if ("http".equals(scheme) || "https".equals(scheme)) {
+            if (isTrustedHeartTalkUrl(url)) return false;
+            openExternalUrl(uri);
+            return true;
+        }
 
         try {
             if ("mailto".equals(scheme)) {
@@ -405,11 +548,13 @@ public class MainActivity extends Activity {
 
         if ("intent".equals(scheme)) {
                 Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                // Never allow web content to launch an explicit Android component.
+                if (intent.getComponent() != null || intent.getSelector() != null) return true;
                 try {
                     startActivity(intent);
                 } catch (ActivityNotFoundException missingApp) {
                     String fallback = intent.getStringExtra("browser_fallback_url");
-                    if (fallback != null && fallback.startsWith("https://")) webView.loadUrl(fallback);
+                    if (fallback != null && fallback.startsWith("https://")) openExternalUrl(Uri.parse(fallback));
                 }
                 return true;
             }
@@ -428,7 +573,8 @@ public class MainActivity extends Activity {
 
     private void handleWebMediaPermission(PermissionRequest request) {
         Uri origin = request.getOrigin();
-        if (origin == null
+        if (!isTrustedHeartTalkPage()
+                || origin == null
                 || !"https".equalsIgnoreCase(origin.getScheme())
                 || !"pakavijaya0169-ux.github.io".equalsIgnoreCase(origin.getHost())) {
             request.deny();
@@ -495,7 +641,7 @@ public class MainActivity extends Activity {
             if (currentWebView == null) return;
             currentWebView.post(() -> {
                 String pageUrl = currentWebView.getUrl();
-                if (pageUrl == null || !pageUrl.startsWith(appUrl)) return;
+                if (!isTrustedHeartTalkUrl(pageUrl)) return;
                 String script = "(function(){if(window.heartTalkRegisterNativeFcmToken){window.heartTalkRegisterNativeFcmToken("
                         + JSONObject.quote(token) + ");}})();";
                 currentWebView.evaluateJavascript(script, null);
@@ -542,6 +688,7 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == GOOGLE_SIGN_IN_REQUEST) {
+            googleSignInInProgress = false;
             android.util.Log.i("HeartTalk", "Google sign-in activity resultCode=" + resultCode
                     + ", dataPresent=" + (data != null));
             if (data != null) {
@@ -556,14 +703,22 @@ public class MainActivity extends Activity {
                     } else {
                         android.util.Log.e("HeartTalk", "Google sign-in returned no ID token; resultCode="
                                 + resultCode);
-                        deliverGoogleSignInError("Google sign-in returned no ID token. Verify the Web OAuth Client ID.");
+                        deliverGoogleSignInError("Google sign-in returned no ID token. Verify the Web OAuth Client ID and SHA-1 fingerprint.");
                     }
                 } catch (ApiException error) {
+                    int status = error.getStatusCode();
                     android.util.Log.e("HeartTalk", "Google sign-in ApiException status="
-                            + error.getStatusCode() + ", resultCode=" + resultCode
+                            + status + ", resultCode=" + resultCode
                             + ", message=" + error.getMessage(), error);
-                    deliverGoogleSignInError("Google sign-in error code "
-                            + error.getStatusCode() + ". Please share this code.");
+                    if (status == 12501) {
+                        deliverGoogleSignInError("Google sign-in was cancelled.");
+                    } else if (status == 10) {
+                        deliverGoogleSignInError("Google sign-in configuration error (10). Check the Android package, SHA-1 fingerprint and Web OAuth Client ID.");
+                    } else if (status == 12500) {
+                        deliverGoogleSignInError("Google sign-in failed (12500). Check Google Play services and try again.");
+                    } else {
+                        deliverGoogleSignInError("Google sign-in error code " + status + ". Please share this code.");
+                    }
                 } catch (Exception error) {
                     android.util.Log.e("HeartTalk", "Could not parse Google sign-in result; resultCode="
                             + resultCode, error);

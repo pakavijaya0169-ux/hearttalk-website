@@ -543,3 +543,19 @@ Read this file first, then inspect the live GitHub repository and latest GitHub 
 - The preflight failed because all four owner-controlled signing secrets are currently absent: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Keystore validation, Android SDK install, signed AAB build, signature verification, and artifact upload were correctly skipped.
 - **Still pending:** add the existing Play upload keystore (prefer the one already registered for this app) and its password, alias and key password as those four GitHub Actions repository secrets. Never commit the keystore or disclose the secrets in chat. If no registered upload key exists, create a new upload key and register/reset it through Play Console before using it for release builds.
 - Browser automation for checking/editing GitHub settings was unavailable because the connected browser automation wallet had insufficient balance; GitHub workflow source and run status were handled via repository access instead.
+
+### Code audit and non-payment security hardening — 2026-12-23
+- No production database, migration, Edge Function deployment, secret, wallet, payment or withdrawal logic was changed.
+- Android WebView (`MainActivity.java`): top-level navigation now allows only `https://pakavijaya0169-ux.github.io/hearttalk-website/` inside the WebView that hosts the `HeartTalkNative` JavaScript bridge. Other HTTP/HTTPS links, including `browser_fallback_url` values, open in the device browser. Safe Browsing is enabled on Android 8+. Shared trusted-URL check (`isTrustedHeartTalkUrl`) replaced loose `startsWith(appUrl)` checks used for FCM token sync.
+- Android manifest: `android:allowBackup="false"` so app WebView storage and session data are not included in device backups.
+- Service worker (`sw.js`): notification clicks now accept only same-origin URLs under `/hearttalk-website/`; cache version bumped to `hearttalk-v14`.
+- `dispatch-scheduled-hearttalk-push`: shared-secret check now uses constant-time comparison.
+- CI workflow `android-apk.yml`: added read-only token permissions (`contents: read`). The Cashfree deploy workflow was deliberately not edited because any push touching it triggers production Edge Function deployment; adding read-only permissions there needs owner approval.
+- Added `tests/security-regression.test.mjs` and wired `node --test tests/*.test.mjs` into `hearttalk-web-runtime-check.yml` (runtime validation workflow only, no deployment).
+- Not changed: existing RLS/function warnings, Cashfree/Razorpay/payout functions (except the non-payment scheduled push helper above), database migrations, production secrets.
+
+### Android WebView/Google Sign-In follow-up — 2026-12-23
+- `MainActivity.java`: file chooser, WebView media capture and explicit Android intents are denied unless the top page is the trusted HeartTalk URL. File-URL cross-origin access and form-data saving are disabled. Native Google Sign-In now uses `GetGoogleIdOption` first (account selection enabled, no auto-select) and falls back to the legacy Google account chooser, so the PR #48 reauth change is included here.
+- `android-app/README.md`: added the permanent Google Sign-In checklist (Android OAuth client debug + release SHA-1, Web client ID, Supabase Google provider, consent screen) and the release-signing secrets still needed.
+- PR #48's `android-apk.yml` change makes the debug APK workflow fail when signing secrets are absent; this branch keeps the debug build independent of release secrets.
+- Not changed: release signing keystore/secrets, production database, Edge Functions deployment, Cashfree/wallet/withdrawal logic.
