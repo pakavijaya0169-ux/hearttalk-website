@@ -1,0 +1,45 @@
+name: Apply HeartTalk Supabase Migrations
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/deploy-supabase-migrations.yml"
+      - "supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql"
+      - "supabase/migrations/202612260002_support_chat_upgrade.sql"
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: dognojmymhlaewrjqswz
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply pending migrations in order
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN"
+          for file in \
+            supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql \
+            supabase/migrations/202612260002_support_chat_upgrade.sql
+          do
+            echo "Applying $file"
+            python3 - "$file" <<'PY' >/tmp/query.json
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as source:
+              print(json.dumps({"query": source.read()}))
+          PY
+            curl --fail-with-body --silent --show-error --retry 3 --retry-delay 5 \
+              -X POST "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+              -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+              -H "Content-Type: application/json" \
+              --data-binary @/tmp/query.json >/tmp/response.json
+            cat /tmp/response.json
+          done
