@@ -77,7 +77,7 @@ begin
     (user_id, package_code, package_title, amount_paise, coins, paid_coins, bonus_coins, utr)
   values
     (v_user, v_package.package_code, v_package.title, v_package.amount_paise,
-     v_package.coins, v_package.paid_coins, v_package.bonus_coins, null)
+     v_package.coins, coalesce(v_package.base_coins, v_package.paid_coins, v_package.coins), v_package.bonus_coins, null)
   returning id into v_id;
 
   return jsonb_build_object(
@@ -85,7 +85,7 @@ begin
     'status', 'pending',
     'amount_paise', v_package.amount_paise,
     'coins', v_package.coins,
-    'paid_coins', v_package.paid_coins,
+    'paid_coins', coalesce(v_package.base_coins, v_package.paid_coins, v_package.coins),
     'bonus_coins', v_package.bonus_coins
   );
 end;
