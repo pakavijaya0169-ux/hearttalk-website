@@ -25,7 +25,7 @@ test("Service worker notification clicks stay on the HeartTalk origin and path",
   const worker = read("sw.js");
   assert.match(worker, /requested\.origin === self\.location\.origin/);
   assert.match(worker, /requested\.pathname\.startsWith\("\/hearttalk-website\/"\)/);
-  assert.match(worker, /const CACHE_NAME = "hearttalk-v14"/);
+  assert.match(worker, /const CACHE_NAME = "hearttalk-v15"/);
 });
 
 test("Non-deploying workflows keep read-only token permissions", () => {
@@ -106,4 +106,68 @@ test("Android Google Sign-In configuration checklist is documented", () => {
   assert.match(readme, /signInWithIdToken/);
   assert.match(readme, /release upload key SHA-1/);
   assert.match(readme, /ANDROID_KEYSTORE_BASE64/);
+});
+
+test("Hosts cannot see or create coin recharge orders", () => {
+  const html = read("index.html");
+  assert.match(html, /id="heartTalkRechargePanel"/);
+  assert.match(html, /hearttalk_get_my_account_flags/);
+  assert.match(html, /Host accounts cannot recharge coins/);
+  assert.match(html, /setHeartTalkRechargeVisibility/);
+  const edge = read("supabase/functions/create-cashfree-order/index.ts");
+  assert.match(edge, /admin\.rpc\("hearttalk_is_host_account",\{p_user_id:auth\.user\.id\}\)/);
+  assert.match(edge, /Host accounts cannot recharge coins/);
+  const migration = read("supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql");
+  assert.match(migration, /create or replace function public\.hearttalk_submit_manual_upi_recharge_request/);
+  assert.match(migration, /public\.hearttalk_is_host_account\(v_user\)/);
+});
+
+test("Referral rewards are server-side, idempotent and wallet-separated", () => {
+  const html = read("index.html");
+  assert.match(html, /Share HeartTalk on WhatsApp/);
+  assert.match(html, /get 20 coins when they join/);
+  assert.doesNotMatch(html, /I can earn 100 coins when you join/);
+  assert.match(html, /hearttalk_get_or_create_referral_code/);
+  assert.match(html, /hearttalk_record_referral_visit/);
+  assert.match(html, /hearttalk_claim_referral/);
+  const migration = read("supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql");
+  assert.match(migration, /create table if not exists public\.hearttalk_referral_codes/);
+  assert.match(migration, /create table if not exists public\.hearttalk_referral_visits/);
+  assert.match(migration, /create table if not exists public\.hearttalk_referrals/);
+  assert.match(migration, /create table if not exists public\.hearttalk_referral_rewards/);
+  assert.match(migration, /insert into public\.wallet_ledger\(user_id, amount, entry_type, reference_id\)\s*values \(v_visit\.referrer_id, 20, 'referral_reward'/);
+  assert.match(migration, /insert into public\.hearttalk_host_cash_ledger\([\s\S]{0,180}v_visit\.referrer_id, 1000, 'referral_reward'/);
+  assert.match(migration, /invitee_id uuid not null unique/);
+  assert.match(migration, /You cannot use your own referral link/);
+  assert.match(migration, /only for new HeartTalk accounts/);
+});
+
+test("Android shares through WhatsApp and supports the invite landing handoff", () => {
+  const java = read("android-app/app/src/main/java/com/hearttalk/app/MainActivity.java");
+  assert.match(java, /shareOnWhatsApp\(String message\)/);
+  assert.match(java, /whatsapp:\/\/send\?text=/);
+  assert.match(java, /com\.whatsapp\.w4b/);
+  assert.match(java, /https:\/\/wa\.me\/\?text=/);
+  assert.match(java, /inviteUrlFromIntent\(Intent intent\)/);
+  const manifest = read("android-app/app/src/main/AndroidManifest.xml");
+  assert.match(manifest, /android:scheme="hearttalk"/);
+  assert.match(manifest, /android:host="invite"/);
+});
+
+test("Support chat is subject-free, keeps history and uses Realtime read markers", () => {
+  const html = read("index.html");
+  assert.doesNotMatch(html, /id="htSupportSubject"/);
+  assert.match(html, /hearttalk_send_support_message/);
+  assert.match(html, /hearttalk_mark_support_read/);
+  assert.match(html, /table:"support_messages"/);
+  assert.match(html, /✓✓ Read/);
+  const migration = read("supabase/migrations/202612260002_support_chat_upgrade.sql");
+  assert.match(migration, /add column if not exists user_read_at timestamptz/);
+  assert.match(migration, /add column if not exists admin_read_at timestamptz/);
+  assert.match(migration, /'Support chat'/);
+  const admin = read("admin/index.html");
+  assert.match(admin, /admin_mark_support_read/);
+  assert.match(admin, /hearttalk-admin-support/);
+  assert.match(migration, /Support staff can read support messages/);
+  assert.doesNotMatch(admin, /supportSubject/);
 });

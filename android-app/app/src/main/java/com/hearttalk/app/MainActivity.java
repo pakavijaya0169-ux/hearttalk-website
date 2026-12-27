@@ -142,8 +142,29 @@ public class MainActivity extends Activity {
                 if (pendingPermissionRequest == request) pendingPermissionRequest = null;
             }
         });
-        webView.loadUrl(appUrl);
+        String inviteUrl = inviteUrlFromIntent(getIntent());
+        webView.loadUrl(inviteUrl != null ? inviteUrl : appUrl);
         webView.postDelayed(securityCheck, 500);
+    }
+
+    private String inviteUrlFromIntent(Intent intent) {
+        if (intent == null || intent.getData() == null) return null;
+        Uri data = intent.getData();
+        if (!"hearttalk".equalsIgnoreCase(data.getScheme())
+                || !"invite".equalsIgnoreCase(data.getHost())) return null;
+        String visit = data.getQueryParameter("visit");
+        if (visit == null
+                || !visit.matches("(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")) return null;
+        return appUrl + "?referral_visit=" + Uri.encode(visit);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String inviteUrl = inviteUrlFromIntent(intent);
+        if (inviteUrl != null && webView != null && isTrustedHeartTalkPage()) {
+            webView.loadUrl(inviteUrl);
+        }
     }
 
 
@@ -509,6 +530,31 @@ public class MainActivity extends Activity {
                     startActivity(Intent.createChooser(shareIntent, "Share HeartTalk withdrawal QR"));
                 } catch (Exception error) {
                     android.util.Log.w("HeartTalk", "Withdrawal QR sharing failed (" + error.getClass().getSimpleName() + ").");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareOnWhatsApp(String message) {
+            if (message == null || message.trim().isEmpty() || message.length() > 4000) return;
+            runOnUiThread(() -> {
+                if (!isTrustedHeartTalkPage()) return;
+                String encoded = Uri.encode(message);
+                String[] packages = new String[]{"com.whatsapp", "com.whatsapp.w4b"};
+                for (String pkg : packages) {
+                    try {
+                        Intent wa = new Intent(Intent.ACTION_VIEW, Uri.parse("whatsapp://send?text=" + encoded));
+                        wa.setPackage(pkg);
+                        startActivity(wa);
+                        return;
+                    } catch (ActivityNotFoundException ignored) {
+                        // Try the next WhatsApp package or the web fallback.
+                    }
+                }
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/?text=" + encoded)));
+                } catch (ActivityNotFoundException e) {
+                    android.util.Log.w("HeartTalk", "WhatsApp sharing is unavailable on this device.");
                 }
             });
         }

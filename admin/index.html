@@ -736,14 +736,23 @@ async function loadSupportInbox(){
  if(error){box.innerHTML='<div class="notice">Support inbox SQL setup required. Apply supabase/migrations/202611120002_admin_support_error_center.sql. '+esc(error.message)+'</div>';return}
  supportCache=Array.isArray(data)?data:[];
  renderSupportInbox();
+ startAdminSupportRealtime();
 }
-let supportCache=[];
+let supportCache=[],adminSupportChannel=null,adminSupportReloadTimer=null;
+function startAdminSupportRealtime(){
+ if(!db||adminSupportChannel)return;
+ adminSupportChannel=db.channel("hearttalk-admin-support")
+  .on("postgres_changes",{event:"*",schema:"public",table:"support_messages"},()=>{
+   if(adminSupportReloadTimer)clearTimeout(adminSupportReloadTimer);
+   adminSupportReloadTimer=setTimeout(()=>{adminSupportReloadTimer=null;if(document.getElementById("supportTab")&&!document.getElementById("supportTab").classList.contains("hidden"))loadSupportInbox();},300);
+  }).subscribe();
+}
 function supportGender(x){const v=String(x.gender||x.user_gender||x.profile_gender||"").toLowerCase();return ["male","m"].includes(v)?"male":["female","f"].includes(v)?"female":"unknown"}
 function supportLastMessage(x){const m=Array.isArray(x.messages)?x.messages:[];return m.length?m[m.length-1]:null}
 function supportAgeHours(x){const m=supportLastMessage(x),stamp=m?.created_at||x.updated_at||x.created_at,t=stamp?new Date(stamp).getTime():NaN;return Number.isFinite(t)?Math.max(0,(Date.now()-t)/3600000):null}
 function supportPriority(x){if(x.status==="closed")return "normal";const m=supportLastMessage(x);if(m&&m.sender_role==="admin")return "normal";const h=supportAgeHours(x);return h===null?"normal":h>=4?"urgent":h>=3?"high":"normal"}
 let supportSelectedThreadId=null;
-function supportSelectThread(id){supportSelectedThreadId=id;renderSupportInbox()}
+async function supportSelectThread(id){supportSelectedThreadId=id;renderSupportInbox();try{const {data}=await db.rpc("admin_mark_support_read",{p_thread_id:id});if(Number(data)>0)await loadSupportInbox();}catch(e){console.warn("Support read marker:",e)}}
 function renderSupportInbox(){
  const box=$("supportInboxList");if(!box)return;
  const filter=$("supportFilter")?.value||"all",queue=$("supportQueueFilter")?.value||"all",priority=$("supportPriorityFilter")?.value||"all",q=($("supportSearch")?.value||"").trim().toLowerCase();
@@ -763,7 +772,7 @@ function renderSupportInbox(){
   return;
  }
  const msgs=Array.isArray(selected.messages)?selected.messages:[];
- const transcript=msgs.map(v=>'<div class="ht-chat-line '+(v.sender_role==="admin"?'outgoing':'incoming')+'"><div class="ht-chat-bubble"><div>'+esc(v.message)+'</div><small>'+(v.created_at?new Date(v.created_at).toLocaleString():"")+'</small></div></div>').join("");
+ const transcript=msgs.map(v=>{const ticks=v.sender_role==="admin"?(v.user_read_at?"✓✓ Read":"✓ Sent"):(v.admin_read_at?"✓✓ Read":"✓ Sent");return '<div class="ht-chat-line '+(v.sender_role==="admin"?'outgoing':'incoming')+'"><div class="ht-chat-bubble"><div>'+esc(v.message)+'</div><small>'+(v.created_at?new Date(v.created_at).toLocaleString():"")+' · '+ticks+'</small></div></div>'}).join("");
  const m=supportLastMessage(selected),waiting=!!m&&m.sender_role!=="admin"&&selected.status!=="closed",h=supportAgeHours(selected),p=supportPriority(selected),closed=selected.status==="closed",gender=supportGender(selected);
  const sla=h===null?"SLA unavailable":(h>=4?"Overdue · ":h>=3?"At risk · ":"Within target · ")+h.toFixed(1)+"h";
  box.innerHTML='<div class="ht-chat-workspace"><aside class="ht-chat-sidebar"><div class="ht-chat-sidebar-head"><b>Conversations</b><span>'+rows.length+'</span></div><div class="ht-chat-conversation-list">'+list+'</div></aside><section class="ht-chat-main"><header class="ht-chat-header"><span class="ht-chat-avatar large">'+esc((selected.display_name||selected.username||"U").trim().slice(0,1).toUpperCase())+'</span><div class="ht-chat-contact"><b>'+esc(selected.display_name||selected.username||"HeartTalk user")+'</b><small>'+esc(selected.email||"")+' · @'+esc(selected.username||"")+'</small><small>'+esc(selected.user_id||"")+'</small></div><div class="ht-chat-status"><span class="state '+(closed?'blocked':'')+'">'+esc(String(selected.status||"open").toUpperCase())+'</span><span class="state">'+esc(gender.toUpperCase())+'</span><span class="state '+(waiting?'blocked':'')+'">'+(waiting?"AWAITING REPLY":"NO PENDING REPLY")+'</span><small>'+esc(p.toUpperCase())+' · '+esc(sla)+'</small></div></header><div class="ht-chat-messages">'+(transcript||'<div class="empty">No messages in this conversation.</div>')+'</div><footer class="ht-chat-compose">'+(closed?'<div class="notice small">This conversation is closed.</div><button class="btn primary" onclick="setSupportStatus(\''+selected.thread_id+'\',\'open\')">Reopen conversation</button>':'<textarea class="control" id="supportReply_'+selected.thread_id+'" rows="2" maxlength="4000" placeholder="Write a reply to the customer…"></textarea><div class="ht-chat-compose-actions"><span class="muted small">Replies are sent to the customer.</span><div><button class="btn danger" onclick="setSupportStatus(\''+selected.thread_id+'\',\'closed\')">Close conversation</button><button class="btn primary" onclick="replySupportThread(\''+selected.thread_id+'\')">Send reply</button></div></div>')+'</footer></section></div>';

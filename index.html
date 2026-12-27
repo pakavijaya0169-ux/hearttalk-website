@@ -519,7 +519,7 @@ p{color:#77747e}
   <button onclick="showView('games')"><span>🎮</span><b>Games & Fun</b><small>Antakshari, quizzes and more</small><em>Play now →</em></button>
   <button onclick="showView('forums')"><span>🌸</span><b>Community Feed</b><small>Share moments and thoughts</small><em>Open feed →</em></button>
  </div>
- <div class="frnd-qr-shortcut referral-share-card"><span>💬</span><div><b>Share HeartTalk on WhatsApp</b><small>Refer a friend and get 100 coins when they join!</small></div><button onclick="shareHeartTalkInvite()">Share</button></div>
+ <div class="frnd-qr-shortcut referral-share-card"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="#25D366" role="img" aria-label="WhatsApp"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.143 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><div><b>Share HeartTalk on WhatsApp</b><small>Refer a friend and get 20 coins when they join!</small></div><button onclick="shareHeartTalkInvite()">Share</button></div>
 </section>
 <section class="view connect-view" id="discoverView">
  <div class="ht-connect-top">
@@ -585,32 +585,48 @@ p{color:#77747e}
  </section>
 <section class="view" id="chatView"><h2>Your messages 💬</h2><p>Private conversations with HeartTalk members.</p><div class="chat-shell"><aside class="chat-list"><div style="font-weight:bold;margin:5px 0 10px">Conversations</div><div id="conversationList" class="muted">Login to view messages.</div></aside><div class="chat-window"><div class="chat-head" id="chatHeading"><span>Choose a conversation</span></div><div class="messages" id="messageList"><div class="muted">Select a person from Discover to start chatting.</div></div><div class="chat-tools" id="chatTools"><div class="chat-tool-row"><button type="button" class="chat-tool-btn" onclick="toggleChatPicker('emojiPicker')">😊 Emoji</button><button type="button" class="chat-tool-btn" onclick="toggleChatPicker('stickerPicker')">💗 Stickers</button><button type="button" class="chat-tool-btn" onclick="openGifSearch()">🎞️ GIFs</button><button type="button" class="chat-tool-btn" onclick="openChatPhotos()">🖼️ Photos</button><button type="button" class="chat-tool-btn voice-hold-btn" id="voiceRecordBtn" onpointerdown="startVoiceRecording(event)" onpointerup="finishVoiceRecording(event)" onpointercancel="cancelVoiceRecording(event)" oncontextmenu="return false" aria-label="Hold to record voice message">🎙️ Hold to record</button><small class="voice-privacy-note" style="display:block;flex-basis:100%;font-size:11px;line-height:1.4;opacity:.8;margin:4px 8px">🔒 Voice notes are uploaded to HeartTalk chat storage and are not sent to OpenAI for transcription. Voice notes are not automatically checked for spoken phone numbers; avoid sharing phone numbers or private contact details. <a href="./legal.html#privacy" target="_blank" rel="noopener">Privacy details</a></small><input id="chatPhotoInput" type="file" accept="image/*" multiple hidden onchange="uploadChatPhotos(this.files)"></div><div class="chat-picker" id="emojiPicker" hidden><button type="button" onclick="addChatEmoji('😀')">😀</button><button type="button" onclick="addChatEmoji('😂')">😂</button><button type="button" onclick="addChatEmoji('🥰')">🥰</button><button type="button" onclick="addChatEmoji('😍')">😍</button><button type="button" onclick="addChatEmoji('😘')">😘</button><button type="button" onclick="addChatEmoji('😊')">😊</button><button type="button" onclick="addChatEmoji('😭')">😭</button><button type="button" onclick="addChatEmoji('🤗')">🤗</button><button type="button" onclick="addChatEmoji('❤️')">❤️</button><button type="button" onclick="addChatEmoji('💕')">💕</button><button type="button" onclick="addChatEmoji('💗')">💗</button><button type="button" onclick="addChatEmoji('👍')">👍</button><button type="button" onclick="addChatEmoji('🙏')">🙏</button><button type="button" onclick="addChatEmoji('🎉')">🎉</button><button type="button" onclick="addChatEmoji('🌸')">🌸</button><button type="button" onclick="addChatEmoji('✨')">✨</button></div><div class="chat-picker sticker-picker" id="stickerPicker" hidden><button type="button" onclick="sendChatSticker('🥰','Love')">🥰<small>Love</small></button><button type="button" onclick="sendChatSticker('🤗','Hug')">🤗<small>Hug</small></button><button type="button" onclick="sendChatSticker('😘','Kisses')">😘<small>Kisses</small></button><button type="button" onclick="sendChatSticker('🌸','Flower')">🌸<small>Flower</small></button><button type="button" onclick="sendChatSticker('💖','Heart')">💖<small>Heart</small></button><button type="button" onclick="sendChatSticker('🐻','Bear')">🐻<small>Bear</small></button><button type="button" onclick="sendChatSticker('🎉','Party')">🎉<small>Party</small></button><button type="button" onclick="sendChatSticker('🥳','Yay')">🥳<small>Yay</small></button></div></div><form class="sendbar" onsubmit="sendMessage(event)"><input id="messageInput" maxlength="2000" placeholder="Write a message..." autocomplete="off" disabled><button class="primary" id="sendButton" disabled>Send</button></form></div></div></section>
 <section class="view" id="callsView">
-<div class="calls-heading"><div><div class="section-kicker">STAY CLOSE · HEARTTALK</div><h2>Calls <span>💗</span></h2><p>Talk face-to-face or say hello with a voice call.</p></div><button class="calls-recent-btn" type="button" onclick="showView('recents')">🕘 Recent calls <span>→</span></button></div>
-<div class="call-layout">
- <div class="call-start-card">
-  <div class="call-start-icon">☎️</div>
-<h3>Start a conversation</h3><p id="callTargetLabel" class="call-target-label" aria-live="polite"></p>
-  <div class="call-start-actions"><button class="primary" onclick="startOutgoingCall('voice')">📞 Voice call</button><button class="video-call-btn" onclick="startOutgoingCall('video')">🎥 Video call</button><button class="secondary" onclick="showView('discover')">Find people</button></div>
-  <div class="call-alert-row"><span>🔔 Get notified when someone calls</span><button class="secondary" onclick="enableCallAlerts()">Enable notifications</button></div>
-  <p id="callStatus" class="call-status">No active call</p>
+<div class="ht-call-hero">
+ <div class="ht-call-hero-copy"><span class="ht-call-kicker">STAY CLOSE · HEARTTALK</span><h2>Calls <span>💗</span></h2><p>Talk face-to-face or say hello with a voice call.</p></div>
+ <button class="calls-recent-btn ht-call-recent" type="button" onclick="showView('recents')"><span aria-hidden="true">🕘</span> Recent calls <b aria-hidden="true">→</b></button>
+</div>
+<div class="ht-call-panel">
+ <div class="ht-call-target" id="callSelectedCard">
+  <div class="ht-call-target-avatar" id="callSelectedAvatar" aria-hidden="true">♡</div>
+  <div class="ht-call-target-copy"><span class="ht-call-target-eyebrow">Selected person</span><strong id="callSelectedName">Choose someone</strong><p id="callTargetLabel" class="call-target-label" aria-live="polite">Pick a member from Discover to start.</p></div>
+  <span id="remoteCallName" hidden>Other member</span>
  </div>
- <div class="call-video-card"><div class="call-video-grid"><div class="video-tile"><video id="localCallVideo" autoplay playsinline muted></video><span>You</span></div><div class="video-tile"><video id="remoteCallVideo" autoplay playsinline></video><span id="remoteCallName">Other member</span></div></div>
-  <div class="call-controls"><button id="muteCallBtn" onclick="toggleCallMute()" disabled>🎙️ Mute</button><button id="cameraCallBtn" onclick="toggleCallCamera()" disabled>📷 Camera off</button><button id="endCallBtn" class="end-call-btn" onclick="endCurrentCall()" disabled>End call</button></div>
+ <div class="ht-call-actions">
+  <button class="ht-call-action ht-call-action-voice" type="button" onclick="startOutgoingCall('voice')"><span class="ht-call-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg></span><span><b>Voice call</b><small>Clear, private audio</small></span></button>
+  <button class="ht-call-action ht-call-action-video" type="button" onclick="startOutgoingCall('video')"><span class="ht-call-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M15 8.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2.5l6 4.5V4l-6 4.5z"/></svg></span><span><b>Video call</b><small>See each other</small></span></button>
  </div>
+ <div class="ht-call-quick-links">
+  <button class="ht-call-link" type="button" onclick="showView('discover')"><span aria-hidden="true">👥</span> Find people</button>
+  <button class="ht-call-link" type="button" onclick="enableCallAlerts()"><span aria-hidden="true">🔔</span> Enable notifications</button>
+ </div>
+ <p id="callStatus" class="call-status ht-call-status">No active call</p>
 </div>
 <p id="callSetupStatus" class="muted" style="display:none">Secure calling connection is configured automatically.</p>
 </section>
 <div class="active-call-overlay active-call-audio" id="activeAudioCall">
- <div class="active-call-top"><button onclick="endCurrentCall()">‹ End</button><span>HeartTalk · Voice call</span><span>🔒</span></div>
- <div class="active-call-person"><div class="active-call-avatar" id="audioCallAvatar">💗</div><h2 id="audioCallName">HeartTalk member</h2><p id="audioCallStatus">Calling…</p><div class="active-call-timer" id="audioCallTimer">00:00</div></div>
- <div class="active-audio-controls"><button onclick="toggleCallMute()" id="audioMuteBtn">🎙️<small>Mute</small></button><button onclick="toggleAudioSpeaker()" id="audioSpeakerBtn">🔊<small>Speaker</small></button><button class="active-hangup" onclick="endCurrentCall()">📞<small>End</small></button></div>
+ <div class="call-ambient call-ambient-a" aria-hidden="true"></div><div class="call-ambient call-ambient-b" aria-hidden="true"></div>
+ <div class="active-call-top"><button type="button" onclick="endCurrentCall()">‹ End</button><span class="call-top-label">Voice call · HeartTalk</span><span aria-hidden="true">🔒</span></div>
+ <div class="active-call-person"><div class="call-pulse-stage"><span class="call-pulse-ring ring-one" aria-hidden="true"></span><span class="call-pulse-ring ring-two" aria-hidden="true"></span><div class="active-call-avatar" id="audioCallAvatar">♡</div></div><h2 id="audioCallName">HeartTalk member</h2><p class="call-type-label">Voice call</p><p id="audioCallStatus">Calling…</p><div class="active-call-timer" id="audioCallTimer">00:00</div></div>
+ <div class="active-audio-controls"><button type="button" onclick="toggleCallMute()" id="audioMuteBtn" aria-label="Mute microphone"><span data-call-icon>🎙️</span><small data-call-label>Mute</small></button><button type="button" onclick="toggleAudioSpeaker()" id="audioSpeakerBtn" aria-label="Speaker"><span data-call-icon>🔊</span><small data-call-label>Speaker</small></button><button type="button" class="active-hangup" onclick="endCurrentCall()" aria-label="End call"><span aria-hidden="true">📞</span><small>End call</small></button></div>
 </div>
 <div class="active-call-overlay active-call-video" id="activeVideoCall">
- <div class="active-call-top"><button onclick="endCurrentCall()">‹ Back</button><span id="videoCallName">HeartTalk video call</span><span id="videoCallStatus">Connecting…</span></div>
- <div class="active-video-stage"><video id="remoteCallVideoFull" autoplay playsinline></video><video id="localCallVideoFull" class="active-video-self" autoplay playsinline muted></video></div>
- <div class="active-video-controls"><button onclick="toggleCallMute()" id="videoMuteBtn">🎙️ Mute</button><button onclick="toggleCallCamera()" id="videoCameraBtn">📷 Camera off</button><button class="active-hangup" onclick="endCurrentCall()">📞 End call</button></div>
+ <div class="active-video-stage"><video id="remoteCallVideoFull" autoplay playsinline></video><div class="active-video-vignette" aria-hidden="true"></div><video id="localCallVideoFull" class="active-video-self" autoplay playsinline muted></video>
+  <div class="active-call-top active-video-top"><button type="button" onclick="endCurrentCall()" aria-label="Back">‹ Back</button><div class="active-video-meta"><span id="videoCallName">HeartTalk video call</span><small id="videoCallStatus">Connecting…</small></div><span class="active-call-timer video-call-timer" id="videoCallTimer">00:00</span></div>
+  <div class="active-video-controls"><button type="button" onclick="toggleCallMute()" id="videoMuteBtn" aria-label="Mute microphone"><span data-call-icon>🎙️</span><small data-call-label>Mute</small></button><button type="button" onclick="toggleCallCamera()" id="videoCameraBtn" aria-label="Turn camera off"><span data-call-icon>📷</span><small data-call-label>Camera off</small></button><button type="button" class="active-hangup" onclick="endCurrentCall()" aria-label="End call"><span aria-hidden="true">📞</span><small>End call</small></button></div>
+ </div>
 </div>
-<div class="incoming-overlay" id="incomingCallPanel"><div class="incoming-card"><div class="call-ring">● Incoming HeartTalk call</div><div class="incoming-avatar">💗</div><h2 id="incomingCallerName">Someone is calling</h2><p id="incomingCallText">Voice call · HeartTalk</p><div class="incoming-actions"><button class="primary" onclick="acceptIncomingCall()">📞 Accept</button><button class="secondary reject-call" onclick="rejectIncomingCall()">✕ Decline</button></div></div></div>
+<div class="incoming-overlay voice" id="incomingCallPanel" role="dialog" aria-modal="true" aria-labelledby="incomingCallerName">
+ <div class="incoming-ambient" aria-hidden="true"></div>
+ <div class="incoming-shell">
+  <div class="incoming-topline"><span class="call-ring">● Incoming HeartTalk call</span><span class="incoming-type-badge" id="incomingCallType">Voice call</span></div>
+  <div class="incoming-person"><div class="incoming-pulse"><span class="incoming-pulse-ring" aria-hidden="true"></span><div class="incoming-avatar" id="incomingCallAvatar">H</div></div><h2 id="incomingCallerName">Someone is calling</h2><p id="incomingCallText">Voice call · HeartTalk</p></div>
+  <div class="incoming-actions"><button type="button" class="incoming-action decline" onclick="rejectIncomingCall()" aria-label="Decline call"><span class="incoming-action-icon" aria-hidden="true">✕</span><small>Decline</small></button><button type="button" class="incoming-action accept" onclick="acceptIncomingCall()" aria-label="Accept call"><span class="incoming-action-icon" aria-hidden="true">📞</span><small>Accept</small></button></div>
+ </div>
+</div>
 <section class="view" id="liveView">
  <div class="section-head"><div><div class="section-kicker">HeartTalk community</div><h2>Live rooms 🎙️</h2><p>Start a room or join a live conversation.</p></div><button class="secondary" onclick="loadLiveRooms()">↻ Refresh</button></div>
  <div class="live-create-card panel"><h3>🎤 Create a live room</h3><div class="field"><label>Room title</label><input id="liveRoomTitle" maxlength="100" placeholder="What do you want to talk about?"></div><div class="field"><label>Description (optional)</label><textarea id="liveRoomDescription" rows="2" maxlength="500" placeholder="Tell people about your live room"></textarea></div><button class="primary" onclick="createLiveRoom()">＋ Create room</button><p class="muted">You must be signed in and allow camera/microphone when starting a broadcast.</p></div>
@@ -735,7 +751,7 @@ p{color:#77747e}
  </div>
  <p id="walletStatus">Log in to view your wallet.</p>
  <p id="walletHostCoinSummary" class="muted" style="display:none;margin-top:8px;line-height:1.5"></p>
-</div><div class="panel"><h3>🪙 Recharge Coins</h3><p class="muted">Choose a package. Prices and coins are loaded from the active server catalogue.</p><div id="hearttalkCoinPackages" class="grid"><p class="muted">Loading coin packages…</p></div></div><div class="grid"><div class="panel"><h3>🎁 Daily reward</h3><p>Daily rewards are not enabled yet.</p><button class="secondary" disabled>Coming soon</button></div><div class="panel"><h3>💳 Transactions</h3><div id="walletTransactions"><p class="muted">Your transactions will appear here.</p></div></div></div>
+</div><div class="panel" id="heartTalkRechargePanel"><h3>🪙 Recharge Coins</h3><p class="muted">Choose a package. Prices and coins are loaded from the active server catalogue.</p><div id="hearttalkCoinPackages" class="grid"><p class="muted">Loading coin packages…</p></div></div><div class="grid"><div class="panel"><h3>🎁 Daily reward</h3><p>Daily rewards are not enabled yet.</p><button class="secondary" disabled>Coming soon</button></div><div class="panel"><h3>💳 Transactions</h3><div id="walletTransactions"><p class="muted">Your transactions will appear here.</p></div></div></div>
 <div class="panel" id="hostWithdrawalPanel" style="display:none;margin-top:18px">
  <div class="section-kicker">HOST CREATOR EARNINGS</div>
  <h3>💸 Host Earnings & Withdraw</h3><span id="hostGiftCount" hidden>0</span>
@@ -896,7 +912,7 @@ window.heartTalkRegisterNativeFcmToken=function(token){window.__heartTalkNativeF
 async function registerHeartTalkNativePushToken(token){if(!currentUser||!token)return false;const {error}=await supabaseClient.from('hearttalk_push_tokens').upsert({user_id:currentUser.id,fcm_token:token,platform:'android',enabled:true,updated_at:new Date().toISOString()},{onConflict:'fcm_token'});if(error)throw error;return true;}
 async function syncHeartTalkNativePushToken(){if(currentUser&&window.__heartTalkNativeFcmToken){try{await registerHeartTalkNativePushToken(window.__heartTalkNativeFcmToken);}catch(e){console.warn('Native FCM sync failed:',e);}}}
 async function loadOfferBanners(){const ids=['homeOfferBanners','walletOfferBanners'];const nodes=ids.map(id=>document.getElementById(id)).filter(Boolean);if(!nodes.length)return;const {data,error}=await supabaseClient.rpc('get_active_hearttalk_offers');if(error){console.error('HeartTalk offers:',error);nodes.forEach(n=>{n.style.display='none';n.innerHTML='';});return;}const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const html=(Array.isArray(data)?data:[]).map(o=>{const type=String(o.offer_type||'special offer').replace(/_/g,' ');const value=o.value==null?'':Number(o.value).toLocaleString();const reward=type==='bonus coins'&&value?value+' bonus coins':value?value+' '+type:type;return '<div class="ht-offer-content"><strong>🎁 '+esc(o.title)+'</strong><p>'+esc(o.description||'A special HeartTalk offer is waiting for you.')+'</p>'+(reward?'<span class="ht-offer-reward">✨ '+esc(reward)+'</span>':'')+'<button type="button" class="ht-offer-open" onclick="openOfferStore(event)">View offer in Store →</button></div>';}).join('');nodes.forEach(n=>{n.innerHTML=html;n.style.display=html?'block':'none';});}
-function openOfferStore(event){if(event){event.preventDefault();event.stopPropagation();}document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));const target=document.getElementById("walletView");if(target)target.classList.add("active");document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view==="home"));try{loadWallet();heartTalkInvokeWhenAvailable("loadHostEarnings");loadOfferBanners();}catch(e){console.error("Could not load wallet:",e);}window.scrollTo({top:0,behavior:"smooth"});requestAnimationFrame(()=>{const packages=document.getElementById("hearttalkCoinPackages");if(packages)packages.scrollIntoView({behavior:"smooth",block:"start"});else notify("Wallet opened, but coin packages are not available.");});}
+function openOfferStore(event){if(event){event.preventDefault();event.stopPropagation();}document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));const target=document.getElementById("walletView");if(target)target.classList.add("active");document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view==="home"));try{loadWallet();heartTalkInvokeWhenAvailable("loadHostEarnings");loadOfferBanners();}catch(e){console.error("Could not load wallet:",e);}window.scrollTo({top:0,behavior:"smooth"});requestAnimationFrame(()=>{heartTalkIsHostAccount().then(isHost=>{if(isHost)return;const packages=document.getElementById("hearttalkCoinPackages");if(packages)packages.scrollIntoView({behavior:"smooth",block:"start"});else notify("Wallet opened, but coin packages are not available.");});});}
 function notify(s){const t=document.getElementById("toast");t.textContent=s;t.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",3200)}
 function heartTalkStoreConfirm(title,message){
  return new Promise(resolve=>{
@@ -943,14 +959,37 @@ function showView(name){
  document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
  const coinButton=document.getElementById("homeCoinButton");if(coinButton)coinButton.style.display=name==="home"?"inline-flex":"none";
  window.scrollTo({top:0,behavior:"smooth"});
- if(name==="store")loadHeartTalkStore();if(name==="discover")loadDiscover();if(name==="chat")loadConversations();if(name==="profile")loadProfile();if(name==="forums"){heartTalkInvokeWhenAvailable("loadForumFeed");heartTalkInvokeWhenAvailable("loadForumGroups");}if(name==="wallet"){loadWallet();heartTalkInvokeWhenAvailable("loadHostEarnings");heartTalkInvokeWhenAvailable("loadHostVerificationStatus");loadOfferBanners();}if(name==="home"){loadOfferBanners();loadHomeHosts();}if(name==="admin")loadAdminDashboard();
+ if(name==="store")loadHeartTalkStore();if(name==="discover")loadDiscover();if(name==="chat")loadConversations();if(name==="profile")loadProfile();if(name==="forums"){heartTalkInvokeWhenAvailable("loadForumFeed");heartTalkInvokeWhenAvailable("loadForumGroups");}if(name==="wallet"){loadWallet();heartTalkInvokeWhenAvailable("loadHostEarnings");heartTalkInvokeWhenAvailable("loadHostVerificationStatus");loadOfferBanners();}if(name==="home"){loadOfferBanners();loadHomeHosts();}if(name==="calls")renderCallLandingTarget();if(name==="admin")loadAdminDashboard();
  if(!currentUser && ["discover","chat","profile"].includes(name)){notify("Please log in to use this feature.");openAuth();}
 }
 const HEARTTALK_UPI_ID="pakavijaya0169-4@oksbi";
 const HEARTTALK_UPI_NAME="Paka Vijaya";
 let activeManualRechargePackage=null;
+let heartTalkHostAccountCache=null;
+async function heartTalkIsHostAccount(force=false){
+ if(!currentUser){heartTalkHostAccountCache=false;return false;}
+ if(!force&&heartTalkHostAccountCache!==null)return heartTalkHostAccountCache;
+ try{
+  const {data,error}=await supabaseClient.rpc("hearttalk_get_my_account_flags");
+  if(error)throw error;
+  heartTalkHostAccountCache=data?.is_host===true;
+ }catch(e){
+  console.warn("HeartTalk account flags:",e);
+  heartTalkHostAccountCache=true;
+ }
+ return heartTalkHostAccountCache;
+}
+function setHeartTalkRechargeVisibility(isHost){
+ const panel=document.getElementById("heartTalkRechargePanel");
+ if(panel)panel.style.display=isHost?"none":"";
+ const box=document.getElementById("hearttalkCoinPackages");
+ if(box&&isHost)box.innerHTML="";
+}
 async function loadHeartTalkCoinPackages(){
  const box=document.getElementById("hearttalkCoinPackages");if(!box)return;
+ const isHost=await heartTalkIsHostAccount();
+ setHeartTalkRechargeVisibility(isHost);
+ if(isHost)return;
  box.innerHTML="<p class=\"muted\">Loading coin packages…</p>";
  const {data,error}=await supabaseClient.from("coin_packages").select("package_code,title,coins,base_coins,bonus_coins,amount_paise").eq("active",true).order("sort_order",{ascending:true});
  if(error){console.warn("HeartTalk coin catalogue:",error);box.innerHTML="<p class=\"muted\">Coin packages could not be loaded. Please try again later.</p>";return;}
@@ -966,6 +1005,7 @@ async function loadHeartTalkCoinPackages(){
 }
 async function purchaseCoins(packageCode){
  if(!currentUser){openAuth();return}
+ if(await heartTalkIsHostAccount()){notify("Host accounts cannot recharge coins.");return}
  const {data:pkg,error}=await supabaseClient.from("coin_packages").select("package_code,title,coins,base_coins,bonus_coins,amount_paise").eq("package_code",packageCode).eq("active",true).maybeSingle();
  if(error||!pkg){notify("This coin package is unavailable.");return}
  const amount=Number(pkg.amount_paise||0)/100;
@@ -978,6 +1018,7 @@ async function purchaseCoins(packageCode){
 }
 async function startCashfreePayment(){
  if(!currentUser){openAuth();return}
+ if(await heartTalkIsHostAccount()){notify("Host accounts cannot recharge coins.");return}
  if(!activeManualRechargePackage){notify("Select a coin package first.");return}
  const phone=document.getElementById("cashfreeCustomerPhone").value.replace(/\D/g,"");
  const status=document.getElementById("cashfreePaymentStatus"),button=document.getElementById("cashfreePayButton");
@@ -1128,7 +1169,9 @@ function startHeartTalkWalletRealtime(){
   .subscribe();
 }
 async function loadWallet(){
- loadHeartTalkCoinPackages();
+ const isHostAccount=await heartTalkIsHostAccount(true);
+ setHeartTalkRechargeVisibility(isHostAccount);
+ if(!isHostAccount)await loadHeartTalkCoinPackages();
  const balance=document.getElementById("walletCoins"),status=document.getElementById("walletStatus"),list=document.getElementById("walletTransactions");
  if(!balance||!status||!list)return;
  if(!currentUser){
@@ -1691,7 +1734,7 @@ async function callHeartTalkMember(id){
  const person=discoverUsers.find(x=>x.id===id);if(!person)return;
  try{if(await isHeartTalkBlocked(id)){notify("You cannot contact this member because one of you has blocked the other.");return}}catch(e){notify(e.message);return}
  activeChatUser=person;showView("calls");
- document.getElementById("callTargetLabel").textContent="Selected member: "+person.display_name+". Tap Voice call or Video call to start.";
+ renderCallLandingTarget();
 }
 async function startChat(userId){
  const user=discoverUsers.find(x=>x.id===userId);if(!user)return;
@@ -2088,9 +2131,13 @@ async function pollIncomingCalls(){
  window.pendingIncomingCallId=call.id;
  const p=await supabaseClient.from("profiles").select("display_name").eq("id",call.caller_id).maybeSingle();
  const callerName=p.data?.display_name||"A HeartTalk member";
+ const incomingPanel=document.getElementById("incomingCallPanel"),incomingVideo=call.call_type==="video";
+ incomingPanel.classList.toggle("video",incomingVideo);incomingPanel.classList.toggle("voice",!incomingVideo);
  document.getElementById("incomingCallerName").textContent=callerName;
- document.getElementById("incomingCallText").textContent=(call.call_type==="video"?"🎥 Video call":"📞 Voice call")+" · Answer now";
- document.getElementById("incomingCallPanel").classList.add("show");
+ const incomingAvatar=document.getElementById("incomingCallAvatar");if(incomingAvatar)incomingAvatar.textContent=callerName.trim().charAt(0).toUpperCase()||"H";
+ const incomingBadge=document.getElementById("incomingCallType");if(incomingBadge)incomingBadge.textContent=incomingVideo?"Video call":"Voice call";
+ document.getElementById("incomingCallText").textContent=incomingVideo?"Video call · Answer now":"Voice call · Answer now";
+ incomingPanel.classList.add("show");
  document.title="📞 Incoming call · HeartTalk";startRingtone();
  if("Notification" in window && Notification.permission==="granted" && document.visibilityState!=="visible"){
   const n=new Notification("Incoming "+call.call_type+" call",{body:callerName+" is calling you on HeartTalk.",tag:"hearttalk-call",requireInteraction:true});
@@ -2099,14 +2146,14 @@ async function pollIncomingCalls(){
  notify("Incoming call from "+callerName);
 }
 async function acceptIncomingCall(){
- stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show");document.title="HeartTalk — Meet. Connect. Belong.";
+ stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show","voice","video");document.title="HeartTalk — Meet. Connect. Belong.";
  const id=window.pendingIncomingCallId;if(!id||!currentUser)return;
  try{
   const {data:call,error}=await supabaseClient.from("call_sessions").select("id,caller_id,call_type,status").eq("id",id).maybeSingle();if(error||!call||call.status!=="ringing")throw new Error("This call is no longer available.");
   activeCallId=id;activeCallRole="callee";lastSignalId=0;pendingIce=[];lastCallReservationCheckAt=0;lastCallPresenceHeartbeatAt=0;const {data:callerProfile}=await supabaseClient.from("profiles").select("display_name").eq("id",call.caller_id).maybeSingle();const remoteName=document.getElementById("remoteCallName");if(remoteName)remoteName.textContent=callerProfile?.display_name||"HeartTalk member";
   await createPeer();await getLocalMedia(call.call_type);
   const {data:accepted,error:uerr}=await supabaseClient.rpc("hearttalk_accept_call",{target_call_id:id});if(uerr)throw uerr;if(!accepted?.accepted){if(accepted?.status==="insufficient_coins")throw new Error("Not enough coins for this call. The paying User needs at least "+Number(accepted.required_coins||1)+" coins.");throw new Error("Call is no longer available or you are already on another call.");}
-  document.getElementById("incomingCallPanel").classList.remove("show");
+  document.getElementById("incomingCallPanel").classList.remove("show","voice","video");
   const {data:sigs,error:serr}=await supabaseClient.from("call_signals").select("id,sender_id,signal_type,payload").eq("call_id",id).eq("signal_type","offer").order("id",{ascending:true}).limit(1);if(serr)throw serr;
   if(sigs?.[0]){lastSignalId=sigs[0].id;await handleCallSignal(sigs[0])}
   showActiveCallUI(call.call_type,callerProfile?.display_name||"HeartTalk member",true);callStatus("Call accepted. Connecting…");signalPollTimer=setInterval(pollCallSignals,1200);callPollTimer=setInterval(checkCallStatus,700);
@@ -2114,14 +2161,14 @@ async function acceptIncomingCall(){
  }catch(e){window.pendingIncomingCallId=null;notify("Could not accept call: "+e.message);await cleanupCall(false)}
 }
 async function rejectIncomingCall(){
- stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show");document.title="HeartTalk — Meet. Connect. Belong.";
+ stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show","voice","video");document.title="HeartTalk — Meet. Connect. Belong.";
  const id=window.pendingIncomingCallId;if(!id)return;
  window.pendingIncomingCallId=null;
  const {data,error}=await supabaseClient.rpc("hearttalk_end_call",{target_call_id:id,final_status:"rejected"});
  if(error){notify("Could not decline call: "+error.message);window.pendingIncomingCallId=id;return}
  if(!data?.updated){notify("Call is no longer ringing.");return}
  await supabaseClient.from("call_signals").insert({call_id:id,sender_id:currentUser.id,signal_type:"reject",payload:{}});
- stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show");notify("Call declined.");
+ stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show","voice","video");notify("Call declined.");
 }
 async function endCurrentCall(){
  stopCallSpeechMonitor();
@@ -2162,13 +2209,40 @@ function startRingtone(){
  playTone();ringTimer=setInterval(playTone,1300);
 }
 function stopRingtone(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}}
-function toggleCallMute(){if(!localCallStream)return;callMuted=!callMuted;localCallStream.getAudioTracks().forEach(t=>t.enabled=!callMuted);["muteCallBtn","audioMuteBtn","videoMuteBtn"].forEach(id=>{const b=document.getElementById(id);if(b)b.textContent=id==="audioMuteBtn"?(callMuted?"🔇\\nUnmute":"🎙️\\nMute"):(callMuted?"Unmute mic":"Mute mic")})}
-function toggleAudioSpeaker(){audioSpeakerOn=!audioSpeakerOn;const b=document.getElementById("audioSpeakerBtn");if(b)b.innerHTML=(audioSpeakerOn?"🔊":"🔈")+"<small>"+(audioSpeakerOn?"Speaker on":"Speaker")+"</small>";}
-function showActiveCallUI(type,name,connected){const audio=type==="voice",a=document.getElementById("activeAudioCall"),v=document.getElementById("activeVideoCall");if(a)a.classList.toggle("show",audio);if(v)v.classList.toggle("show",!audio);const safeName=name||"HeartTalk member";["audioCallName","videoCallName","remoteCallName"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=safeName});const avatar=document.getElementById("audioCallAvatar");if(avatar)avatar.textContent="💗";const st=document.getElementById("audioCallStatus");if(st)st.textContent=connected?"Connected":"Calling…";const vs=document.getElementById("videoCallStatus");if(vs)vs.textContent=connected?"Connected":"Calling…";if(callDurationTimer)clearInterval(callDurationTimer);callStartedAt=connected?Date.now():null;updateCallDuration();callDurationTimer=setInterval(updateCallDuration,1000)}
+function setCallControlLabel(id,icon,label){
+ const b=document.getElementById(id);if(!b)return;
+ const iconEl=b.querySelector("[data-call-icon]"),labelEl=b.querySelector("[data-call-label]");
+ if(iconEl)iconEl.textContent=icon;
+ if(labelEl)labelEl.textContent=label;
+ if(!iconEl&&!labelEl)b.textContent=(icon?icon+" ":"")+label;
+}
+function renderCallLandingTarget(){
+ const selected=selectedCallUser(),name=selected?.display_name||"HeartTalk member",has=!!selected;
+ const nameEl=document.getElementById("callSelectedName"),avatarEl=document.getElementById("callSelectedAvatar"),card=document.getElementById("callSelectedCard"),label=document.getElementById("callTargetLabel");
+ if(nameEl)nameEl.textContent=has?name:"Choose someone";
+ if(avatarEl)avatarEl.textContent=has?(name.trim().charAt(0).toUpperCase()||"♡"):"♡";
+ if(card)card.classList.toggle("has-target",has);
+ if(label)label.textContent=has?"Ready for a voice or video call.":"Pick a member from Discover to start.";
+}
+function toggleCallMute(){if(!localCallStream)return;callMuted=!callMuted;localCallStream.getAudioTracks().forEach(t=>t.enabled=!callMuted);["muteCallBtn","audioMuteBtn","videoMuteBtn"].forEach(id=>{setCallControlLabel(id,callMuted?"🔇":"🎙️",callMuted?"Unmute":"Mute")})}
+function toggleAudioSpeaker(){audioSpeakerOn=!audioSpeakerOn;setCallControlLabel("audioSpeakerBtn",audioSpeakerOn?"🔊":"🔈",audioSpeakerOn?"Speaker on":"Speaker")}
+function showActiveCallUI(type,name,connected){
+ const audio=type==="voice",a=document.getElementById("activeAudioCall"),v=document.getElementById("activeVideoCall");
+ if(a)a.classList.toggle("show",audio);if(v)v.classList.toggle("show",!audio);
+ const safeName=name||"HeartTalk member";
+ ["audioCallName","videoCallName","remoteCallName"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=safeName});
+ const avatar=document.getElementById("audioCallAvatar");if(avatar)avatar.textContent=safeName.trim().charAt(0).toUpperCase()||"♡";
+ const st=document.getElementById("audioCallStatus");if(st)st.textContent=connected?"Connected":"Calling…";
+ const vs=document.getElementById("videoCallStatus");if(vs)vs.textContent=connected?"Connected":"Calling…";
+ ["audioCallTimer","videoCallTimer"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent="00:00"});
+ setCallControlLabel("audioMuteBtn","🎙️","Mute");setCallControlLabel("audioSpeakerBtn","🔊","Speaker");setCallControlLabel("videoMuteBtn","🎙️","Mute");setCallControlLabel("videoCameraBtn","📷","Camera off");
+ if(callDurationTimer)clearInterval(callDurationTimer);
+ callStartedAt=connected?Date.now():null;updateCallDuration();callDurationTimer=setInterval(updateCallDuration,1000);
+}
 function setActiveCallConnected(){if(!callStartedAt)callStartedAt=Date.now();const st=document.getElementById("audioCallStatus"),vs=document.getElementById("videoCallStatus");if(st)st.textContent="Connected";if(vs)vs.textContent="Connected"}
-function updateCallDuration(){const el=document.getElementById("audioCallTimer");if(!el||!callStartedAt)return;const sec=Math.floor((Date.now()-callStartedAt)/1000);el.textContent=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
+function updateCallDuration(){if(!callStartedAt)return;const sec=Math.floor((Date.now()-callStartedAt)/1000),value=String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");["audioCallTimer","videoCallTimer"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=value})}
 function hideActiveCallUI(){["activeAudioCall","activeVideoCall"].forEach(id=>document.getElementById(id)?.classList.remove("show"));if(callDurationTimer)clearInterval(callDurationTimer);callDurationTimer=null;callStartedAt=null;callMuted=false;cameraDisabled=false;audioSpeakerOn=false}
-function toggleCallCamera(){if(!localCallStream)return;cameraDisabled=!cameraDisabled;localCallStream.getVideoTracks().forEach(t=>t.enabled=!cameraDisabled);document.getElementById("cameraCallBtn").textContent=cameraDisabled?"Camera on":"Camera off"}
+function toggleCallCamera(){if(!localCallStream)return;cameraDisabled=!cameraDisabled;localCallStream.getVideoTracks().forEach(t=>t.enabled=!cameraDisabled);["cameraCallBtn","videoCameraBtn"].forEach(id=>{setCallControlLabel(id,cameraDisabled?"🎥":"📷",cameraDisabled?"Camera on":"Camera off")})}
 
 function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function startIncomingCallPolling(){if(incomingCallPollTimer)clearInterval(incomingCallPollTimer);if(currentUser)incomingCallPollTimer=setInterval(pollIncomingCalls,2000)}
@@ -2249,7 +2323,7 @@ async function claimHeartTalkLoginBonus(){
   if(typeof loadWallet==="function")await loadWallet();
  }catch(e){console.error("HeartTalk login bonus claim failed:",e);notify("Login bonus could not be added yet. Please try again later.");}
 }
-let heartTalkPresenceTimer=null;async function heartTalkPresenceHeartbeat(){if(!currentUser)return;try{await supabaseClient.from("hearttalk_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString()},{onConflict:"user_id"});}catch(e){console.warn("Presence heartbeat:",e);}}function startHeartTalkPresence(){if(heartTalkPresenceTimer)clearInterval(heartTalkPresenceTimer);heartTalkPresenceHeartbeat();heartTalkPresenceTimer=setInterval(heartTalkPresenceHeartbeat,45000);}function stopHeartTalkPresence(){if(heartTalkPresenceTimer){clearInterval(heartTalkPresenceTimer);heartTalkPresenceTimer=null;}}window.addEventListener("beforeunload",stopHeartTalkPresence);supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateHeartTalkAuthButton(currentUser);if(currentUser){startHeartTalkWalletRealtime();setTimeout(syncHeartTalkNativePushToken,600);startHeartTalkPresence();loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));}if(_event==='SIGNED_IN'){authRequiredAtStartup=false;document.body.classList.remove("auth-required");document.getElementById("authModal")?.classList.remove("show");const googleButton=document.getElementById("googleLoginBtn");if(googleButton){googleButton.disabled=false;googleButton.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);setTimeout(()=>heartTalkInvokeWhenAvailable("enforceHeartTalkOnboarding"),1500);}else stopHeartTalkPresence();if(currentUser){if(_event==='SIGNED_IN')setTimeout(claimHeartTalkLoginBonus,500);if(document.getElementById("storeView")?.classList.contains("active"))loadHeartTalkStore();startIncomingCallPolling();setTimeout(processCashfreeReturn,700);setTimeout(syncHeartTalkPushAfterLogin,700)}else{document.getElementById("heartTalkPushPrompt")?.remove();if(incomingCallPollTimer)clearInterval(incomingCallPollTimer);incomingCallPollTimer=null;window.pendingIncomingCallId=null;stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show");cleanupCall(true)}});
+let heartTalkPresenceTimer=null;async function heartTalkPresenceHeartbeat(){if(!currentUser)return;try{await supabaseClient.from("hearttalk_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString()},{onConflict:"user_id"});}catch(e){console.warn("Presence heartbeat:",e);}}function startHeartTalkPresence(){if(heartTalkPresenceTimer)clearInterval(heartTalkPresenceTimer);heartTalkPresenceHeartbeat();heartTalkPresenceTimer=setInterval(heartTalkPresenceHeartbeat,45000);}function stopHeartTalkPresence(){if(heartTalkPresenceTimer){clearInterval(heartTalkPresenceTimer);heartTalkPresenceTimer=null;}}window.addEventListener("beforeunload",stopHeartTalkPresence);supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;heartTalkHostAccountCache=null;updateHeartTalkAuthButton(currentUser);if(currentUser){startHeartTalkWalletRealtime();setTimeout(syncHeartTalkNativePushToken,600);startHeartTalkPresence();loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));}if(_event==='SIGNED_IN'){authRequiredAtStartup=false;document.body.classList.remove("auth-required");document.getElementById("authModal")?.classList.remove("show");const googleButton=document.getElementById("googleLoginBtn");if(googleButton){googleButton.disabled=false;googleButton.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);setTimeout(()=>heartTalkInvokeWhenAvailable("enforceHeartTalkOnboarding"),1500);}else stopHeartTalkPresence();if(currentUser){if(_event==='SIGNED_IN')setTimeout(claimHeartTalkLoginBonus,500);if(document.getElementById("storeView")?.classList.contains("active"))loadHeartTalkStore();startIncomingCallPolling();setTimeout(processCashfreeReturn,700);setTimeout(syncHeartTalkPushAfterLogin,700)}else{document.getElementById("heartTalkPushPrompt")?.remove();if(incomingCallPollTimer)clearInterval(incomingCallPollTimer);incomingCallPollTimer=null;window.pendingIncomingCallId=null;stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show","voice","video");cleanupCall(true)}});
 supabaseClient.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;updateHeartTalkAuthButton(currentUser);if(data.session){startHeartTalkPresence();authRequiredAtStartup=false;setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);document.body.classList.remove("auth-required");startIncomingCallPolling();document.getElementById("authTop").textContent="Log out";document.getElementById("authTop").onclick=logout;loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));await loadProfile();await loadDiscover();await enforceHeartTalkOnboarding();await processCashfreeReturn();setTimeout(syncHeartTalkPushAfterLogin,900)}else{authRequiredAtStartup=true;document.body.classList.add("auth-required");document.getElementById("authModal").classList.add("show");setAuthMethod("phone");const close=document.getElementById("authCloseBtn");if(close)close.style.display="none";}});
 </script>
 <script>
@@ -2285,6 +2359,7 @@ async function enforceHeartTalkOnboarding(){
    }
   }
   window.heartTalkOnboardingComplete=true;
+  window.heartTalkClaimPendingReferral?.();
   return true;
  }catch(e){console.error("Onboarding gate failed",e);notify("Could not verify onboarding. Please refresh and try again.");return false;}
 }
@@ -2617,7 +2692,7 @@ function heartTalkQuickCall(type){
  if(!currentUser){openAuth();return}
  if(!discoverUsers.length){notify("No members are available yet. Invite friends to HeartTalk.");return}
  const first=discoverUsers[0];activeChatUser=first;showView("calls");
- const label=document.getElementById("callTargetLabel");if(label)label.textContent="Selected member: "+first.display_name+". Tap "+(type==="video"?"Video call":"Voice call")+" to start.";
+ renderCallLandingTarget();
  notify((type==="video"?"Video":"Audio")+" call selected. Choose a member in Connect for another person.");
 }
 const heartTalkOriginalLoadDiscover=loadDiscover;
@@ -3023,8 +3098,11 @@ const heartTalkStoreBaseShowView=showView;showView=function(n){heartTalkStoreBas
 .ht-support-msg b{display:block;margin-bottom:2px;font-size:11px;color:#075e54}
 .ht-support-msg:not(.admin) b{color:#126348}
 .ht-support-meta{font-size:10px;color:#718078;margin-top:5px;text-align:right}
+.ht-support-ticks{display:inline-block;margin-left:4px;color:#128c7e;font-weight:800;letter-spacing:-1px}
+.ht-support-msg:not(.admin) .ht-support-ticks{color:#2c7a66}
+#htSupportMessages .ht-support-empty{max-width:85%;margin:22px auto;text-align:center;color:#5e6b64;font-size:12px;line-height:1.5}
 #htSupportPanel .ht-support-compose{
- flex:0 0 auto;padding:10px 12px;background:#f0f2f5;border-top:1px solid #d8dedb;
+ flex:0 0 auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#f0f2f5;border-top:1px solid #d8dedb;
 }
 #htSupportPanel label{display:block;color:#52615b;font-size:11px;font-weight:700;margin:2px 0}
 #htSupportPanel input,#htSupportPanel textarea{
@@ -3033,9 +3111,12 @@ const heartTalkStoreBaseShowView=showView;showView=function(n){heartTalkStoreBas
 }
 #htSupportPanel input:focus,#htSupportPanel textarea:focus{border-color:#25a56a;box-shadow:0 0 0 2px rgba(37,211,102,.12)}
 #htSupportPanel textarea{min-height:58px;max-height:110px;resize:vertical;border-radius:14px}
+#htSupportPanel .ht-support-inputrow{display:flex;align-items:flex-end;gap:8px}
+#htSupportPanel .ht-support-inputrow textarea{flex:1 1 auto;margin:0;min-height:46px;max-height:110px;resize:none;border-radius:23px;padding:11px 14px}
+#htSupportPanel .ht-support-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 #htSupportPanel .ht-support-send{
- width:100%;border:0;border-radius:22px;background:#00a884;color:#fff;
- padding:11px 18px;font-weight:800;cursor:pointer;
+ width:auto;flex:0 0 auto;border:0;border-radius:23px;background:#00a884;color:#fff;
+ padding:12px 16px;font-weight:800;cursor:pointer;min-height:46px;
 }
 #htSupportPanel .ht-support-send:hover{background:#008f70}
 @media(max-width:600px){
@@ -3055,50 +3136,75 @@ const heartTalkStoreBaseShowView=showView;showView=function(n){heartTalkStoreBas
   <div id="htSupportStatus">Login to contact HeartTalk support.</div>
   <div id="htSupportMessages"></div>
   <div class="ht-support-compose">
-   <label for="htSupportSubject">Conversation subject</label>
-   <input id="htSupportSubject" maxlength="120" placeholder="Payment, login or account help">
-   <label for="htSupportText">Your message</label>
-   <textarea id="htSupportText" maxlength="4000" placeholder="Type a message…"></textarea>
-   <button type="button" class="ht-support-send" onclick="sendHeartTalkSupport()">Send message</button>
+   <div class="ht-support-inputrow">
+    <label class="ht-support-sr-only" for="htSupportText">Your message</label>
+    <textarea id="htSupportText" maxlength="4000" placeholder="Type a message…" rows="1" aria-label="Your message"></textarea>
+    <button type="button" class="ht-support-send" id="htSupportSendBtn" onclick="sendHeartTalkSupport()">Send</button>
+   </div>
   </div>
  </div>
 </div>
 <script>
-let htSupportThreadId=null;
-function openHeartTalkSupport(){document.getElementById("htSupportModal").classList.add("open");loadHeartTalkSupport();}
-function closeHeartTalkSupport(){document.getElementById("htSupportModal").classList.remove("open");}
+let htSupportThreadId=null,htSupportChannel=null,htSupportReloadTimer=null;
+function openHeartTalkSupport(){document.getElementById("htSupportModal").classList.add("open");loadHeartTalkSupport();startHeartTalkSupportRealtime();}
+function closeHeartTalkSupport(){document.getElementById("htSupportModal").classList.remove("open");if(htSupportChannel){supabaseClient.removeChannel(htSupportChannel);htSupportChannel=null;}}
+function scheduleHeartTalkSupportReload(){
+ if(htSupportReloadTimer)clearTimeout(htSupportReloadTimer);
+ htSupportReloadTimer=setTimeout(()=>{htSupportReloadTimer=null;if(document.getElementById("htSupportModal")?.classList.contains("open"))loadHeartTalkSupport();},250);
+}
+function startHeartTalkSupportRealtime(){
+ if(!currentUser||htSupportChannel)return;
+ htSupportChannel=supabaseClient.channel("hearttalk-support-"+currentUser.id)
+  .on("postgres_changes",{event:"*",schema:"public",table:"support_messages"},()=>scheduleHeartTalkSupportReload())
+  .subscribe();
+}
 async function loadHeartTalkSupport(){
  const status=document.getElementById("htSupportStatus"),box=document.getElementById("htSupportMessages");
+ if(!status||!box)return;
  if(!currentUser){status.textContent="Please log in first to send a support message.";box.innerHTML="";return;}
  status.textContent="Loading your support conversation…";
- const {data:threads,error}=await supabaseClient.from("support_threads").select("id,subject,status,updated_at").eq("user_id",currentUser.id).order("updated_at",{ascending:false}).limit(1);
- if(error){status.textContent="Support is being prepared. Please try again after the support update is installed.";box.textContent=error.message;return;}
- const thread=threads?.[0]||null;htSupportThreadId=thread&&thread.status!=="closed"?thread.id:null;
- if(!thread){status.textContent="No support conversation yet. Start a new conversation below.";box.innerHTML="";return;}
- document.getElementById("htSupportSubject").value=thread.subject||"";
- status.textContent="Conversation: "+thread.subject+" · "+thread.status;
- const {data:messages,error:msgError}=await supabaseClient.from("support_messages").select("sender_role,message,created_at").eq("thread_id",thread.id).order("created_at",{ascending:true});
- if(msgError){box.textContent=msgError.message;return;}
- box.innerHTML=(messages||[]).map(m=>'<div class="ht-support-msg '+(m.sender_role==="admin"?"admin":"")+'"><b>'+(m.sender_role==="admin"?"HeartTalk Support":"You")+'</b><div></div><div class="ht-support-meta">'+new Date(m.created_at).toLocaleString()+'</div></div>').join("");
- [...box.querySelectorAll(".ht-support-msg")].forEach((el,i)=>{el.children[1].textContent=messages[i].message;});
+ const {data:threads,error}=await supabaseClient.from("support_threads").select("id,status,updated_at").eq("user_id",currentUser.id).order("updated_at",{ascending:false}).limit(50);
+ if(error){status.textContent="Support is being prepared. Please try again after the support update is installed.";box.innerHTML='<div class="ht-support-empty">'+escapeHtml(error.message)+'</div>';htSupportThreadId=null;return;}
+ const threadList=Array.isArray(threads)?threads:[];
+ const openThread=threadList.find(t=>t.status!=="closed")||null;
+ htSupportThreadId=openThread?openThread.id:null;
+ if(!threadList.length){status.textContent="Chat with HeartTalk Support";box.innerHTML='<div class="ht-support-empty">👋 Start a chat with HeartTalk Support. Type your message below.</div>';return;}
+ const ids=threadList.map(t=>t.id);
+ const {data:messages,error:msgError}=await supabaseClient.from("support_messages").select("id,thread_id,sender_role,message,created_at,user_read_at,admin_read_at").in("thread_id",ids).order("created_at",{ascending:true}).limit(500);
+ if(msgError){status.textContent="Could not load support messages.";box.innerHTML='<div class="ht-support-empty">'+escapeHtml(msgError.message)+'</div>';return;}
+ const rows=Array.isArray(messages)?messages:[];
+ status.textContent=openThread?"Chat with HeartTalk Support":"Conversation closed. Send a message to start a new chat.";
+ if(!rows.length){box.innerHTML='<div class="ht-support-empty">Say hello to HeartTalk Support. Type your message below.</div>';return;}
+ box.innerHTML=rows.map(m=>{
+  const mine=m.sender_role!=="admin";
+  const when=m.created_at?new Date(m.created_at).toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  const ticks=mine?('<span class="ht-support-ticks">'+(m.admin_read_at?"✓✓ Read":"✓ Sent")+'</span>'):"";
+  return '<div class="ht-support-msg '+(mine?"":"admin")+'"><b>'+(mine?"You":"HeartTalk Support")+'</b><div>'+escapeHtml(m.message||"").replace(/\n/g,"<br>")+'</div><div class="ht-support-meta">'+when+ticks+'</div></div>';
+ }).join("");
  box.scrollTop=box.scrollHeight;
+ const unreadThreads=[...new Set(rows.filter(m=>m.sender_role==="admin"&&!m.user_read_at).map(m=>m.thread_id))];
+ unreadThreads.forEach(id=>{supabaseClient.rpc("hearttalk_mark_support_read",{p_thread_id:id}).then(()=>{},()=>{});});
 }
 async function sendHeartTalkSupport(){
  if(!currentUser){openAuth();return;}
- const subject=document.getElementById("htSupportSubject").value.trim(),message=document.getElementById("htSupportText").value.trim(),status=document.getElementById("htSupportStatus");
- if(subject.length<3){notify("Please enter a subject with at least 3 characters.");return;}
- if(!message){notify("Please type your support message.");return;}
- status.textContent="Sending your message…";
+ const field=document.getElementById("htSupportText"),message=field?field.value.trim():"",status=document.getElementById("htSupportStatus"),button=document.getElementById("htSupportSendBtn");
+ if(!message){notify("Please type your support message.");field?.focus();return;}
+ if(button)button.disabled=true;
+ if(status)status.textContent="Sending your message…";
  try{
-  if(!htSupportThreadId){
-   const {data:thread,error}=await supabaseClient.from("support_threads").insert({user_id:currentUser.id,subject}).select("id").single();
-   if(error)throw error;htSupportThreadId=thread.id;
-  }
-  const {error}=await supabaseClient.from("support_messages").insert({thread_id:htSupportThreadId,sender_id:currentUser.id,sender_role:"user",message});
+  const {data,error}=await supabaseClient.rpc("hearttalk_send_support_message",{p_thread_id:htSupportThreadId,p_message:message});
   if(error)throw error;
-  document.getElementById("htSupportText").value="";notify("Support message sent successfully.");await loadHeartTalkSupport();
- }catch(e){status.textContent="Could not send. Please try again.";notify(e.message||"Support message failed.");}
+  if(data?.thread_id)htSupportThreadId=data.thread_id;
+  if(field)field.value="";
+  notify("Support message sent.");
+  await loadHeartTalkSupport();
+ }catch(e){
+  console.error("HeartTalk support send:",e);
+  if(status)status.textContent="Could not send. Please try again.";
+  notify(e?.message||"Support message failed.");
+ }finally{if(button)button.disabled=false;}
 }
+document.addEventListener("DOMContentLoaded",()=>{const ta=document.getElementById("htSupportText");if(ta)ta.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendHeartTalkSupport();}});});
 let htLastErrorAt=0;
 async function heartTalkReportClientError(type,message,stack){
  if(!currentUser)return;
@@ -3366,20 +3472,221 @@ async function heartTalkRemoveCosmetic(type){
 function previewHeartTalkStoreItem(index){const items=htStoreTab==="frames"?htStoreFrames:htStoreWallpapers,item=items[index];if(item)notify(item.title+" — "+item.desc+" · "+item.coin_price+" coins");}
 </script>
 <script>
-async function shareHeartTalkInvite() {
-  let referralCode = '';
-  try {
-    const { data } = await supabaseClient.auth.getUser();
-    if (data && data.user) referralCode = data.user.id;
-  } catch (error) {
-    console.warn('Could not read referral user ID', error);
-  }
-  const inviteUrl = new URL(window.location.href);
-  inviteUrl.searchParams.delete('utm_source');
-  if (referralCode) inviteUrl.searchParams.set('ref', referralCode);
-  const message = 'Join me on HeartTalk! Make friends, chat and have fun. Sign up using my invite link. I can earn 100 coins when you join: ' + inviteUrl.toString();
-  const whatsappUrl = 'https://wa.me/?text=' + encodeURIComponent(message);
-  window.open(whatsappUrl, '_blank', 'noopener');
+const HEARTTALK_REFERRAL_VISIT_KEY = 'hearttalk_referral_visit_id';
+const HEARTTALK_REFERRAL_CODE_KEY = 'hearttalk_referral_code';
+function heartTalkInviteBaseUrl(){
+ const url=new URL(window.location.pathname,window.location.origin);
+ url.search='';url.hash='';
+ return url.toString();
 }
+async function shareHeartTalkInvite(){
+ if(!currentUser){notify('Please log in first to get your unique invite link.');openAuth();return;}
+ let code='';
+ try{
+  const {data,error}=await supabaseClient.rpc('hearttalk_get_or_create_referral_code');
+  if(error)throw error;
+  code=String(data?.code||'').toUpperCase();
+ }catch(e){console.warn('HeartTalk referral code:',e);notify('Your invite link is not ready. Please try again after the referral update is installed.');return;}
+ if(!code){notify('Could not create your invite link. Please try again.');return;}
+ const inviteUrl=new URL(heartTalkInviteBaseUrl());
+ inviteUrl.searchParams.set('ref',code);
+ const message='Join me on HeartTalk! Make friends, chat and have fun. Sign up using my invite link. I can earn 20 coins when you join: '+inviteUrl.toString();
+ try{
+  if(window.HeartTalkNative&&typeof window.HeartTalkNative.shareOnWhatsApp==='function'){
+   window.HeartTalkNative.shareOnWhatsApp(message);
+   return;
+  }
+ }catch(e){console.warn('Native WhatsApp share:',e);}
+ window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+}
+function removeHeartTalkInviteBanner(){
+ document.getElementById('heartTalkInviteBanner')?.remove();
+}
+function showHeartTalkInviteBanner(visitId){
+ removeHeartTalkInviteBanner();
+ const wrap=document.createElement('div');
+ wrap.id='heartTalkInviteBanner';
+ wrap.setAttribute('role','region');
+ wrap.setAttribute('aria-label','HeartTalk invite');
+ wrap.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:65;max-width:520px;margin:0 auto;padding:14px;border-radius:18px;background:linear-gradient(135deg,#2b1338,#5b1f58);color:#fff;box-shadow:0 14px 40px #1b092b66;border:1px solid #ffffff2e;font-family:inherit';
+ const safeVisit=String(visitId||'').replace(/[^a-fA-F0-9-]/g,'');
+ wrap.innerHTML='<b style="display:block;font-size:15px;margin-bottom:4px">You have a HeartTalk invite 💗</b><small style="display:block;opacity:.9;line-height:1.45;margin-bottom:10px">Open HeartTalk to apply your invite. If the app is not installed, install the APK, return here, then tap Open HeartTalk. Rewards apply only after a new account completes signup.</small><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="hearttalk://invite?visit='+encodeURIComponent(safeVisit)+'" style="flex:1;min-width:140px;text-align:center;text-decoration:none;background:#fff;color:#4a1750;border-radius:12px;padding:10px 12px;font-weight:800">Open HeartTalk</a><a href="https://github.com/pakavijaya0169-ux/hearttalk-website/actions/workflows/android-apk.yml" target="_blank" rel="noopener" style="flex:1;min-width:140px;text-align:center;text-decoration:none;background:#ffffff1c;color:#fff;border:1px solid #ffffff40;border-radius:12px;padding:10px 12px;font-weight:700">Install APK</a></div><button type="button" onclick="removeHeartTalkInviteBanner()" style="margin-top:8px;width:100%;border:0;background:transparent;color:#ffd8ef;font-weight:700;padding:6px">Continue on website</button>';
+ document.body.appendChild(wrap);
+}
+async function captureHeartTalkReferralVisit(){
+ const params=new URL(window.location.href).searchParams;
+ const directVisit=params.get('referral_visit');
+ if(directVisit&&/^[0-9a-f-]{36}$/i.test(directVisit)){
+  localStorage.setItem(HEARTTALK_REFERRAL_VISIT_KEY,directVisit);
+  const clean=new URL(window.location.href);clean.searchParams.delete('referral_visit');
+  window.history.replaceState({},document.title,clean.pathname+clean.search+clean.hash);
+  showHeartTalkInviteBanner(directVisit);
+  return;
+ }
+ const code=String(params.get('ref')||'').trim().toUpperCase();
+ if(!code)return;
+ const savedCode=localStorage.getItem(HEARTTALK_REFERRAL_CODE_KEY);
+ const savedVisit=localStorage.getItem(HEARTTALK_REFERRAL_VISIT_KEY);
+ if(savedCode===code&&savedVisit&&/^[0-9a-f-]{36}$/i.test(savedVisit)){
+  showHeartTalkInviteBanner(savedVisit);
+  return;
+ }
+ try{
+  const {data,error}=await supabaseClient.rpc('hearttalk_record_referral_visit',{p_code:code});
+  if(error)throw error;
+  const visit=String(data?.visit_id||'');
+  if(!/^[0-9a-f-]{36}$/i.test(visit))throw new Error('Missing referral visit ID');
+  localStorage.setItem(HEARTTALK_REFERRAL_VISIT_KEY,visit);
+  localStorage.setItem(HEARTTALK_REFERRAL_CODE_KEY,code);
+  showHeartTalkInviteBanner(visit);
+ }catch(e){console.warn('HeartTalk referral visit:',e);}
+}
+async function heartTalkClaimPendingReferral(){
+ if(!currentUser)return;
+ const visit=localStorage.getItem(HEARTTALK_REFERRAL_VISIT_KEY);
+ if(!visit||!/^[0-9a-f-]{36}$/i.test(visit))return;
+ try{
+  const {data,error}=await supabaseClient.rpc('hearttalk_claim_referral',{p_visit_id:visit});
+  if(error)throw error;
+  if(data?.status==='credited'||data?.status==='already_processed'){
+   localStorage.removeItem(HEARTTALK_REFERRAL_VISIT_KEY);
+   localStorage.removeItem(HEARTTALK_REFERRAL_CODE_KEY);
+   removeHeartTalkInviteBanner();
+   if(data?.status==='credited')notify('Invite applied. Welcome to HeartTalk!');
+  }
+ }catch(e){
+  const message=String(e?.message||'');
+  console.warn('HeartTalk referral claim:',message);
+  if(/not valid|expired|already used|own referral|only for new|self-referral|not available/i.test(message)){
+   localStorage.removeItem(HEARTTALK_REFERRAL_VISIT_KEY);
+   localStorage.removeItem(HEARTTALK_REFERRAL_CODE_KEY);
+   removeHeartTalkInviteBanner();
+  }
+ }
+}
+captureHeartTalkReferralVisit();
 </script>
+<style id="hearttalk-calls-ui">
+/* HeartTalk Calls refresh: landing, voice, video and incoming call UI */
+#callsView{position:relative;padding:0;border-radius:28px;background:#fff7fb;overflow:hidden;border:1px solid #f4d5e7;box-shadow:0 18px 50px #39102a18}
+#callsView .ht-call-hero{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;padding:clamp(22px,4vw,38px);background:radial-gradient(circle at 12% 8%,#ff5fa833 0,transparent 38%),radial-gradient(circle at 92% 18%,#9c6bff38 0,transparent 40%),linear-gradient(135deg,#2a0d2b,#4a1244 55%,#1a0b2e);color:#fff;overflow:hidden}
+#callsView .ht-call-hero:after{content:"";position:absolute;inset:auto -10% -55% 35%;height:180px;background:radial-gradient(ellipse,#ff64b766,transparent 70%);filter:blur(18px);pointer-events:none}
+#callsView .ht-call-hero-copy{position:relative;z-index:1;min-width:0}
+#callsView .ht-call-kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#ffb8df}
+#callsView .ht-call-hero h2{color:#fff;font-size:clamp(28px,5vw,38px);margin:6px 0;letter-spacing:-.5px;line-height:1.1}
+#callsView .ht-call-hero p{color:#f2cfe6;margin:0;line-height:1.5;max-width:520px}
+#callsView .ht-call-recent{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff45;border-radius:999px;padding:11px 16px;background:#ffffff1c;color:#fff;font-weight:750;box-shadow:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#callsView .ht-call-recent b{font-size:16px;line-height:1}
+#callsView .ht-call-panel{position:relative;padding:clamp(16px,3vw,28px);display:grid;gap:16px}
+#callsView .ht-call-target{display:flex;align-items:center;gap:14px;padding:16px;border-radius:22px;border:1px solid #f0d4e5;background:linear-gradient(145deg,#fff,#fff0f8);box-shadow:0 10px 24px #a82b7912}
+#callsView .ht-call-target-avatar{width:64px;height:64px;flex:0 0 64px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff;background:linear-gradient(140deg,#ff5e9f,#a855f7);box-shadow:0 8px 20px #d92b9238}
+#callsView .ht-call-target:not(.has-target) .ht-call-target-avatar{background:linear-gradient(145deg,#f6e7ef,#eadcf8);color:#b26b9c;box-shadow:none}
+#callsView .ht-call-target-copy{min-width:0;flex:1}
+#callsView .ht-call-target-eyebrow{display:block;font-size:10px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#c45a99}
+#callsView .ht-call-target-copy strong{display:block;margin:3px 0;font-size:clamp(17px,2.6vw,21px);color:#30143c;line-height:1.25;overflow-wrap:anywhere}
+#callsView .call-target-label{margin:0!important;color:#806b88;font-size:12px;line-height:1.45}
+#callsView .ht-call-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#callsView .ht-call-action{display:flex;align-items:center;gap:14px;text-align:left;min-height:104px;padding:clamp(16px,2.6vw,24px);border:0;border-radius:24px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 30px #3a103c24;transition:transform .16s ease,box-shadow .16s ease;font-family:inherit}
+#callsView .ht-call-action:active{transform:scale(.98);box-shadow:0 8px 18px #3a103c24}
+#callsView .ht-call-action-voice{background:radial-gradient(circle at 85% 20%,#ffd0df55,transparent 45%),linear-gradient(135deg,#ff4f8b,#d52b7d 55%,#9e1f68)}
+#callsView .ht-call-action-video{background:radial-gradient(circle at 85% 20%,#9ddcff55,transparent 45%),linear-gradient(135deg,#7c4dff,#4b45d9 55%,#2f2a8f)}
+#callsView .ht-call-action-icon{width:52px;height:52px;flex:0 0 52px;border-radius:18px;display:grid;place-items:center;background:#ffffff2e;border:1px solid #ffffff4d}
+#callsView .ht-call-action-icon svg{width:26px;height:26px;fill:currentColor}
+#callsView .ht-call-action b{display:block;font-size:clamp(16px,2.3vw,20px);line-height:1.2}
+#callsView .ht-call-action small{display:block;margin-top:5px;font-size:12px;line-height:1.35;color:#ffffffd1}
+#callsView .ht-call-quick-links{display:flex;flex-wrap:wrap;gap:10px}
+#callsView .ht-call-link{display:inline-flex;align-items:center;gap:7px;border:1px solid #edadd3;border-radius:999px;padding:10px 15px;background:#fff;color:#bd2385;font-weight:700;font-size:13px;min-height:44px;font-family:inherit}
+#callsView .ht-call-link:active{transform:scale(.98)}
+#callsView .ht-call-status{margin:0!important;padding:12px 14px;border-radius:14px;background:#f6ebfa;color:#6f4a80!important;border:1px solid #ead7f4;font-size:13px;line-height:1.4}
+
+/* Full-screen voice and video call overlays */
+.active-call-overlay{display:none;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-height:100dvh;z-index:90;overflow:hidden;isolation:isolate;color:#fff;padding:calc(18px + env(safe-area-inset-top)) clamp(16px,4vw,28px) calc(22px + env(safe-area-inset-bottom))}
+.active-call-overlay.show{display:flex;flex-direction:column}
+body:has(.active-call-overlay.show),body:has(.incoming-overlay.show){overflow:hidden}
+.active-call-overlay button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+.active-call-top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;position:relative;z-index:2;font-size:12px;color:#ffe2f2}
+.active-call-top button{border:1px solid #ffffff38;background:#ffffff1a;color:#fff;border-radius:999px;padding:10px 15px;min-height:42px;font-weight:650;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.active-call-top button:active{transform:scale(.96)}
+.active-call-audio{background:radial-gradient(circle at 50% 28%,#5b1b51 0,transparent 42%),linear-gradient(160deg,#1a0718,#34102f 48%,#0e0714);align-items:center;justify-content:space-between;text-align:center;gap:18px}
+.call-ambient{position:absolute;border-radius:50%;filter:blur(28px);opacity:.5;pointer-events:none;z-index:0}
+.call-ambient-a{width:min(75vw,420px);aspect-ratio:1;left:-18%;top:-8%;background:#ff4f96}
+.call-ambient-b{width:min(80vw,460px);aspect-ratio:1;right:-24%;bottom:-10%;background:#8b4dff}
+.active-call-audio>.active-call-top,.active-call-audio>.active-call-person,.active-call-audio>.active-audio-controls{position:relative;z-index:1}
+.active-call-audio .active-call-top{color:#ffd7eb}
+.active-call-person{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.call-pulse-stage{position:relative;width:clamp(190px,48vw,280px);aspect-ratio:1;display:grid;place-items:center;margin:0 auto}
+.call-pulse-ring{position:absolute;inset:14%;border-radius:50%;border:1px solid #ff8fc84d;box-shadow:0 0 30px #ff5ca033;animation:htCallPulse 3.2s ease-out infinite;pointer-events:none}
+.call-pulse-ring.ring-two{animation-delay:1.6s}
+@keyframes htCallPulse{0%{transform:scale(.78);opacity:0}25%{opacity:.75}100%{transform:scale(1.22);opacity:0}}
+.active-call-avatar{position:relative;z-index:1;width:clamp(128px,34vw,168px);height:clamp(128px,34vw,168px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(56px,15vw,76px);font-weight:800;line-height:1;background:linear-gradient(140deg,#ff70b4,#9b55ee);border:5px solid #ffffff35;box-shadow:0 0 0 12px #ffffff12,0 18px 50px #0006}
+.active-call-person h2{color:#fff;font-size:clamp(25px,5vw,34px);margin:8px 0 0;line-height:1.15;overflow-wrap:anywhere}
+.active-call-person .call-type-label{margin:0;padding:6px 11px;border-radius:999px;border:1px solid #ffffff2b;background:#ffffff14;color:#ffd7ec;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}
+.active-call-person #audioCallStatus{margin:0;color:#f1d5ea;font-size:14px;max-width:300px;line-height:1.4}
+.active-call-timer{font-variant-numeric:tabular-nums;font-size:15px;letter-spacing:1.2px;color:#ffc8e7;border-radius:999px;padding:5px 12px;background:#ffffff12;border:1px solid #ffffff1f}
+.active-audio-controls{display:flex;justify-content:center;align-items:flex-start;gap:clamp(14px,5vw,26px);flex-wrap:wrap;width:min(100%,420px);margin:0 auto;padding:16px 18px calc(16px + env(safe-area-inset-bottom));border-radius:32px;border:1px solid #ffffff30;background:#ffffff17;box-shadow:0 18px 50px #0006;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.active-audio-controls button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:74px;height:74px;padding:0;border:1px solid #ffffff2e;border-radius:50%;background:#ffffff1c;color:#fff;font-size:24px;line-height:1;transition:transform .15s ease,background .15s ease}
+.active-audio-controls button small,.active-video-controls button small{display:block;font-size:10px;font-weight:650;letter-spacing:.2px;line-height:1;margin:0}
+.active-audio-controls button:active,.active-video-controls button:active{transform:scale(.94)}
+.active-audio-controls .active-hangup,.active-video-controls .active-hangup{background:linear-gradient(145deg,#ff4f76,#d9275d);border:0;box-shadow:0 10px 24px #e3265f55}
+
+.active-call-video{padding:0;background:#050308}
+.active-video-stage{position:relative;flex:1;min-height:0;width:100%;height:100%;overflow:hidden;background:#050308}
+.active-video-stage #remoteCallVideoFull{position:absolute;inset:0;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:0;background:#050308}
+.active-video-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#08030ecc 0,transparent 26%,transparent 64%,#08030ee6 100%)}
+.active-video-stage .active-video-self{position:absolute!important;right:clamp(12px,3vw,22px);top:calc(clamp(76px,13vh,96px) + env(safe-area-inset-top));width:clamp(96px,24vw,180px);height:clamp(132px,26vh,230px)!important;min-height:0!important;object-fit:cover;border:1.5px solid #ffffffc7;border-radius:18px!important;z-index:3;box-shadow:0 12px 34px #000a;background:#160b1d}
+.active-video-top{position:absolute!important;left:0;right:0;top:0;z-index:4;padding:calc(14px + env(safe-area-inset-top)) clamp(14px,3vw,24px) 12px;background:linear-gradient(180deg,#0a0412a8,transparent);align-items:flex-start}
+.active-video-meta{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1;text-align:center}
+#videoCallName{font-weight:800;font-size:clamp(15px,2.8vw,19px);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#videoCallStatus{font-size:11px;color:#f4d7ea;letter-spacing:.3px;line-height:1.3}
+.video-call-timer{font-size:12px;min-width:52px;text-align:right;padding:5px 10px}
+.active-video-controls{position:absolute!important;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:flex;align-items:flex-start;justify-content:center;gap:clamp(12px,4vw,22px);width:min(calc(100% - 28px),420px);margin:0;padding:14px 18px;border-radius:32px;border:1px solid #ffffff33;background:#1c1027b8;box-shadow:0 18px 50px #0008;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.active-video-controls button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:72px;height:72px;padding:0;border:1px solid #ffffff2e;border-radius:50%;background:#ffffff1a;color:#fff;font-size:22px;line-height:1;font-weight:650;transition:transform .15s ease,background .15s ease}
+
+/* Full-screen incoming call overlay */
+.incoming-overlay{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-height:100dvh;z-index:80;display:none;align-items:center;justify-content:center;overflow:hidden;isolation:isolate;padding:calc(22px + env(safe-area-inset-top)) clamp(18px,5vw,28px) calc(26px + env(safe-area-inset-bottom));background:#0f0616;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}
+.incoming-overlay.show{display:flex}
+.incoming-ambient{position:absolute;inset:-18%;z-index:0;background:radial-gradient(circle at 28% 20%,#ff4c9580,transparent 38%),radial-gradient(circle at 80% 82%,#8c4dff7a,transparent 42%),linear-gradient(160deg,#190a22,#360f3b 52%,#100714);filter:blur(22px);transform:scale(1.08)}
+.incoming-overlay.video .incoming-ambient{background:radial-gradient(circle at 28% 20%,#6d5dff80,transparent 38%),radial-gradient(circle at 80% 82%,#33b7ff66,transparent 42%),linear-gradient(160deg,#0d0a24,#23114f 52%,#080714)}
+.incoming-shell{position:relative;z-index:1;width:min(100%,430px);min-height:min(100%,620px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:24px;text-align:center;padding:4px 0}
+.incoming-topline{display:flex;flex-direction:column;align-items:center;gap:10px}
+.incoming-overlay .call-ring{font-size:11px;letter-spacing:1.8px;color:#ffd1e8}
+.incoming-type-badge{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 14px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;border:1px solid #ffffff38;background:#ffffff17;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.incoming-overlay.video .incoming-type-badge{background:#6c4dff40;border-color:#a99aff80}
+.incoming-person{display:flex;flex-direction:column;align-items:center;gap:14px;margin:auto 0}
+.incoming-pulse{position:relative;width:clamp(190px,50vw,260px);aspect-ratio:1;display:grid;place-items:center}
+.incoming-pulse-ring{position:absolute;inset:11%;border-radius:50%;border:1px solid #ff9bd055;box-shadow:0 0 34px #ff4f9b66;animation:htIncomingPulse 2.2s ease-out infinite;pointer-events:none}
+@keyframes htIncomingPulse{0%{transform:scale(.82);opacity:.8}100%{transform:scale(1.18);opacity:0}}
+.incoming-avatar{position:relative;z-index:1;width:clamp(120px,32vw,158px);height:clamp(120px,32vw,158px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(48px,13vw,68px);font-weight:800;line-height:1;color:#fff;background:linear-gradient(140deg,#ff67a8,#a156f0);border:5px solid #ffffff2e;box-shadow:0 0 0 12px #ffffff10,0 18px 50px #0007}
+.incoming-person h2{font-size:clamp(25px,6vw,34px);margin:0;color:#fff;line-height:1.15;overflow-wrap:anywhere}
+.incoming-person p{margin:0;color:#f0d4e8;font-size:14px;line-height:1.4}
+.incoming-overlay .incoming-actions{display:flex;align-items:flex-start;justify-content:center;gap:clamp(42px,18vw,86px);width:100%;margin:0}
+.incoming-overlay .incoming-actions .incoming-action{display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;padding:0;border:0;background:transparent;color:#fff;font-weight:700;font-family:inherit}
+.incoming-action-icon{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:27px;border:1px solid #ffffff35;box-shadow:0 14px 32px #0006;transition:transform .15s ease}
+.incoming-action.decline .incoming-action-icon{background:linear-gradient(145deg,#ff5578,#d9275d)}
+.incoming-action.accept .incoming-action-icon{background:linear-gradient(145deg,#45d88a,#179b67)}
+.incoming-overlay .incoming-action:active .incoming-action-icon{transform:scale(.93)}
+.incoming-overlay .incoming-action small{font-size:12px;letter-spacing:.3px;line-height:1.2}
+
+@media(max-width:560px){
+ #callsView{border-radius:20px}
+ #callsView .ht-call-hero{align-items:flex-start;flex-direction:column;padding:22px 18px}
+ #callsView .ht-call-recent{padding:10px 14px}
+ #callsView .ht-call-actions{grid-template-columns:1fr}
+ #callsView .ht-call-target{padding:14px}
+ #callsView .ht-call-target-avatar{width:56px;height:56px;flex-basis:56px}
+}
+@media(max-height:650px){
+ .active-call-audio{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom));gap:6px}
+ .active-audio-controls{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+ .active-audio-controls button{width:62px;height:62px}
+ .call-pulse-stage{width:clamp(150px,38vw,220px)}
+ .incoming-shell{min-height:0}
+ .incoming-overlay .incoming-actions{gap:clamp(32px,14vw,60px)}
+ .incoming-action-icon{width:64px;height:64px}
+}
+@media(prefers-reduced-motion:reduce){
+ .call-pulse-ring,.incoming-pulse-ring{animation:none;opacity:.4;transform:none}
+ #callsView .ht-call-action,.active-audio-controls button,.active-video-controls button,.incoming-action-icon,.active-call-top button{transition:none}
+}
+</style>
 </body></html>

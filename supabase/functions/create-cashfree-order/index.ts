@@ -31,6 +31,9 @@ Deno.serve(async(req)=>{
     if(!/^[6-9]\d{9}$/.test(phone)) return reply({error:"Enter a valid 10-digit Indian mobile number."},400);
 
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+    const {data:isHost,error:hostError}=await admin.rpc("hearttalk_is_host_account",{p_user_id:auth.user.id});
+    if(hostError){console.error("Host recharge guard lookup failed",hostError);return reply({error:"Could not verify your account type. Please try again later."},500);}
+    if(isHost===true)return reply({error:"Host accounts cannot recharge coins."},403);
     const {data:pkg,error:pkgError}=await admin.from("coin_packages")
       .select("package_code,title,coins,amount_paise")
       .eq("package_code",packageCode).eq("active",true).maybeSingle();
