@@ -7,6 +7,7 @@ on:
       - ".github/workflows/deploy-supabase-migrations.yml"
       - "supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql"
       - "supabase/migrations/202612260002_support_chat_upgrade.sql"
+      - "supabase/migrations/202612290001_product_audit_phase1.sql"
 
 permissions:
   contents: read
@@ -28,7 +29,8 @@ jobs:
           test -n "$SUPABASE_ACCESS_TOKEN"
           for file in \
             supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql \
-            supabase/migrations/202612260002_support_chat_upgrade.sql
+            supabase/migrations/202612260002_support_chat_upgrade.sql \
+            supabase/migrations/202612290001_product_audit_phase1.sql
           do
             echo "Applying $file"
             python3 - "$file" <<'PY' >/tmp/query.json

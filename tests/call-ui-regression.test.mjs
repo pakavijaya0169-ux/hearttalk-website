@@ -101,5 +101,5 @@ test("Calling UI keeps PiP hooks and does not change call, billing or LiveKit ru
 
 test("Service worker cache key includes the calls UI refresh", () => {
   const worker = read("sw.js");
-  assert.match(worker, /const CACHE_NAME = "hearttalk-v15" \+ "-call-ui"/);
+  assert.match(worker, /const CACHE_NAME = "hearttalk-v16" \+ "-product-audit"/);
 });

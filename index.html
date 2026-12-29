@@ -519,7 +519,7 @@ p{color:#77747e}
   <button onclick="showView('games')"><span>🎮</span><b>Games & Fun</b><small>Antakshari, quizzes and more</small><em>Play now →</em></button>
   <button onclick="showView('forums')"><span>🌸</span><b>Community Feed</b><small>Share moments and thoughts</small><em>Open feed →</em></button>
  </div>
- <div class="frnd-qr-shortcut referral-share-card"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="#25D366" role="img" aria-label="WhatsApp"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.143 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><div><b>Share HeartTalk on WhatsApp</b><small>Refer a friend and get 20 coins when they join!</small></div><button onclick="shareHeartTalkInvite()">Share</button></div>
+ <div class="frnd-qr-shortcut referral-share-card"><span aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="#25D366" role="img" aria-label="WhatsApp"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.143 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span><div><b>Share HeartTalk on WhatsApp</b><small id="heartTalkReferralSummary">Refer a friend and get 20 coins when they join!</small></div><button onclick="shareHeartTalkInvite()">Share</button></div>
 </section>
 <section class="view connect-view" id="discoverView">
  <div class="ht-connect-top">
@@ -1538,29 +1538,29 @@ async function saveProfile(){
  if(error){notify(error.message);return}
  notify("Profile saved successfully. 💗");await loadProfile();await loadDiscover();showView("profile");
 }
+let discoverTotalCount=0;
 async function loadDiscover(){
- const grid=document.getElementById("discoverGrid");if(!currentUser){if(grid)grid.innerHTML='<div class="notice">Log in to discover real HeartTalk members.</div>';discoverUsers=[];renderHomeHosts();return}
+ const grid=document.getElementById("discoverGrid");if(!currentUser){if(grid)grid.innerHTML='<div class="notice">Log in to discover real HeartTalk members.</div>';discoverUsers=[];discoverTotalCount=0;renderHomeHosts();return}
  if(grid)grid.innerHTML='<div class="notice">Loading community members...</div>';
- let data=[],error=null,offset=0;
- while(true){
-  const page=await supabaseClient.from("profiles").select("id,display_name,username,age,country,bio,avatar_url,gender,account_status,preferred_language").eq("account_status","active").neq("id",currentUser.id).not("display_name","is",null).order("created_at",{ascending:false}).range(offset,offset+499);
-  if(page.error){error=page.error;break;}
-  const batch=page.data||[];data=data.concat(batch);
-  if(batch.length<500)break;
-  offset+=500;
- }
- if(error){if(grid)grid.innerHTML='<div class="notice">Could not load profiles: '+escapeHtml(error.message)+'</div>';discoverUsers=[];renderHomeHosts();return}
- const [mine,theirs,hostRows,presenceRows]=await Promise.all([
-  supabaseClient.from("blocked_users").select("blocked_user_id").eq("blocker_id",currentUser.id),
-  supabase.from("blocked_users").select("blocker_id").eq("blocked_user_id",currentUser.id),
-  supabaseClient.from("hosts").select("user_id").eq("host_status","active"),
-  supabaseClient.from("hearttalk_presence").select("user_id,last_seen").gte("last_seen",new Date(Date.now()-90000).toISOString())
- ]);
- if(mine.error||theirs.error){if(grid)grid.innerHTML='<div class="notice">Safety tools need setup. Run supabase/safety.sql in Supabase SQL Editor.</div>';discoverUsers=[];renderHomeHosts();return}
- const hidden=new Set([...(mine.data||[]).map(x=>x.blocked_user_id),...(theirs.data||[]).map(x=>x.blocker_id)]);
- const hostIds=new Set(hostRows.error?[]:(hostRows.data||[]).map(x=>x.user_id));
- const preferred=localStorage.getItem("hearttalk_language")||"English";const languageCodes={Telugu:"te",Hindi:"hi",Tamil:"ta",English:"en",Kannada:"kn",Malayalam:"ml"};const preferredCode=languageCodes[preferred]||"en";const onlineIds=new Set(presenceRows.error?[]:(presenceRows.data||[]).map(x=>x.user_id));discoverUsers=(data||[]).filter(x=>x.display_name&&x.age>=18&&!hidden.has(x.id)).map(x=>({...x,is_host:hostIds.has(x.id),is_online:onlineIds.has(x.id)})).sort((a,b)=>{const hostRank=Number(b.is_host)-Number(a.is_host);if(hostRank)return hostRank;const onlineRank=Number(b.is_online)-Number(a.is_online);if(onlineRank)return onlineRank;return heartTalkLanguageRank(b.preferred_language,preferred)-heartTalkLanguageRank(a.preferred_language,preferred);});
- const count=document.getElementById("discoverActiveCount");if(count)count.textContent=discoverUsers.filter(x=>x.is_online).length.toLocaleString("en-IN")+" online · "+discoverUsers.length.toLocaleString("en-IN")+" members";
+ const search=document.getElementById("discoverSearch"),city=document.getElementById("nearbyCityFilter");
+ const rawQuery=(search?.value||"").trim();const rawPlace=(city?.value||"").trim();
+ const languages=["Telugu","Hindi","Tamil","English","Kannada","Malayalam"];
+ const activeChip=document.querySelector('.ht-interest-chip.active');
+ const chipInterest=activeChip?.dataset?.interest||"all";
+ const language=languages.includes(rawQuery)?rawQuery:(languages.includes(rawPlace)?rawPlace:(languages.includes(chipInterest)?chipInterest:null));
+ const excludedInterests=["all","Top","Star Trainers","Trending","Busy Now","Live Video","Telugu","Kannada","Hindi"];
+ const interest=(rawQuery||rawPlace||chipInterest==="all"||excludedInterests.includes(chipInterest))?null:chipInterest;
+ const searchTerm=(rawQuery&&!language)?rawQuery:(rawPlace?rawPlace:(["Hyderabad","Telangana"].includes(chipInterest)?chipInterest:null));
+ const role=discoverRoleFilter==="hosts"?"hosts":discoverRoleFilter==="members"?"members":"all";
+ let data=[],error=null;
+ try{
+  const result=await supabaseClient.rpc("hearttalk_get_discover_feed",{p_limit:60,p_offset:0,p_role:role,p_language:language,p_search:searchTerm,p_interest:interest});
+  if(result.error)throw result.error;data=Array.isArray(result.data)?result.data:[];
+ }catch(e){error=e;}
+ if(error){if(grid)grid.innerHTML='<div class="notice">Could not load members: '+escapeHtml(error.message||String(error))+'</div>';discoverUsers=[];discoverTotalCount=0;renderHomeHosts();return}
+ discoverUsers=data.map(x=>({...x,id:x.user_id}));
+ discoverTotalCount=Number(discoverUsers[0]?.total_count||discoverUsers.length);
+ const count=document.getElementById("discoverActiveCount");if(count)count.textContent=discoverUsers.filter(x=>x.is_online).length.toLocaleString("en-IN")+" online on this page · "+discoverTotalCount.toLocaleString("en-IN")+" matching members";
  renderDiscover();renderHomeHosts();
 }
 let discoverRoleFilter="all";
@@ -1569,7 +1569,7 @@ function setDiscoverRoleFilter(filter){
  document.getElementById("discoverAllTab")?.classList.toggle("active",discoverRoleFilter==="all");
  document.getElementById("discoverHostsTab")?.classList.toggle("active",discoverRoleFilter==="hosts");
  document.getElementById("discoverMembersTab")?.classList.toggle("active",discoverRoleFilter==="members");
- renderDiscover();
+ loadDiscover();
 }
 function heartTalkLanguageRank(profileLanguage,preferredLanguage){const map={Telugu:"te",Hindi:"hi",Tamil:"ta",English:"en",Kannada:"kn",Malayalam:"ml"};const code=map[preferredLanguage]||"en";return String(profileLanguage||"").toLowerCase()===code?1:0;}
 let homeHostUsers=[];
@@ -1605,9 +1605,10 @@ function renderHomeHosts(){
 }
 function renderDiscover(){
  const grid=document.getElementById("discoverGrid"),search=document.getElementById("discoverSearch"),city=document.getElementById("nearbyCityFilter"),q=(search?.value||"").toLowerCase(),place=(city?.value||"").trim().toLowerCase();
- const rows=discoverUsers.filter(u=>{const text=(u.display_name+" "+(u.username||"")+" "+(u.country||"")+" "+(u.bio||"")).toLowerCase();const roleOk=discoverRoleFilter==="all"||(discoverRoleFilter==="hosts"&&u.is_host)||(discoverRoleFilter==="members"&&!u.is_host);return roleOk&&text.includes(q)&&(!place||text.includes(place));});
+ if(!grid)return;
+ const rows=discoverUsers.filter(u=>{const text=((u.display_name||"")+" "+(u.username||"")+" "+(u.country||"")+" "+(u.bio||"")).toLowerCase();const roleOk=discoverRoleFilter==="all"||(discoverRoleFilter==="hosts"&&u.is_host)||(discoverRoleFilter==="members"&&!u.is_host);return roleOk&&text.includes(q)&&(!place||text.includes(place));});
  if(!rows.length){grid.innerHTML='<div class="notice">No members found yet. Invite friends to join HeartTalk!</div>';return}
- grid.innerHTML=rows.map(u=>'<article class="connect-member"><div class="connect-avatar">'+(u.avatar_url?'<img src="'+escapeHtml(u.avatar_url)+'" alt="Profile photo">':(u.gender==="female"?"👩":u.gender==="male"?"👨":u.gender==="other"?"🧑":"💗"))+(u.gender?'<span class="gender-avatar-badge">'+(u.gender==="female"?"♀":u.gender==="male"?"♂":"✦")+'</span>':'')+'</div><h3>'+escapeHtml(u.display_name)+', '+u.age+'</h3><div class="member-meta">🌍 '+escapeHtml(u.country||"HeartTalk member")+(u.is_host?' · <span style="color:#b34b83;font-weight:700">⭐ HOST</span>':'')+(u.is_online?' · <span style="color:#16ad83;font-weight:700">● ONLINE</span>':'')+'</div><p class="member-bio">'+escapeHtml(u.bio||"Here to make new friends.")+'</p><div class="connect-actions"><button class="connect-message" onclick="startChat(\''+u.id+'\')">💬 Message</button><button class="connect-call" onclick="callHeartTalkMember(\''+u.id+'\')">📞 Call</button><button class="secondary" onclick="reportMember(' + "'" + u.id + "'" + ')">Report</button><button class="secondary" onclick="blockMember(' + "'" + u.id + "'" + ')">Block</button></div></article>').join("")
+ grid.innerHTML=rows.map(u=>'<article class="connect-member"><div class="connect-avatar">'+(u.avatar_url?'<img src="'+escapeHtml(u.avatar_url)+'" alt="Profile photo">':(u.gender==="female"?"👩":u.gender==="male"?"👨":u.gender==="other"?"🧑":"💗"))+(u.gender?'<span class="gender-avatar-badge">'+(u.gender==="female"?"♀":u.gender==="male"?"♂":"✦")+'</span>':'')+'</div><h3>'+escapeHtml(u.display_name||"HeartTalk member")+(u.age?', '+u.age:'')+'</h3><div class="member-meta">🌍 '+escapeHtml(u.country||"HeartTalk member")+(u.is_verified_host?' · <span style="color:#16ad83;font-weight:800">✓ VERIFIED HOST</span>':u.is_host?' · <span style="color:#b34b83;font-weight:700">⭐ HOST</span>':'')+(u.is_online?' · <span style="color:#16ad83;font-weight:700">● ONLINE</span>':'')+(u.preferred_language?' · '+escapeHtml(u.preferred_language):'')+'</div><p class="member-bio">'+escapeHtml(u.bio||"Here to make new friends.")+'</p><div class="connect-actions"><button class="connect-message" onclick="startChat(\''+u.id+'\')">💬 Message</button><button class="connect-call" onclick="callHeartTalkMember(\''+u.id+'\')">📞 Call</button><button class="secondary" onclick="reportMember(\''+u.id+'\')">Report</button><button class="secondary" onclick="blockMember(\''+u.id+'\')">Block</button></div></article>').join("");
 }
 
 async function getHeartTalkBlockStatus(userId){
@@ -2363,10 +2364,10 @@ async function enforceHeartTalkOnboarding(){
   return true;
  }catch(e){console.error("Onboarding gate failed",e);notify("Could not verify onboarding. Please refresh and try again.");return false;}
 }
-async function acceptHeartTalkTerms(){if(!currentUser||!document.getElementById("heartTalkTermsCheckbox")?.checked)return;const btn=document.getElementById("heartTalkAcceptTermsBtn");btn.disabled=true;btn.textContent="Saving…";try{const {error}=await supabaseClient.from("profiles").update({terms_accepted_at:new Date().toISOString()}).eq("id",currentUser.id);if(error)throw error;document.getElementById("termsAcceptanceModal")?.classList.remove("show");await enforceHeartTalkOnboarding();}catch(e){console.error("Terms acceptance save failed",e);notify("Terms acceptance could not be saved. Please try again.");}finally{btn.disabled=!document.getElementById("heartTalkTermsCheckbox")?.checked;btn.textContent="Accept & Continue";}}
+async function acceptHeartTalkTerms(){if(!currentUser||!document.getElementById("heartTalkTermsCheckbox")?.checked)return;const btn=document.getElementById("heartTalkAcceptTermsBtn");btn.disabled=true;btn.textContent="Saving…";try{const {error}=await supabaseClient.from("profiles").update({terms_accepted_at:new Date().toISOString()}).eq("id",currentUser.id);if(error)throw error;document.getElementById("termsAcceptanceModal")?.classList.remove("show");await enforceHeartTalkOnboarding();setTimeout(()=>heartTalkInvokeWhenAvailable("claimHeartTalkLoginBonus"),300);}catch(e){console.error("Terms acceptance save failed",e);notify("Terms acceptance could not be saved. Please try again.");}finally{btn.disabled=!document.getElementById("heartTalkTermsCheckbox")?.checked;btn.textContent="Accept & Continue";}}
 document.addEventListener("DOMContentLoaded",()=>{if(!localStorage.getItem("hearttalk_language")&&currentUser)document.getElementById("languageModal")?.classList.add("show")});
 async function chooseHeartTalkLanguage(lang){if(!["Telugu","Hindi","Tamil","English","Kannada","Malayalam"].includes(lang))return;localStorage.setItem("hearttalk_language",lang);const label=document.getElementById("profileLanguageLabel");if(label)label.textContent=lang+" selected";if(currentUser){const {error}=await supabaseClient.from("profiles").update({preferred_language:lang}).eq("id",currentUser.id);if(error){console.error("Language sync failed",error);notify("Language could not be saved to your account. Please try again.");return}document.getElementById("languageModal")?.classList.remove("show");await enforceHeartTalkOnboarding();}else{document.getElementById("languageModal")?.classList.remove("show");}notify("Language saved: "+lang)}
-async function chooseHeartTalkGender(gender){if(!currentUser||!["female","male"].includes(gender))return;const modal=document.getElementById("genderOnboardingModal"),buttons=modal?.querySelectorAll("button");buttons?.forEach(b=>b.disabled=true);try{const {error}=await supabaseClient.from("profiles").upsert({id:currentUser.id,gender},{onConflict:"id"});if(error)throw error;modal?.classList.remove("show");notify("Gender saved.");if(gender==="female"){await promptHostSelfieAfterLogin();}else{window.heartTalkOnboardingComplete=true;showView("home");}}catch(e){console.error("Gender save failed",e);notify("Could not save gender. Please try again.");buttons?.forEach(b=>b.disabled=false);}}
+async function chooseHeartTalkGender(gender){if(!currentUser||!["female","male"].includes(gender))return;const modal=document.getElementById("genderOnboardingModal"),buttons=modal?.querySelectorAll("button");buttons?.forEach(b=>b.disabled=true);try{const {error}=await supabaseClient.from("profiles").upsert({id:currentUser.id,gender},{onConflict:"id"});if(error)throw error;modal?.classList.remove("show");notify("Gender saved.");setTimeout(()=>heartTalkInvokeWhenAvailable("claimHeartTalkLoginBonus"),300);if(gender==="female"){await promptHostSelfieAfterLogin();}else{window.heartTalkOnboardingComplete=true;showView("home");}}catch(e){console.error("Gender save failed",e);notify("Could not save gender. Please try again.");buttons?.forEach(b=>b.disabled=false);}}
 document.addEventListener("DOMContentLoaded",()=>{const label=document.getElementById("profileLanguageLabel");if(label)label.textContent=(localStorage.getItem("hearttalk_language")||"Choose your language")});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service worker",e)))}
@@ -2695,26 +2696,6 @@ function heartTalkQuickCall(type){
  renderCallLandingTarget();
  notify((type==="video"?"Video":"Audio")+" call selected. Choose a member in Connect for another person.");
 }
-const heartTalkOriginalLoadDiscover=loadDiscover;
-loadDiscover=async function(){
- const grid=document.getElementById("discoverGrid");if(!currentUser){grid.innerHTML='<div class="notice">Please log in to discover HeartTalk members.</div>';return}
- grid.innerHTML='<div class="notice">Loading members…</div>';
- const {data,error}=await supabaseClient.from("profiles").select("id,display_name,username,age,country,bio,avatar_url,account_status").eq("account_status","active").neq("id",currentUser.id).not("display_name","is",null).order("created_at",{ascending:false}).limit(100);
- if(error){grid.innerHTML='<div class="notice">Could not load profiles: '+escapeHtml(error.message)+'</div>';return}
- const [mine,theirs]=await Promise.all([supabaseClient.from("blocked_users").select("blocked_user_id").eq("blocker_id",currentUser.id),supabaseClient.from("blocked_users").select("blocker_id").eq("blocked_user_id",currentUser.id)]);
- if(mine.error||theirs.error){grid.innerHTML='<div class="notice">Safety database setup is required. Please check the safety SQL setup.</div>';return}
- const hidden=new Set([...(mine.data||[]).map(x=>x.blocked_user_id),...(theirs.data||[]).map(x=>x.blocker_id)]);
- discoverUsers=(data||[]).filter(x=>x.display_name&&x.age>=18&&!hidden.has(x.id));renderDiscover();
-};
-renderDiscover=function(){
- const grid=document.getElementById("discoverGrid"),search=document.getElementById("discoverSearch"),city=document.getElementById("nearbyCityFilter"),q=(search?.value||"").trim().toLowerCase(),place=(city?.value||"").trim().toLowerCase();
- const rows=discoverUsers.filter(u=>{const text=(u.display_name+" "+(u.country||"")+" "+(u.bio||"")).toLowerCase();return text.includes(q)&&(!place||text.includes(place));});
- if(!rows.length){grid.innerHTML='<div class="notice">No members match this filter yet. Try another city or language.</div>';return}
- grid.innerHTML=rows.map(u=>{
-  const avatar=u.avatar_url?'<img src="'+escapeHtml(u.avatar_url)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">':"💗";
-  return '<article class="connect-member"><div class="connect-avatar">'+avatar+'</div><h3>'+escapeHtml(u.display_name)+(u.age?', '+u.age:'')+'</h3><div class="member-meta">📍 '+escapeHtml(u.country||"HeartTalk member")+'</div><p class="member-bio">'+escapeHtml(u.bio||"Here to make new friends.")+'</p><div class="connect-actions"><button class="connect-message" onclick="startChat(\''+u.id+'\')">💬 Chat</button><button class="connect-call" onclick="callHeartTalkMember(\''+u.id+'\')">📞 Audio / Video</button></div></article>';
- }).join("");
-};
 </script>
 
 
@@ -3225,16 +3206,12 @@ function selectConnectInterest(interest,button){
  htSelectedInterest=interest;
  document.querySelectorAll(".ht-interest-chip").forEach(b=>b.classList.toggle("active",b===button));
  const search=document.getElementById("discoverSearch"),city=document.getElementById("nearbyCityFilter");
- if(city)city.value="";
- if(search)search.value=(interest==="all"||interest==="Top"||interest==="Star Trainers"||interest==="Trending"||interest==="Busy Now"||interest==="Live Video")?"":interest;
+ if(city)city.value="";if(search)search.value="";
  if(interest==="Antakshari"){showView("games");startHeartGame("antakshari");return;}
  if(interest==="Ludo"||interest==="Carrom"){notify(interest+" room is coming soon. Member discovery remains available.");return;}
  if(interest==="Live Video"){showView("live");return;}
- if(interest==="all"||interest==="Top"||interest==="Star Trainers"||interest==="Trending"||interest==="Busy Now"){
-  if(search)search.value="";
-  if(interest!=="all")notify(interest+" category selected. Verified live-status and trainer ranking filters will be enabled when those profile fields are available.");
- }
- renderDiscover();
+ if(["Top","Star Trainers","Trending","Busy Now"].includes(interest)){notify(interest+" category selected. Member discovery remains available.");}
+ loadDiscover();
 }
 
 /* HeartTalk Store catalogue rendering */
@@ -3479,6 +3456,17 @@ function heartTalkInviteBaseUrl(){
  url.search='';url.hash='';
  return url.toString();
 }
+async function refreshHeartTalkReferralSummary(){
+ if(!currentUser)return;
+ try{
+  const {data,error}=await supabaseClient.rpc('hearttalk_get_my_referral_summary');
+  if(error||!data)return;
+  const el=document.getElementById('heartTalkReferralSummary');
+  if(!el)return;
+  const joined=Number(data.credited_count||0),reward=Number(data.reward_total||0);
+  el.textContent=joined?('Invites joined: '+joined+' · Reward coins: '+reward):'Refer a friend and get 20 coins when they join!';
+ }catch(e){console.warn('HeartTalk referral summary:',e);}
+}
 async function shareHeartTalkInvite(){
  if(!currentUser){notify('Please log in first to get your unique invite link.');openAuth();return;}
  let code='';
@@ -3488,6 +3476,7 @@ async function shareHeartTalkInvite(){
   code=String(data?.code||'').toUpperCase();
  }catch(e){console.warn('HeartTalk referral code:',e);notify('Your invite link is not ready. Please try again after the referral update is installed.');return;}
  if(!code){notify('Could not create your invite link. Please try again.');return;}
+ refreshHeartTalkReferralSummary();
  const inviteUrl=new URL(heartTalkInviteBaseUrl());
  inviteUrl.searchParams.set('ref',code);
  const message='Join me on HeartTalk! Make friends, chat and have fun. Sign up using my invite link. I can earn 20 coins when you join: '+inviteUrl.toString();
@@ -3552,7 +3541,7 @@ async function heartTalkClaimPendingReferral(){
    localStorage.removeItem(HEARTTALK_REFERRAL_VISIT_KEY);
    localStorage.removeItem(HEARTTALK_REFERRAL_CODE_KEY);
    removeHeartTalkInviteBanner();
-   if(data?.status==='credited')notify('Invite applied. Welcome to HeartTalk!');
+   if(data?.status==='credited'){notify('Invite applied. Welcome to HeartTalk!');refreshHeartTalkReferralSummary();}
   }
  }catch(e){
   const message=String(e?.message||'');
@@ -3565,6 +3554,7 @@ async function heartTalkClaimPendingReferral(){
  }
 }
 captureHeartTalkReferralVisit();
+setTimeout(refreshHeartTalkReferralSummary,2500);
 </script>
 <style id="hearttalk-calls-ui">
 /* HeartTalk Calls refresh: landing, voice, video and incoming call UI */
