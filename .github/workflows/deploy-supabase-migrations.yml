@@ -8,6 +8,7 @@ on:
       - "supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql"
       - "supabase/migrations/202612260002_support_chat_upgrade.sql"
       - "supabase/migrations/202612290001_product_audit_phase1.sql"
+      - "supabase/migrations/202612290002_notifications_and_rate_limits.sql"
 
 permissions:
   contents: read
@@ -30,7 +31,8 @@ jobs:
           for file in \
             supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql \
             supabase/migrations/202612260002_support_chat_upgrade.sql \
-            supabase/migrations/202612290001_product_audit_phase1.sql
+            supabase/migrations/202612290001_product_audit_phase1.sql \
+            supabase/migrations/202612290002_notifications_and_rate_limits.sql
           do
             echo "Applying $file"
             python3 - "$file" <<'PY' >/tmp/query.json

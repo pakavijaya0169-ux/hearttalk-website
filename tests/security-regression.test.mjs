@@ -25,7 +25,7 @@ test("Service worker notification clicks stay on the HeartTalk origin and path",
   const worker = read("sw.js");
   assert.match(worker, /requested\.origin === self\.location\.origin/);
   assert.match(worker, /requested\.pathname\.startsWith\("\/hearttalk-website\/"\)/);
-  assert.match(worker, /const CACHE_NAME = "hearttalk-v16"/);
+  assert.match(worker, /const CACHE_NAME = "hearttalk-v17"/);
 });
 
 test("Non-deploying workflows keep read-only token permissions", () => {

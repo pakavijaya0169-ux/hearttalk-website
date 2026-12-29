@@ -1,4 +1,4 @@
-const CACHE_NAME = "hearttalk-v16" + "-product-audit";
+const CACHE_NAME = "hearttalk-v17" + "-notifications";
 const FILES_TO_CACHE = [
   "/hearttalk-website/",
   "/hearttalk-website/manifest.json",

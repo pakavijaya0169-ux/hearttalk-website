@@ -33,10 +33,10 @@ Deno.serve(async(req)=>{
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
     const {data:isHost,error:hostError}=await admin.rpc("hearttalk_is_host_account",{p_user_id:auth.user.id});
     if(hostError){
-      const guardMissing=hostError.code==="PGRST202"||/hearttalk_is_host_account|schema cache|does not exist/i.test(String(hostError.message||""));
-      if(!guardMissing){console.error("Host recharge guard lookup failed",hostError);return reply({error:"Could not verify your account type. Please try again later."},500);}
-      console.warn("Host recharge guard RPC is not applied yet; continuing with the legacy recharge flow.");
-    } else if(isHost===true){
+      console.error("Host recharge guard lookup failed",hostError);
+      return reply({error:"Could not verify your account type. Please try again later."},500);
+    }
+    if(isHost===true){
       return reply({error:"Host accounts cannot recharge coins."},403);
     }
     const {data:pkg,error:pkgError}=await admin.from("coin_packages")
