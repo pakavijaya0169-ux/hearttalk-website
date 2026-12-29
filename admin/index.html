@@ -283,7 +283,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
 </section>
 <section id="liveOpsTab" class="hidden"><div class="card"><div class="section-head"><div><h2>🎛️ Live Operations Control</h2><div class="muted small">Monitor active calls, chats and live rooms. Admin termination is audited.</div></div><button class="btn" onclick="loadLiveOperations()">↻ Refresh</button></div><div class="grid"><article class="card"><div class="muted small">Active calls</div><div class="metric" id="liveOpsCalls">—</div></article><article class="card"><div class="muted small">Active chats</div><div class="metric" id="liveOpsChats">—</div></article><article class="card"><div class="muted small">Live rooms</div><div class="metric" id="liveOpsRooms">—</div></article><article class="card"><div class="muted small">Live members</div><div class="metric" id="liveOpsMembers">—</div></article></div><h3>📞 Active calls</h3><div id="liveOpsCallList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">💬 Active chat billing sessions</h3><div id="liveOpsChatList" class="empty">Refresh to load.</div><h3 style="margin-top:22px">🔴 Live rooms</h3><div id="liveOpsRoomList" class="empty">Refresh to load.</div><div class="notice small" style="margin-top:14px">Ending a call or room changes server status and is recorded. Provider-side LiveKit teardown may need separate verification.</div></div></section><section id="usersTab" class="card hidden"><div class="section-head"><div><h2>👤 User Master Registry</h2><div class="muted small">Search by name, username, User ID, email or phone using admin-only database access</div></div><span class="muted small" id="userCount">—</span></div><div class="toolbar"><input class="control search" id="userSearch" placeholder="Name / username / User ID / email / phone" onkeydown="if(event.key==='Enter')loadUsers()"><select class="control" id="statusFilter"><option value="all">All users</option><option value="active">Active</option><option value="blocked">Blocked</option></select><input class="control" id="userRegionFilter" placeholder="Country / State" style="width:155px"><input class="control" id="userDateFrom" type="date" title="Registered from"><input class="control" id="userDateTo" type="date" title="Registered until"><button class="btn" onclick="loadUsers()">Search</button><button class="btn" onclick="resetUserFilters()">Reset</button></div><div class="notice small">Truecaller ID and hardware IMEI/MAC are not collected by the current app. We will not scrape those identifiers. Device blocking uses app-generated hashed device tokens.</div><div id="usersList"><div class="empty">Users will appear here.</div></div></section>
 <section id="manualRechargeTab" class="card hidden"><div class="section-head"><div><h2>💳 Manual UPI Coin Recharge</h2><div class="muted small">Check the UTR in your bank / UPI app before approving. Approval credits the selected coins to the user's wallet.</div></div><button class="btn" onclick="loadManualUpiRecharges()">↻ Refresh requests</button></div><div class="notice">Never approve from the screenshot or UTR alone. Confirm the exact amount and successful credit in your own bank statement. Each UTR can be used only once.</div><div class="toolbar"><select class="control" id="manualRechargeFilter" onchange="loadManualUpiRecharges()"><option value="pending">Pending</option><option value="all">All requests</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><span id="manualRechargeCount" class="muted small">Loading…</span></div><div id="manualRechargeList" class="empty">Loading recharge requests…</div></section>
-<section id="hostApprovalsTab" class="card hidden"><div class="section-head"><div><h2>🎥 Host Approval Queue</h2><div class="muted small">Review female host applications and submitted live selfie videos. Only admins can access this queue.</div></div><button class="btn" onclick="loadHostApprovals()">↻ Refresh</button></div><div id="hostApprovalsStatus" class="muted">Loading…</div><div id="hostApprovalsList"></div><div style="border-top:1px solid var(--line);margin-top:22px;padding-top:18px"><div class="section-head"><div><h2>👩 Female User Selfie Verification</h2><div class="muted small">Review mandatory 3-second selfies from all adult female users. Approval activates Host access; pending users retain normal User access.</div></div><button class="btn" onclick="loadFemaleUserVerificationQueue()">↻ Refresh</button></div><div id="femaleUserVerificationStatus" class="muted">Loading…</div><div id="femaleUserVerificationList"></div></div></section>
+<section id="hostApprovalsTab" class="card hidden"><div class="section-head"><div><h2>🎥 Host Approval Queue</h2><div class="muted small">Review female host applications and submitted live selfie videos. Only admins can access this queue.</div></div><button class="btn" onclick="loadHostApprovals()">↻ Refresh</button></div><div id="hostApprovalsStatus" class="muted">Loading…</div><div id="hostApprovalsList"></div><div style="border-top:1px solid var(--line);margin-top:22px;padding-top:18px"><div class="section-head"><div><h2>🪪 First-Withdrawal KYC Queue</h2><div class="muted small">Review Aadhaar or PAN documents submitted by approved Hosts at their first withdrawal. A verified document is reused for later withdrawals.</div></div><button class="btn" onclick="loadHostWithdrawalKycQueue()">↻ Refresh</button></div><div id="hostKycQueueStatus" class="muted">Loading…</div><div id="hostKycQueueList"></div></div></section>
 <section id="profilesTab" class="card hidden"><div class="section-head"><div><h2>🖼️ Profile Moderation Queue</h2><div class="muted small">Review new or edited avatars, usernames and bios before they are visible to other users</div></div><button class="btn" onclick="loadProfileQueue()">↻ Refresh queue</button></div><div id="profileQueueList"><div class="empty">Loading profile review queue…</div></div></section>
 <section id="securityTab" class="hidden">
  <div class="card"><div class="section-head"><div><h2>🔐 Device & IP Hash Blacklist</h2><div class="muted small">Store hashed app device tokens or IP identifiers. Never enter Aadhaar, IMEI or MAC addresses.</div></div><button class="btn" onclick="loadIdentityBlacklist()">↻ Refresh</button></div>
@@ -363,6 +363,20 @@ button:focus-visible,a:focus-visible{outline:2px solid #8b7cff;outline-offset:3p
  <div class="card">
   <div class="section-head"><div><h2>📊 Platform Analytics</h2><div class="muted small">Aggregate activity from your HeartTalk database</div></div><div class="toolbar"><select class="control" id="analyticsPeriod" onchange="loadAnalytics()"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button class="btn" onclick="loadAnalytics()">↻ Refresh analytics</button></div></div>
   <div id="analyticsError" class="hidden notice"></div>
+  <div class="card" style="margin-bottom:16px"><div class="section-head"><div><h2>👩 Host Onboarding Funnel</h2><div class="muted small">Actual database records · distinct users · no sample numbers</div></div><button class="btn" onclick="loadAnalytics()">↻ Refresh funnel</button></div><div class="grid">
+   <article class="card"><div class="muted small">Total Female Users logged in</div><div class="metric" id="fTotalFemale">—</div></article>
+   <article class="card"><div class="muted small">Female Users not applied as Host</div><div class="metric" id="fFemaleNotApplied">—</div></article>
+   <article class="card"><div class="muted small">Female Users verification incomplete</div><div class="metric" id="fFemaleIncomplete">—</div></article>
+   <article class="card"><div class="muted small">Host applications submitted</div><div class="metric" id="fApplications">—</div></article>
+   <article class="card"><div class="muted small">Pending applications</div><div class="metric" id="fPendingApps">—</div></article>
+   <article class="card"><div class="muted small">Approved Hosts</div><div class="metric" id="fApprovedHosts">—</div></article>
+   <article class="card"><div class="muted small">Rejected applications</div><div class="metric" id="fRejectedApps">—</div></article>
+   <article class="card"><div class="muted small">First-withdrawal KYC not started</div><div class="metric" id="fKycNotStarted">—</div></article>
+   <article class="card"><div class="muted small">Withdrawal KYC pending</div><div class="metric" id="fKycPending">—</div></article>
+   <article class="card"><div class="muted small">Withdrawal KYC verified</div><div class="metric" id="fKycVerified">—</div></article>
+   <article class="card"><div class="muted small">Withdrawal KYC rejected</div><div class="metric" id="fKycRejected">—</div></article>
+   <article class="card"><div class="muted small">Hosts eligible for withdrawal</div><div class="metric" id="fEligible">—</div></article>
+  </div></div>
   <div class="grid">
    <article class="card"><div class="muted small">Total profiles</div><div class="metric" id="aUsers">—</div><div class="muted small" id="aNewUsers">—</div></article>
    <article class="card"><div class="muted small">Messages</div><div class="metric" id="aMessages">—</div><div class="muted small" id="aNewMessages">—</div></article>
@@ -638,7 +652,7 @@ async function reviewFemaleUserVerification(userId,decision){
 }
 async function loadHostApprovals(){
  if(!sessionUser||!await verifyAdmin(sessionUser)){await logout();return}
- await loadFemaleUserVerificationQueue();
+ await loadHostWithdrawalKycQueue();
  return await loadHostApprovalsLegacy();
 }
 async function loadHostApprovalsLegacy(){
@@ -667,6 +681,33 @@ async function reviewHostApplication(docId,appId,decision){
   const result=await db.rpc("admin_review_host_application",{p_application_id:appId,p_decision:decision,p_review_note:note});if(result.error)throw result.error;
   toast(decision==="approved"?"Host verified and activated.":"Host application rejected.");await loadHostApprovals();
  }catch(e){toast(e.message||"Host review failed.");}
+}
+async function loadHostWithdrawalKycQueue(){
+ const status=$("hostKycQueueStatus"),list=$("hostKycQueueList");if(!status||!list)return;
+ status.textContent="Loading withdrawal KYC queue…";list.innerHTML="";
+ const result=await db.rpc("admin_list_host_withdrawal_kyc_queue");
+ if(result.error){status.textContent="Could not load withdrawal KYC queue: "+result.error.message;return;}
+ const rows=Array.isArray(result.data)?result.data:[];
+ status.textContent=rows.length+" pending withdrawal KYC document(s).";
+ if(!rows.length){list.innerHTML='<div class="empty">No pending withdrawal KYC documents.</div>';return;}
+ for(const row of rows){
+  const card=document.createElement("article");card.className="user-row";card.style.display="block";
+  const title=document.createElement("div");title.className="user-name";title.textContent=(row.display_name||row.username||"Host")+" · "+String(row.document_type||"").toUpperCase();card.appendChild(title);
+  const info=document.createElement("p");info.className="user-meta";info.textContent=(row.masked_reference?"Ref: "+row.masked_reference+" · ":"")+"Submitted "+new Date(row.submitted_at).toLocaleString()+" · "+row.user_id;card.appendChild(info);
+  const path=await db.rpc("admin_get_host_kyc_path",{p_document_id:row.document_id});
+  if(!path.error&&path.data){const signed=await db.storage.from("host-verification").createSignedUrl(path.data,300);if(!signed.error&&signed.data?.signedUrl){const link=document.createElement("a");link.href=signed.data.signedUrl;link.target="_blank";link.rel="noopener";link.className="btn";link.textContent="Open private document (5 min link)";card.appendChild(link);}}
+  const actions=document.createElement("div");actions.className="toolbar";
+  const approve=document.createElement("button");approve.className="btn primary";approve.textContent="Approve KYC";approve.onclick=()=>reviewWithdrawalKyc(row.document_id,"approved");actions.appendChild(approve);
+  const reject=document.createElement("button");reject.className="btn danger";reject.textContent="Reject KYC";reject.onclick=()=>reviewWithdrawalKyc(row.document_id,"rejected");actions.appendChild(reject);
+  card.appendChild(actions);list.appendChild(card);
+ }
+}
+async function reviewWithdrawalKyc(docId,decision){
+ const note=prompt("Optional review note (do not enter full document numbers):",decision==="approved"?"Withdrawal KYC verified.":"Please submit a clearer document.");if(note===null)return;
+ const result=await db.rpc("admin_review_host_kyc_document",{p_document_id:docId,p_decision:decision,p_review_note:note});
+ if(result.error){toast(result.error.message||"KYC review failed.");return;}
+ toast(decision==="approved"?"Withdrawal KYC approved. Verified KYC is reused for later withdrawals.":"Withdrawal KYC rejected. Host can submit a new document.");
+ await loadHostWithdrawalKycQueue();
 }
 async function loadUsers(){
  const args={search_term:$("userSearch").value.trim()||null,status_filter:$("statusFilter").value,country_filter:$("userRegionFilter").value.trim()||null,date_from:$("userDateFrom").value?new Date($("userDateFrom").value+"T00:00:00").toISOString():null,date_to:$("userDateTo").value?new Date(new Date($("userDateTo").value+"T00:00:00").getTime()+86400000).toISOString():null,result_limit:500};
@@ -1224,6 +1265,12 @@ async function loadAnalytics(){
  const {data,error}=await db.rpc("admin_get_analytics",{days_back:days});
  if(error){errorBox.textContent="Analytics setup required. Run supabase/admin_analytics.sql in Supabase SQL Editor. "+error.message;errorBox.classList.remove("hidden");return}
  const n=v=>Number(v||0).toLocaleString();
+ try{
+  const funnel=await db.rpc("admin_get_onboarding_funnel");
+  if(!funnel.error&&funnel.data){const f=funnel.data,put=(id,v)=>{const el=$(id);if(el)el.textContent=n(v)};
+   put("fTotalFemale",f.total_female_logged_in);put("fFemaleNotApplied",f.female_not_applied);put("fFemaleIncomplete",f.female_verification_incomplete);put("fApplications",f.applications_submitted);put("fPendingApps",f.pending_applications);put("fApprovedHosts",f.approved_hosts);put("fRejectedApps",f.rejected_applications);put("fKycNotStarted",f.kyc_not_started);put("fKycPending",f.kyc_pending);put("fKycVerified",f.kyc_verified);put("fKycRejected",f.kyc_rejected);put("fEligible",f.hosts_eligible_withdrawal);
+  } else if(funnel.error){errorBox.textContent="Host onboarding funnel requires migration 202612290003_host_onboarding_flow.sql. "+funnel.error.message;errorBox.classList.remove("hidden");}
+ }catch(e){console.warn("Onboarding funnel:",e)}
  $("aUsers").textContent=n(data.users_total);$("aNewUsers").textContent="+"+n(data.users_new_period)+" in selected period";
  $("aMessages").textContent=n(data.messages_total);$("aNewMessages").textContent=n(data.messages_period)+" in selected period";
  $("aCalls").textContent=n(data.calls_total);$("aNewCalls").textContent=n(data.calls_period)+" in selected period";

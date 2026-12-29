@@ -3,12 +3,16 @@ name: Apply HeartTalk Supabase Migrations
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - ".github/workflows/deploy-supabase-migrations.yml"
       - "supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql"
       - "supabase/migrations/202612260002_support_chat_upgrade.sql"
       - "supabase/migrations/202612290001_product_audit_phase1.sql"
       - "supabase/migrations/202612290002_notifications_and_rate_limits.sql"
+      - "supabase/migrations/202612290003_host_onboarding_flow.sql"
+      - "supabase/functions/send-host-opportunity-email/**"
 
 permissions:
   contents: read
@@ -32,7 +36,8 @@ jobs:
             supabase/migrations/202612260001_host_recharge_guard_and_referrals.sql \
             supabase/migrations/202612260002_support_chat_upgrade.sql \
             supabase/migrations/202612290001_product_audit_phase1.sql \
-            supabase/migrations/202612290002_notifications_and_rate_limits.sql
+            supabase/migrations/202612290002_notifications_and_rate_limits.sql \
+            supabase/migrations/202612290003_host_onboarding_flow.sql
           do
             echo "Applying $file"
             python3 - "$file" <<'PY' >/tmp/query.json
@@ -47,3 +52,10 @@ jobs:
               --data-binary @/tmp/query.json >/tmp/response.json
             cat /tmp/response.json
           done
+
+      - name: Deploy host opportunity email function
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes supabase@2.58.5 functions deploy send-host-opportunity-email \
+            --project-ref "$SUPABASE_PROJECT_REF" --yes
