@@ -482,7 +482,7 @@ p{color:#77747e}
   <button class="frnd-trophy" onclick="showView('games')" aria-label="Trophy and games">🏆</button>
   <button class="frnd-menu" onclick="showView('profile')" aria-label="Open menu">☰</button><button class="frnd-menu" onclick="showView('store')" aria-label="Open HeartTalk Store">🛍️</button>
  </div>
- <div id="homeOfferBanners" class="ht-offer-banner"></div><div class="frnd-welcome"><span class="section-kicker">WELCOME TO HEARTTALK</span><h1>Feel the love. <span>Find your people.</span></h1><p>Talk, laugh, play and make new connections every day.</p></div>
+ <div id="homeOfferBanners" class="ht-offer-banner"></div><div id="hostApplyCard" class="panel" style="display:none;margin:12px 0"></div><div class="frnd-welcome"><span class="section-kicker">WELCOME TO HEARTTALK</span><h1>Feel the love. <span>Find your people.</span></h1><p>Talk, laugh, play and make new connections every day.</p></div>
  <button class="frnd-reward-card" onclick="showView('wallet')">
   <span class="reward-eyebrow">✨ DAILY COINS & REWARDS</span>
   <span class="reward-main"><span class="reward-coin">🪙</span><span><b><span id="homeRewardBalance">0</span> coins</b><small>Your HeartTalk wallet balance</small></span><span class="reward-arrow">›</span></span>
@@ -768,6 +768,7 @@ p{color:#77747e}
   <div class="panel"><small class="muted">📞 Coins earned from Calls</small><b id="hostCallEarnedCoins" style="display:block;font-size:22px;color:#7950c8">0</b><small id="hostCallEarnedCount" class="muted">0 calls completed</small></div>
  </div>
  <p id="hostPayoutStatus" class="muted">Loading withdrawal eligibility…</p>
+ <div id="hostWithdrawalKycBox" class="notice" style="display:none;margin:10px 0"></div>
  <div class="notice" style="margin:10px 0">Manual UPI QR payouts only. Enter your own UPI ID and account name. After Admin approves, HeartTalk creates a request-specific QR for the exact amount. Use Share / Download QR to share it only with HeartTalk Support/Admin. HeartTalk closes the request after Admin records one successful UTR and will not mark it paid again. Important: a saved standard UPI QR may still be scanned again in an external UPI app; Support must transfer only once and verify the successful bank entry.</div>
  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
   <label>Amount (₹)<input id="hostPayoutAmount" type="number" min="500" step="1" placeholder="Minimum ₹500"></label>
@@ -2385,8 +2386,8 @@ async function claimHeartTalkLoginBonus(){
   if(typeof loadWallet==="function")await loadWallet();
  }catch(e){console.error("HeartTalk login bonus claim failed:",e);notify("Login bonus could not be added yet. Please try again later.");}
 }
-let heartTalkPresenceTimer=null;async function heartTalkPresenceHeartbeat(){if(!currentUser)return;try{await supabaseClient.from("hearttalk_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString()},{onConflict:"user_id"});}catch(e){console.warn("Presence heartbeat:",e);}}function startHeartTalkPresence(){if(heartTalkPresenceTimer)clearInterval(heartTalkPresenceTimer);heartTalkPresenceHeartbeat();heartTalkPresenceTimer=setInterval(heartTalkPresenceHeartbeat,45000);}function stopHeartTalkPresence(){if(heartTalkPresenceTimer){clearInterval(heartTalkPresenceTimer);heartTalkPresenceTimer=null;}}window.addEventListener("beforeunload",stopHeartTalkPresence);supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;heartTalkHostAccountCache=null;updateHeartTalkAuthButton(currentUser);if(currentUser){startHeartTalkWalletRealtime();startHeartTalkNotificationsRealtime();setTimeout(syncHeartTalkNativePushToken,600);startHeartTalkPresence();loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));}if(_event==='SIGNED_IN'){authRequiredAtStartup=false;document.body.classList.remove("auth-required");document.getElementById("authModal")?.classList.remove("show");const googleButton=document.getElementById("googleLoginBtn");if(googleButton){googleButton.disabled=false;googleButton.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);setTimeout(()=>heartTalkInvokeWhenAvailable("enforceHeartTalkOnboarding"),1500);}else{stopHeartTalkPresence();stopHeartTalkNotificationsRealtime();}if(currentUser){if(_event==='SIGNED_IN')setTimeout(claimHeartTalkLoginBonus,500);if(document.getElementById("storeView")?.classList.contains("active"))loadHeartTalkStore();startIncomingCallPolling();setTimeout(processCashfreeReturn,700);setTimeout(syncHeartTalkPushAfterLogin,700)}else{document.getElementById("heartTalkPushPrompt")?.remove();if(incomingCallPollTimer)clearInterval(incomingCallPollTimer);incomingCallPollTimer=null;window.pendingIncomingCallId=null;stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show","voice","video");cleanupCall(true)}});
-supabaseClient.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;updateHeartTalkAuthButton(currentUser);if(data.session){startHeartTalkPresence();authRequiredAtStartup=false;setTimeout(()=>heartTalkInvokeWhenAvailable("promptHostSelfieAfterLogin"),1200);document.body.classList.remove("auth-required");startIncomingCallPolling();document.getElementById("authTop").textContent="Log out";document.getElementById("authTop").onclick=logout;loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));await loadProfile();await loadDiscover();await enforceHeartTalkOnboarding();await processCashfreeReturn();setTimeout(syncHeartTalkPushAfterLogin,900)}else{authRequiredAtStartup=true;document.body.classList.add("auth-required");document.getElementById("authModal").classList.add("show");setAuthMethod("phone");const close=document.getElementById("authCloseBtn");if(close)close.style.display="none";}});
+let heartTalkPresenceTimer=null;async function heartTalkPresenceHeartbeat(){if(!currentUser)return;try{await supabaseClient.from("hearttalk_presence").upsert({user_id:currentUser.id,last_seen:new Date().toISOString()},{onConflict:"user_id"});}catch(e){console.warn("Presence heartbeat:",e);}}function startHeartTalkPresence(){if(heartTalkPresenceTimer)clearInterval(heartTalkPresenceTimer);heartTalkPresenceHeartbeat();heartTalkPresenceTimer=setInterval(heartTalkPresenceHeartbeat,45000);}function stopHeartTalkPresence(){if(heartTalkPresenceTimer){clearInterval(heartTalkPresenceTimer);heartTalkPresenceTimer=null;}}window.addEventListener("beforeunload",stopHeartTalkPresence);supabaseClient.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;heartTalkHostAccountCache=null;updateHeartTalkAuthButton(currentUser);if(currentUser){startHeartTalkWalletRealtime();startHeartTalkNotificationsRealtime();setTimeout(syncHeartTalkNativePushToken,600);startHeartTalkPresence();loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));}if(_event==='SIGNED_IN'){authRequiredAtStartup=false;document.body.classList.remove("auth-required");document.getElementById("authModal")?.classList.remove("show");const googleButton=document.getElementById("googleLoginBtn");if(googleButton){googleButton.disabled=false;googleButton.innerHTML='<span style="font-weight:800;font-size:17px">G</span> Continue with Google';}setTimeout(()=>heartTalkInvokeWhenAvailable("refreshHostApplyEntry"),1200);setTimeout(()=>heartTalkInvokeWhenAvailable("enforceHeartTalkOnboarding"),1500);}else{stopHeartTalkPresence();stopHeartTalkNotificationsRealtime();}if(currentUser){if(_event==='SIGNED_IN')setTimeout(claimHeartTalkLoginBonus,500);if(document.getElementById("storeView")?.classList.contains("active"))loadHeartTalkStore();startIncomingCallPolling();setTimeout(processCashfreeReturn,700);setTimeout(syncHeartTalkPushAfterLogin,700)}else{document.getElementById("heartTalkPushPrompt")?.remove();if(incomingCallPollTimer)clearInterval(incomingCallPollTimer);incomingCallPollTimer=null;window.pendingIncomingCallId=null;stopRingtone();document.getElementById("incomingCallPanel").classList.remove("show","voice","video");cleanupCall(true)}});
+supabaseClient.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;updateHeartTalkAuthButton(currentUser);if(data.session){startHeartTalkPresence();authRequiredAtStartup=false;setTimeout(()=>heartTalkInvokeWhenAvailable("refreshHostApplyEntry"),1200);document.body.classList.remove("auth-required");startIncomingCallPolling();document.getElementById("authTop").textContent="Log out";document.getElementById("authTop").onclick=logout;loadHomeHosts().catch(e=>console.error("Home hosts loader:",e));await loadProfile();await loadDiscover();await enforceHeartTalkOnboarding();await processCashfreeReturn();setTimeout(syncHeartTalkPushAfterLogin,900)}else{authRequiredAtStartup=true;document.body.classList.add("auth-required");document.getElementById("authModal").classList.add("show");setAuthMethod("phone");const close=document.getElementById("authCloseBtn");if(close)close.style.display="none";}});
 </script>
 <script>
 window.heartTalkOnboardingComplete=false;
@@ -2407,28 +2408,18 @@ async function enforceHeartTalkOnboarding(){
   if(!["female","male"].includes(String(data.gender||"").toLowerCase())){
    document.getElementById("genderOnboardingModal")?.classList.add("show");return false;
   }
-  if(String(data.gender).toLowerCase()==="female"){
-   if(Number(data.age)<18){notify("HeartTalk accounts must be 18 or older.");return false;}
-   ensureHostSelfiePrompt();
-   const {data:verification,error:verificationError}=await supabaseClient.from("female_user_verifications").select("status").eq("user_id",currentUser.id).maybeSingle();
-   if(verificationError)throw verificationError;
-   if(!["pending","approved"].includes(String(verification?.status||"").toLowerCase())){
-    const panel=document.getElementById("hostVerificationApplyPanel");
-    const status=document.getElementById("hostVerificationStatus");
-    if(status)status.textContent=verification?.status==="rejected"?"Previous selfie was rejected. Please submit a new 3-second video.":"Please give consent and record your 3-second live selfie.";
-    if(panel)panel.style.display="flex";
-    return false;
-   }
-  }
+  if(String(data.gender||"").toLowerCase()==="female" && Number(data.age)<18){notify("HeartTalk accounts must be 18 or older.");return false;}
   window.heartTalkOnboardingComplete=true;
   window.heartTalkClaimPendingReferral?.();
+  if(typeof refreshHostApplyEntry==="function")await refreshHostApplyEntry();
+  if(String(data.gender||"").toLowerCase()==="female" && typeof notifyHostOpportunityOnce==="function")setTimeout(notifyHostOpportunityOnce,400);
   return true;
  }catch(e){console.error("Onboarding gate failed",e);notify("Could not verify onboarding. Please refresh and try again.");return false;}
 }
 async function acceptHeartTalkTerms(){if(!currentUser||!document.getElementById("heartTalkTermsCheckbox")?.checked)return;const btn=document.getElementById("heartTalkAcceptTermsBtn");btn.disabled=true;btn.textContent="Saving…";try{const {error}=await supabaseClient.from("profiles").update({terms_accepted_at:new Date().toISOString()}).eq("id",currentUser.id);if(error)throw error;document.getElementById("termsAcceptanceModal")?.classList.remove("show");await enforceHeartTalkOnboarding();setTimeout(()=>heartTalkInvokeWhenAvailable("claimHeartTalkLoginBonus"),300);}catch(e){console.error("Terms acceptance save failed",e);notify("Terms acceptance could not be saved. Please try again.");}finally{btn.disabled=!document.getElementById("heartTalkTermsCheckbox")?.checked;btn.textContent="Accept & Continue";}}
 document.addEventListener("DOMContentLoaded",()=>{if(!localStorage.getItem("hearttalk_language")&&currentUser)document.getElementById("languageModal")?.classList.add("show")});
 async function chooseHeartTalkLanguage(lang){if(!["Telugu","Hindi","Tamil","English","Kannada","Malayalam"].includes(lang))return;localStorage.setItem("hearttalk_language",lang);const label=document.getElementById("profileLanguageLabel");if(label)label.textContent=lang+" selected";if(currentUser){const {error}=await supabaseClient.from("profiles").update({preferred_language:lang}).eq("id",currentUser.id);if(error){console.error("Language sync failed",error);notify("Language could not be saved to your account. Please try again.");return}document.getElementById("languageModal")?.classList.remove("show");await enforceHeartTalkOnboarding();}else{document.getElementById("languageModal")?.classList.remove("show");}notify("Language saved: "+lang)}
-async function chooseHeartTalkGender(gender){if(!currentUser||!["female","male"].includes(gender))return;const modal=document.getElementById("genderOnboardingModal"),buttons=modal?.querySelectorAll("button");buttons?.forEach(b=>b.disabled=true);try{const {error}=await supabaseClient.from("profiles").upsert({id:currentUser.id,gender},{onConflict:"id"});if(error)throw error;modal?.classList.remove("show");notify("Gender saved.");setTimeout(()=>heartTalkInvokeWhenAvailable("claimHeartTalkLoginBonus"),300);if(gender==="female"){await promptHostSelfieAfterLogin();}else{window.heartTalkOnboardingComplete=true;showView("home");}}catch(e){console.error("Gender save failed",e);notify("Could not save gender. Please try again.");buttons?.forEach(b=>b.disabled=false);}}
+async function chooseHeartTalkGender(gender){if(!currentUser||!["female","male"].includes(gender))return;const modal=document.getElementById("genderOnboardingModal"),buttons=modal?.querySelectorAll("button");buttons?.forEach(b=>b.disabled=true);try{const {error}=await supabaseClient.from("profiles").upsert({id:currentUser.id,gender},{onConflict:"id"});if(error)throw error;modal?.classList.remove("show");notify("Gender saved.");setTimeout(()=>heartTalkInvokeWhenAvailable("claimHeartTalkLoginBonus"),300);await enforceHeartTalkOnboarding();showView("home");}catch(e){console.error("Gender save failed",e);notify("Could not save gender. Please try again.");buttons?.forEach(b=>b.disabled=false);}}
 document.addEventListener("DOMContentLoaded",()=>{const label=document.getElementById("profileLanguageLabel");if(label)label.textContent=(localStorage.getItem("hearttalk_language")||"Choose your language")});
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("Service worker",e)))}
@@ -2443,12 +2434,151 @@ async function addForumComment(id){const input=document.getElementById("comment-
 async function createForumGroup(){const name=document.getElementById("newGroupName").value.trim(),description=document.getElementById("newGroupDescription").value.trim();if(name.length<3){notify("Group name must be at least 3 characters.");return}const r=await supabaseClient.from("forum_groups").insert({name,description,created_by:currentUser.id}).select("id").single();if(r.error){notify(r.error.message);return}const m=await supabaseClient.from("forum_group_members").insert({group_id:r.data.id,user_id:currentUser.id,role:"owner"});if(m.error){notify(m.error.message);return}notify("Group created");await loadForumGroups()}
 async function loadForumGroups(){const box=document.getElementById("forumGroupsList");if(!box)return;if(!currentUser){box.innerHTML='<div class="notice">Log in to view groups.</div>';return}const r=await supabaseClient.from("forum_groups").select("id,name,description,forum_group_members(user_id)").order("created_at",{ascending:false});if(r.error){box.innerHTML='<div class="notice">'+escapeHtml(r.error.message)+'</div>';return}if(!r.data?.length){box.innerHTML='<div class="notice">No groups yet. Create one!</div>';return}box.innerHTML=r.data.map(g=>{const joined=(g.forum_group_members||[]).some(m=>m.user_id===currentUser.id);return '<article class="member-card"><div class="avatar">👥</div><h3>'+escapeHtml(g.name)+'</h3><p>'+escapeHtml(g.description||"HeartTalk group")+'</p><span class="pill">'+g.forum_group_members.length+' members</span><p><button class="primary" '+(joined?'disabled':'')+' onclick="joinForumGroup(&quot;'+g.id+'&quot;)">'+(joined?'Joined ✓':'Join group')+'</button></p></article>'}).join("")}
 async function joinForumGroup(id){const r=await supabaseClient.from("forum_group_members").insert({group_id:id,user_id:currentUser.id,role:"member"});if(r.error){notify(r.code==="23505"?"Already joined":r.error.message);return}notify("You joined the group");await loadForumGroups()}
+/* Host onboarding: Female Users keep normal User access. The 3-second selfie starts only after Apply as Host. */
+const HEARTTALK_LANG_CODES={Telugu:"te",Hindi:"hi",Tamil:"ta",English:"en",Kannada:"kn",Malayalam:"ml"};
+let heartTalkOnboardingStatus=null;
+function heartTalkHideApplyCard(){const c=document.getElementById("hostApplyCard");if(c){c.style.display="none";c.innerHTML="";}}
+async function fetchHeartTalkOnboardingStatus(){
+ if(!currentUser)return null;
+ try{const r=await supabaseClient.rpc("hearttalk_get_host_onboarding_status");if(!r.error&&r.data){heartTalkOnboardingStatus=r.data;return r.data;}}catch(e){console.warn("Host onboarding status RPC:",e)}
+ const [p,a,d,h]=await Promise.all([
+  supabaseClient.from("profiles").select("gender,age,account_status").eq("id",currentUser.id).maybeSingle(),
+  supabaseClient.from("host_applications").select("id,status,review_note").eq("user_id",currentUser.id).maybeSingle(),
+  supabaseClient.from("host_kyc_documents").select("id,status").eq("user_id",currentUser.id).eq("document_type","video_selfie").order("submitted_at",{ascending:false}).limit(1),
+  supabaseClient.from("hosts").select("host_status").eq("user_id",currentUser.id).maybeSingle()
+ ]);
+ const doc=(d.data||[])[0]||null,gender=String(p.data?.gender||"").toLowerCase(),age=Number(p.data?.age||0),app=a.data||null,hostStatus=h.data?.host_status||null,selfieStatus=doc?.status||"not_submitted";
+ const obj={gender,age,account_status:p.data?.account_status,eligible_female:gender==="female"&&age>=18&&p.data?.account_status==="active",application:app,selfie:doc?{status:selfieStatus,id:doc.id}:null,host_status:hostStatus,kyc_status:heartTalkOnboardingStatus?.kyc_status||"not_started",is_active_host:hostStatus==="active"&&app?.status==="approved"&&selfieStatus==="approved"};
+ heartTalkOnboardingStatus=obj;return obj;
+}
+async function refreshHostApplyEntry(){
+ const card=document.getElementById("hostApplyCard");if(!card)return null;
+ const s=await fetchHeartTalkOnboardingStatus();
+ if(!s||!s.eligible_female||s.is_active_host){heartTalkHideApplyCard();return s;}
+ const app=s.application,selfie=s.selfie?.status||"not_submitted";
+ let html="";
+ if(!app||app.status==="rejected"){
+  html='<div class="section-kicker">HOST OPPORTUNITY</div><h3 style="margin:6px 0">💗 Apply as Host & Earn</h3><p class="muted" style="margin:0 0 12px">'+(app&&app.status==="rejected"?"Your previous application was rejected. "+escapeHtml(app.review_note||"")+" You can apply again.":"HeartTalk works normally for you as a User. Apply only if you want to earn as a Host. You will record one 3-second live selfie. You can ignore this.")+'</p><button type="button" class="primary" onclick="openHostApplyPanel()">Apply as Host</button>';
+ } else if(app.status==="pending"||app.status==="under_review"){
+  if(selfie==="pending")html='<div class="section-kicker">HOST APPLICATION</div><h3 style="margin:6px 0">⏳ Pending Admin approval</h3><p class="muted" style="margin:0">Your application and selfie are submitted. Host earning starts only after Admin approval. You can keep using HeartTalk as a normal User.</p>';
+  else if(selfie==="approved")html='<div class="section-kicker">HOST APPLICATION</div><h3 style="margin:6px 0">⏳ Pending Admin approval</h3><p class="muted" style="margin:0">Your selfie is approved. Host earning starts after Admin approves your application.</p>';
+  else html='<div class="section-kicker">HOST APPLICATION</div><h3 style="margin:6px 0">📷 Complete your 3-second selfie</h3><p class="muted" style="margin:0 0 12px">Your application is saved. Record one 3-second live selfie to finish your application.</p><button type="button" class="primary" onclick="openHostApplyPanel()">Record 3-second selfie</button>';
+ } else if(app.status==="approved"){
+  html='<div class="section-kicker">HOST APPLICATION</div><h3 style="margin:6px 0">✅ Application approved</h3><p class="muted" style="margin:0">Host privileges are activating. Refresh if Host earnings are not visible yet.</p>';
+ }
+ card.innerHTML=html;card.style.display=html?"block":"none";return s;
+}
+async function notifyHostOpportunityOnce(){
+ if(!currentUser)return;
+ try{
+  const r=await supabaseClient.rpc("hearttalk_notify_host_opportunity");
+  if(r.error)throw r.error;
+  if(r.data?.notified===true){
+   notify("💗 You can apply as Host & Earn from Home anytime. You can ignore this and keep using HeartTalk as a normal User.");
+   if(typeof loadHeartTalkNotifications==="function")loadHeartTalkNotifications();
+   try{await supabaseClient.functions.invoke("send-host-opportunity-email",{body:{}});}catch(e){console.warn("Host opportunity email:",e)}
+  }
+ }catch(e){console.warn("Host opportunity notify:",e)}
+}
+function renderHostWithdrawalKycNotice(status,showForm){
+ const box=document.getElementById("hostWithdrawalKycBox");if(!box)return;
+ box.style.display="block";
+ const labels={verified:"✓ Withdrawal KYC verified. Later withdrawals reuse this verification.",pending:"⏳ Withdrawal KYC is pending Admin verification. Withdrawal becomes available after approval.",rejected:"❌ Your withdrawal KYC was rejected. Please submit a new document.",not_started:"KYC is needed only at your first withdrawal. Submit Aadhaar or PAN to continue."};
+ let html='<b>Withdrawal KYC</b><div class="muted" style="margin:4px 0 8px">'+(labels[status]||labels.not_started)+'</div>';
+ if(showForm&&status!=="verified"&&status!=="pending"){
+  html+='<div class="toolbar"><select id="hostKycDocType" class="control" style="max-width:150px"><option value="aadhaar">Aadhaar</option><option value="pan">PAN</option></select><input id="hostKycFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"><button type="button" class="primary" id="hostKycSubmitBtn" onclick="submitHostWithdrawalKyc()">Submit KYC</button></div><div class="muted" style="font-size:11px">Upload one clear photo or PDF. Files stay private. Never type full Aadhaar or PAN numbers.</div>';
+ }
+ box.innerHTML=html;
+}
+async function updateHostWithdrawalKycNotice(showForm){
+ const box=document.getElementById("hostWithdrawalKycBox");if(!box)return;
+ const s=await fetchHeartTalkOnboardingStatus();
+ if(!s?.is_active_host){box.style.display="none";return;}
+ renderHostWithdrawalKycNotice(s?.kyc_status||"not_started",showForm===true);
+}
+async function submitHostWithdrawalKyc(){
+ if(!currentUser){openAuth();return}
+ const s=await fetchHeartTalkOnboardingStatus();
+ if(!s?.eligible_female||!s?.is_active_host){notify("Withdrawal KYC is available only to approved female Hosts.");return}
+ const type=document.getElementById("hostKycDocType")?.value||"aadhaar",file=document.getElementById("hostKycFile")?.files?.[0],btn=document.getElementById("hostKycSubmitBtn");
+ if(!["aadhaar","pan"].includes(type)){notify("Choose Aadhaar or PAN.");return}
+ if(!file){notify("Choose a KYC document file.");return}
+ if(!["image/jpeg","image/png","image/webp","application/pdf"].includes(file.type)){notify("Use JPG, PNG, WEBP or PDF.");return}
+ if(file.size>5*1024*1024){notify("KYC file must be smaller than 5 MB.");return}
+ if(btn)btn.disabled=true;
+ try{
+  const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","application/pdf":"pdf"}[file.type];
+  const path=currentUser.id+"/kyc/"+crypto.randomUUID()+"."+ext;
+  const up=await supabaseClient.storage.from("host-verification").upload(path,file,{contentType:file.type,upsert:false});
+  if(up.error)throw up.error;
+  const r=await supabaseClient.rpc("hearttalk_submit_host_kyc",{p_document_type:type,p_storage_object_path:path,p_masked_reference:null});
+  if(r.error){await supabaseClient.storage.from("host-verification").remove([path]);throw r.error;}
+  if(r.data?.already_verified||r.data?.status==="approved")notify("KYC is already verified. You can request your withdrawal now.");
+  else notify("KYC submitted. Admin verification is pending. Submit the withdrawal request after approval.");
+  const fresh=await fetchHeartTalkOnboardingStatus();
+  renderHostWithdrawalKycNotice(fresh?.kyc_status||"pending",false);
+  const input=document.getElementById("hostKycFile");if(input)input.value="";
+ }catch(e){notify(e.message||"KYC submission failed.");}
+ finally{if(btn)btn.disabled=false;}
+}
+async function startHostApplicationAndSelfie(){
+ if(!currentUser){openAuth();return}
+ const consent=document.getElementById("hostVerificationConsent"),btn=document.getElementById("hostSelfieRecordBtn"),status=document.getElementById("hostSelfieProgress"),video=document.getElementById("hostSelfiePreview");
+ if(!consent?.checked){notify("Please provide consent before camera recording.");return}
+ if(btn)btn.disabled=true;
+ try{
+  const profile=await supabaseClient.from("profiles").select("gender,age,account_status").eq("id",currentUser.id).single();
+  if(profile.error)throw profile.error;
+  if(String(profile.data.gender||"").toLowerCase()!=="female"||Number(profile.data.age)<18||profile.data.account_status!=="active")throw new Error("Apply as Host is available only to active adult female accounts.");
+  const s=await fetchHeartTalkOnboardingStatus();
+  if(s?.is_active_host){if(status)status.textContent="✓ Your Host account is active.";return}
+  const app=s?.application;
+  if(!app||app.status==="rejected"){
+   if(status)status.textContent="Creating your Host application…";
+   const lang=HEARTTALK_LANG_CODES[localStorage.getItem("hearttalk_language")]||"en";
+   const r=await supabaseClient.rpc("submit_host_application",{p_preferred_language:lang,p_intro:"Host application with 3-second live selfie verification."});
+   if(r.error)throw r.error;
+  } else if(!["pending","under_review"].includes(app.status)){
+   throw new Error("This application cannot be submitted in its current state.");
+  }
+  if(["pending","approved"].includes(s?.selfie?.status||"")){if(status)status.textContent="✓ Selfie already submitted. Admin review pending.";await refreshHostApplyEntry();return}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Open HeartTalk in Chrome to record a live selfie.");
+  if(status)status.textContent="Starting camera…";
+  hostSelfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  video.srcObject=hostSelfieStream;video.style.display="block";await video.play();
+  const mime=["video/webm;codecs=vp8","video/webm","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x))||"";
+  const rec=new MediaRecorder(hostSelfieStream,mime?{mimeType:mime}:undefined),chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  if(status)status.textContent="Recording 3-second live selfie. Look at the camera and gently turn your face left, then right.";
+  const blob=await new Promise((resolve,reject)=>{rec.onerror=()=>reject(new Error("Camera recording failed."));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||"video/webm"}));rec.start();setTimeout(()=>{if(rec.state!=="inactive")rec.stop()},3000)});
+  hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null;video.srcObject=null;video.style.display="none";
+  if(blob.size<5000||blob.size>10*1024*1024)throw new Error("Video is empty or over 10 MB. Please record again.");
+  if(status)status.textContent="Uploading private video…";
+  const ext=blob.type.includes("mp4")?"mp4":"webm",path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+  const up=await supabaseClient.storage.from("host-verification").upload(path,blob,{contentType:blob.type,upsert:false});
+  if(up.error)throw up.error;
+  const submit=await supabaseClient.rpc("hearttalk_submit_host_selfie",{p_storage_object_path:path});
+  if(submit.error){await supabaseClient.storage.from("host-verification").remove([path]);throw submit.error;}
+  if(status)status.textContent="✓ Application submitted. Admin approval is pending. You can keep using HeartTalk as a normal User.";
+  notify("Host application submitted. Host earning starts only after Admin approval.");
+  closeHostSelfiePrompt();
+  window.heartTalkOnboardingComplete=true;
+  await refreshHostApplyEntry();
+  if(typeof loadHeartTalkNotifications==="function")loadHeartTalkNotifications();
+  showView("home");
+ }catch(e){
+  if(hostSelfieStream){hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null}
+  if(video){video.srcObject=null;video.style.display="none";}
+  if(status)status.textContent=e.message||"Submission failed.";
+  notify(e.message||"Host application failed.");
+ }finally{if(btn)btn.disabled=false;}
+}
 let hostSelfieStream=null;
 function ensureHostSelfiePrompt(){
  if(document.getElementById("hostVerificationApplyPanel"))return;
  const panel=document.createElement("div");panel.id="hostVerificationApplyPanel";
  panel.style.cssText="display:none;position:fixed;inset:0;z-index:9999;background:#000b;align-items:center;justify-content:center;padding:16px";
- panel.innerHTML='<div style="background:#30183f;border:1px solid #71356e;border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;color:#fff"><h2 style="margin-top:0">Female account verification</h2><p>For account safety, every adult female account must submit a live 3-second selfie video. Your normal User access is available as soon as the video is submitted. Host access is enabled only after Admin approval.</p><p id="hostVerificationStatus">Preparing secure verification…</p><label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input id="hostVerificationConsent" type="checkbox" onchange="document.getElementById(&quot;hostSelfieRecordBtn&quot;).disabled=!this.checked"><span>I consent to recording and securely submitting this 3-second video selfie for account verification.</span></label><button id="hostSelfieRecordBtn" class="primary" onclick="startHeartTalkHostVerification()" style="width:100%;margin-top:10px" disabled>Record 3-second selfie</button><video id="hostSelfiePreview" playsinline muted style="display:none;width:100%;margin-top:12px;border-radius:12px"></video><p id="hostSelfieProgress"></p></div>';
+ panel.innerHTML='<div style="background:#30183f;border:1px solid #71356e;border-radius:18px;padding:20px;max-width:440px;width:100%;max-height:90vh;overflow:auto;color:#fff"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Apply as Host &amp; Earn</h2><button type="button" onclick="closeHostSelfiePrompt()" aria-label="Close" style="background:transparent;border:0;color:#fff;font-size:24px">×</button></div><p>Your normal User access works immediately. If you want to earn as a Host, submit one application with one 3-second live selfie. Host earning starts only after Admin approval.</p><p class="muted" style="font-size:12px">Withdrawal KYC is not needed now. KYC is asked only when you request your first withdrawal as an approved Host.</p><p id="hostVerificationStatus">Preparing Host application…</p><label id="hostVerificationConsentRow" style="display:flex;gap:8px;align-items:flex-start;margin:12px 0"><input id="hostVerificationConsent" type="checkbox" onchange="document.getElementById(&quot;hostSelfieRecordBtn&quot;).disabled=!this.checked"><span>I consent to recording and securely submitting this 3-second video selfie for Host verification.</span></label><button id="hostSelfieRecordBtn" class="primary" onclick="startHostApplicationAndSelfie()" style="width:100%;margin-top:10px" disabled>Record 3-second selfie &amp; apply</button><video id="hostSelfiePreview" playsinline muted style="display:none;width:100%;margin-top:12px;border-radius:12px"></video><p id="hostSelfieProgress"></p></div>';
  document.body.appendChild(panel);
 }
 function closeHostSelfiePrompt(){
@@ -2457,88 +2587,46 @@ function closeHostSelfiePrompt(){
  const video=document.getElementById("hostSelfiePreview");if(video){video.pause?.();video.srcObject=null;video.style.display="none";}
 }
 async function promptHostSelfieAfterLogin(){
- ensureHostSelfiePrompt();const panel=document.getElementById("hostVerificationApplyPanel");if(!currentUser||!panel)return;
- panel.style.display="none";
- const {data,error}=await supabaseClient.from("profiles").select("gender,age").eq("id",currentUser.id).maybeSingle();
- if(error||!data||String(data.gender||"").toLowerCase()!=="female")return;
- if(Number(data.age)<18){notify("Female account verification is available for adults aged 18 and above.");return;}
- const {data:verification,error:verificationError}=await supabaseClient.from("female_user_verifications").select("status,review_note").eq("user_id",currentUser.id).maybeSingle();
- const status=document.getElementById("hostVerificationStatus");
- if(verificationError){if(status)status.textContent="Verification setup is not available yet. Please try again later.";notify("Female verification setup is pending. Please contact support.");return;}
- if(verification?.status==="approved"){if(status)status.textContent="✓ Selfie approved. Host access is enabled.";await enforceHeartTalkOnboarding();return;}
- if(verification?.status==="pending"){if(status)status.textContent="✓ Selfie submitted. Normal User access is active. Host access is waiting for Admin approval.";await enforceHeartTalkOnboarding();return;}
- if(status)status.textContent=verification?.status==="rejected"?"Previous selfie was rejected. "+(verification.review_note||"Please submit a new 3-second video."):"Please give consent and record your 3-second live selfie.";
- panel.style.display="flex";
+ // Kept as a safe entry point for older callers. It never opens the camera on login.
+ await refreshHostApplyEntry();
 }
 async function loadHostVerificationStatus(){
- const box=document.getElementById("hostVerificationStatus"),record=document.getElementById("hostSelfieRecordBtn"),apply=document.getElementById("hostVerificationApplyBtn");if(!box)return;
- if(!currentUser){box.textContent="Please log in to apply as a Host.";if(record)record.disabled=true;return}
- const panel=document.getElementById("hostVerificationApplyPanel");
- const {data:eligibility,error:eligibilityError}=await supabaseClient.from("profiles").select("gender,age").eq("id",currentUser.id).maybeSingle();
- if(eligibilityError||!eligibility){box.textContent="Could not verify host eligibility. Please refresh and try again.";if(record)record.disabled=true;return}
- if(String(eligibility.gender||"").toLowerCase()!=="female"||Number(eligibility.age)<18){if(panel)panel.style.display="none";return}
- const [a,d,h]=await Promise.all([supabaseClient.from("host_applications").select("id,status,review_note").eq("user_id",currentUser.id).maybeSingle(),supabaseClient.from("host_kyc_documents").select("id,status").eq("user_id",currentUser.id).eq("document_type","video_selfie").order("submitted_at",{ascending:false}).limit(1),supabaseClient.from("hosts").select("host_status").eq("user_id",currentUser.id).maybeSingle()]);
- if(a.error){box.textContent="Setup pending. Run supabase/host_live_selfie_verification.sql in Supabase SQL Editor.";if(record)record.disabled=true;return}
- const doc=d.data&&d.data[0];if(h.data&&h.data.host_status==="active"&&a.data&&a.data.status==="approved"&&doc&&doc.status==="approved"){box.textContent="✓ Host verified and active.";if(apply)apply.style.display="none";if(record)record.disabled=true;if(panel)panel.style.display="none";return}
- if(a.data&&(a.data.status==="pending"||a.data.status==="under_review")){box.textContent=doc&&doc.status==="pending"?"Application and selfie submitted. Admin review pending.":"Application received. Record your 3-second live selfie.";if(apply)apply.style.display="none";if(record)record.disabled=!!doc&&doc.status==="pending";return}
- if(a.data&&a.data.status==="rejected"){box.textContent="Application rejected. "+(a.data.review_note||"Contact support.");if(apply)apply.disabled=true;if(record)record.disabled=true;return}
- box.textContent="Female account detected. Give consent and continue to the live selfie camera.";if(apply)apply.style.display="none";if(record){record.style.display="";record.disabled=!document.getElementById("hostVerificationConsent")?.checked;}
+ await refreshHostApplyEntry();
+ const s=heartTalkOnboardingStatus,box=document.getElementById("hostVerificationStatus");
+ if(!box||!s)return;
+ if(!s.eligible_female){box.textContent="";return;}
+ const app=s.application,selfie=s.selfie?.status||"not_submitted";
+ box.textContent=s.is_active_host?"✓ Host verified and active.":app?("Application status: "+app.status+" · selfie: "+selfie):"Give consent and start the 3-second selfie to apply as Host.";
 }
 async function applyForHeartTalkHost(){
- if(!currentUser){openAuth();return}if(!document.getElementById("hostVerificationConsent").checked){notify("Please accept the selfie verification consent.");return}
- const b=document.getElementById("hostVerificationApplyBtn");b.disabled=true;
- try{const r=await supabaseClient.rpc("submit_host_application",{p_preferred_language:localStorage.getItem("hearttalk_language")==="Telugu"?"te":"en",p_intro:"Host application with 3-second live selfie verification."});if(r.error)throw r.error;notify("Application created. Record your 3-second live selfie now.");await loadHostVerificationStatus();document.getElementById("hostSelfieRecordBtn").disabled=false}catch(e){notify(e.message||"Could not submit Host application.")}finally{b.disabled=false}
+ return openHostApplyPanel();
+}
+async function openHostApplyPanel(){
+ ensureHostSelfiePrompt();
+ const panel=document.getElementById("hostVerificationApplyPanel");if(!panel)return;
+ const s=await fetchHeartTalkOnboardingStatus();
+ if(!s||!s.eligible_female){notify("Apply as Host is available only to active adult female Users.");return;}
+ panel.style.display="flex";
+ const status=document.getElementById("hostVerificationStatus"),record=document.getElementById("hostSelfieRecordBtn"),consent=document.getElementById("hostVerificationConsent"),consentRow=document.getElementById("hostVerificationConsentRow"),progress=document.getElementById("hostSelfieProgress");
+ const app=s.application,selfie=s.selfie?.status||"not_submitted";
+ let msg="",canRecord=false;
+ if(s.is_active_host){msg="✓ Your Host account is active.";}
+ else if(!app){msg="Tap the button to start. HeartTalk will create your application and record one 3-second live selfie.";canRecord=true;}
+ else if(app.status==="rejected"&&selfie!=="pending"){msg="Your previous application was rejected. You can apply again with a new 3-second selfie.";canRecord=true;}
+ else if(["pending","under_review"].includes(app.status)&&["pending","approved"].includes(selfie)){msg="✓ Application and selfie submitted. Admin review is pending.";}
+ else if(selfie==="rejected"){msg="Your selfie was rejected. Please record a new clear 3-second selfie.";canRecord=true;}
+ else {msg="Your application is saved. Record one 3-second live selfie to complete it.";canRecord=true;}
+ if(status)status.textContent=msg;
+ if(progress)progress.textContent="";
+ if(consent)consent.checked=false;
+ if(record){record.style.display=canRecord?"":"none";record.disabled=true;}
+ if(consentRow)consentRow.style.display=canRecord?"flex":"none";
 }
 async function startHeartTalkHostVerification(){
- if(!currentUser){openAuth();return}
- const consent=document.getElementById("hostVerificationConsent"),btn=document.getElementById("hostSelfieRecordBtn"),status=document.getElementById("hostSelfieProgress"),video=document.getElementById("hostSelfiePreview");
- if(!consent?.checked){notify("Please provide consent before camera recording.");return}
- btn.disabled=true;
- try{
-  const profile=await supabaseClient.from("profiles").select("gender,age,account_status").eq("id",currentUser.id).single();
-  if(profile.error)throw profile.error;
-  if(String(profile.data.gender||"").toLowerCase()!=="female"||Number(profile.data.age)<18||profile.data.account_status!=="active")throw new Error("Verification is available only to active adult female accounts.");
-  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Open HeartTalk in Chrome to record a live selfie.");
-  hostSelfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
-  video.srcObject=hostSelfieStream;video.style.display="block";await video.play();
-  const mime=["video/webm;codecs=vp8","video/webm","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x))||"";
-  const recorder=new MediaRecorder(hostSelfieStream,mime?{mimeType:mime}:undefined),chunks=[];
-  recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  status.textContent="Recording: look at the camera and gently turn your face left, then right.";
-  const blob=await new Promise((resolve,reject)=>{recorder.onerror=()=>reject(new Error("Camera recording failed."));recorder.onstop=()=>resolve(new Blob(chunks,{type:recorder.mimeType||"video/webm"}));recorder.start();setTimeout(()=>{if(recorder.state!=="inactive")recorder.stop()},3000)});
-  hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null;video.srcObject=null;video.style.display="none";
-  if(blob.size<5000||blob.size>10*1024*1024)throw new Error("Video is empty or over 10 MB. Please record again.");
-  status.textContent="Uploading private video…";
-  const ext=blob.type.includes("mp4")?"mp4":"webm",path=currentUser.id+"/female-user-selfie/"+crypto.randomUUID()+"."+ext;
-  const upload=await supabaseClient.storage.from("host-verification").upload(path,blob,{contentType:blob.type,upsert:false});
-  if(upload.error)throw upload.error;
-  const submit=await supabaseClient.rpc("submit_female_user_verification",{p_storage_object_path:path});
-  if(submit.error){await supabaseClient.storage.from("host-verification").remove([path]);throw submit.error;}
-  status.textContent="✓ Selfie submitted. Normal User access is active; Host access is waiting for Admin approval.";
-  notify("3-second selfie submitted. You can use your normal User account now.");
-  document.getElementById("hostVerificationApplyPanel").style.display="none";
-  window.heartTalkOnboardingComplete=true;
-  showView("home");
- }catch(e){
-  if(hostSelfieStream){hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null}
-  video.srcObject=null;video.style.display="none";status.textContent=e.message||"Submission failed.";notify(e.message||"Selfie submission failed.");
- }finally{btn.disabled=false}
+ return startHostApplicationAndSelfie();
 }
 async function recordHeartTalkHostSelfie(){
- if(!currentUser){openAuth();return}if(!document.getElementById("hostVerificationConsent").checked){notify("Please accept the consent.");return}
- const status=document.getElementById("hostSelfieProgress"),video=document.getElementById("hostSelfiePreview"),btn=document.getElementById("hostSelfieRecordBtn");btn.disabled=true;
- try{
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw new Error("Open HeartTalk in Chrome to record a live selfie.");
-  hostSelfieStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});video.srcObject=hostSelfieStream;video.style.display="block";await video.play();
-  const mime=["video/webm;codecs=vp8","video/webm","video/mp4"].find(x=>MediaRecorder.isTypeSupported(x))||"",rec=new MediaRecorder(hostSelfieStream,mime?{mimeType:mime}:undefined),chunks=[];
-  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};status.textContent="Recording: look at the camera and gently turn your face left, then right.";
-  const blob=await new Promise((resolve,reject)=>{rec.onerror=()=>reject(new Error("Camera recording failed."));rec.onstop=()=>resolve(new Blob(chunks,{type:rec.mimeType||"video/webm"}));rec.start();setTimeout(()=>{if(rec.state!=="inactive")rec.stop()},3000)});
-  hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null;video.srcObject=null;video.style.display="none";if(blob.size<5000||blob.size>10*1024*1024)throw new Error("Video is empty or over 10 MB. Please record again.");
-  status.textContent="Uploading private video…";const ext=blob.type.includes("mp4")?"mp4":"webm",path=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
-  const up=await supabaseClient.storage.from("host-verification").upload(path,blob,{contentType:blob.type,upsert:false});if(up.error)throw up.error;
-  const meta=await supabaseClient.from("host_kyc_documents").insert({user_id:currentUser.id,document_type:"video_selfie",storage_object_path:path,status:"pending"});if(meta.error){await supabaseClient.storage.from("host-verification").remove([path]);throw meta.error}
-  status.textContent="✓ 3-second live selfie submitted securely. Admin review pending.";notify("Live selfie submitted.");await loadHostVerificationStatus();
- }catch(e){if(hostSelfieStream){hostSelfieStream.getTracks().forEach(t=>t.stop());hostSelfieStream=null}video.srcObject=null;video.style.display="none";status.textContent=e.message||"Submission failed.";notify(e.message||"Selfie submission failed.")}finally{btn.disabled=false}
+ return startHostApplicationAndSelfie();
 }
 async function loadHostVerificationAdminQueue(){
  const wrap=document.getElementById('hostVerificationAdminQueue'),status=document.getElementById('hostVerificationAdminStatus'),list=document.getElementById('hostVerificationAdminList');if(!wrap||!currentUser)return;
@@ -2908,7 +2996,16 @@ async function requestHostPayout(){
  if(!Number.isInteger(amount)||amount<500){notify("Minimum withdrawal is ₹500.");return}
  if(!upi||!holder){notify("Enter UPI ID and account holder name.");return}
  if(button)button.disabled=true;if(status)status.textContent="Submitting withdrawal request…";
- try{const {data,error}=await supabaseClient.rpc("hearttalk_request_manual_upi_withdrawal",{p_amount_paise:amount*100,p_upi_id:upi,p_account_holder_name:holder});if(error)throw error;
+ try{
+ const onboarding=await fetchHeartTalkOnboardingStatus();
+ if(onboarding?.kyc_status!=="verified"){
+  renderHostWithdrawalKycNotice(onboarding?.kyc_status||"not_started",true);
+  if(status)status.textContent="Complete withdrawal KYC before your first withdrawal.";
+  notify("Withdrawal KYC is required before your first withdrawal.");
+  if(button)button.disabled=false;
+  return;
+ }
+ const {data,error}=await supabaseClient.rpc("hearttalk_request_manual_upi_withdrawal",{p_amount_paise:amount*100,p_upi_id:upi,p_account_holder_name:holder});if(error)throw error;
  document.getElementById("hostPayoutAmount").value="";document.getElementById("hostPayoutUpi").value="";document.getElementById("hostPayoutHolder").value="";
  notify("Manual withdrawal requested. After Admin approval, use Share / Download QR to send the amount-specific QR only with HeartTalk Support/Admin. Support must pay once and send the successful UTR.");await loadHostEarnings();
  }catch(e){if(status)status.textContent=e.message||"Withdrawal request could not be submitted.";notify(e.message||"Withdrawal request failed.");if(button)button.disabled=false;}
@@ -3078,6 +3175,7 @@ async function loadHostEarnings(){
  if(requestBtn)requestBtn.disabled=true;
  if(payoutStatus)payoutStatus.textContent="Checking verified Host withdrawal eligibility…";
  await loadManualUpiWithdrawals();
+ await updateHostWithdrawalKycNotice(false);
  const rows=data.history||[];
  history.innerHTML=rows.length?rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)"><span>'+escapeHtml(x.emoji||"🎁")+' '+escapeHtml(x.gift_title||"Gift")+'<small class="muted" style="display:block">'+new Date(x.created_at).toLocaleString()+'</small></span><b>+'+Number(x.earned_coins||0)+' coins</b></div>').join(""):'<p class="muted">No gift or call earnings yet.</p>';
 }
