@@ -24,7 +24,12 @@ Deno.serve(async(req)=>{
   const apikey=req.headers.get("apikey")||"";
   const authorization=req.headers.get("Authorization")||"";
   const bearer=authorization.startsWith("Bearer ")?authorization.slice(7):"";
-  if(!constantTimeEqual(apikey,schedulerAnonJwt)||!constantTimeEqual(bearer,schedulerAnonJwt)){
+  // Keep the existing cron path working, and allow the private shared secret path
+  // once SCHEDULED_PUSH_SECRET is configured in Edge Function secrets and Vault.
+  const schedulerSecret=Deno.env.get("SCHEDULED_PUSH_SECRET")||"";
+  const hasLegacyJwt=constantTimeEqual(apikey,schedulerAnonJwt)&&constantTimeEqual(bearer,schedulerAnonJwt);
+  const hasSharedSecret=!!schedulerSecret&&constantTimeEqual(bearer,schedulerSecret)&&(!apikey||constantTimeEqual(apikey,schedulerSecret));
+  if(!hasLegacyJwt&&!hasSharedSecret){
     return json({error:"Scheduler request is not authorized"},401);
   }
 

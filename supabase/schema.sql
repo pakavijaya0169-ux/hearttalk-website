@@ -451,9 +451,24 @@ on storage.objects for insert to authenticated
 with check (bucket_id = 'chat-media' and (storage.foldername(name))[1] = auth.uid()::text);
 
 drop policy if exists "Signed-in users can read chat media" on storage.objects;
-create policy "Signed-in users can read chat media"
+drop policy if exists "Chat participants can read their own chat media" on storage.objects;
+create policy "Chat participants can read their own chat media"
 on storage.objects for select to authenticated
-using (bucket_id = 'chat-media');
+using (
+  bucket_id = 'chat-media'
+  and (
+    (storage.foldername(name))[1] = auth.uid()::text
+    or exists (
+      select 1
+      from public.messages m
+      where m.receiver_id = auth.uid()
+        and m.sender_id::text = (storage.foldername(name))[1]
+        and m.message like '[[MEDIA]]%'
+        and right(m.message, length(replace(name, '/', '%2F')) + 1)
+            = '|' || replace(name, '/', '%2F')
+    )
+  )
+);
 
 
 -- Compatibility and missing fields used by the current HeartTalk UI.
